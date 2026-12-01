@@ -1,0 +1,12 @@
+{
+  "start_epoch": 946685634.0980623,
+  "end_epoch": 946685934.1527863,
+  "source_session": "source/P02",
+  "files": {
+    "hr.csv": 300,
+    "breathing.csv": 5346,
+    "e4_observations.jsonl": 1104
+  },
+  "e4_note": "Sanitized receive observations: unique timestamps are shifted; overlapping PPG/EDA buffers omitted. eda_us latest values retained.",
+  "loss_note": "수신 중단은 검사하지만 패킷 순번이 없어 무손실을 보증하지 않습니다."
+}

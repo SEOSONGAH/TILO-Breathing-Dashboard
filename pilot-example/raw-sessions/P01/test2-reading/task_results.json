@@ -1,0 +1,330 @@
+{
+  "schema_version": "1.0",
+  "app_version": "1.0",
+  "session_id": "P01-test2-reading",
+  "measurement_link": {
+    "started_at": 946685657.4978881,
+    "condition": "Static",
+    "biosync_session": "source/P01"
+  },
+  "participant_id": "P01",
+  "task_type": "reading",
+  "difficulty": "fixed",
+  "planned_duration_s": 300,
+  "start": {
+    "iso": "2000-01-01T00:14:17.507952+00:00",
+    "local": "2000-01-01T09:14:17.507952+09:00"
+  },
+  "end": {
+    "iso": "2000-01-01T00:19:17.516952+00:00",
+    "local": "2000-01-01T09:19:17.516952+09:00"
+  },
+  "end_reason": "timeout",
+  "status": "completed",
+  "deadline_iso": "2000-01-01T00:19:17.507952+00:00",
+  "timezone": "Asia/Seoul",
+  "settings": {
+    "feedback": false,
+    "quiet_clock": true,
+    "step": 7,
+    "sign": -1,
+    "serial_start": 1618
+  },
+  "trials": [
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 1,
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:14:17.554952+00:00",
+        "local": "2000-01-01T09:14:17.554952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:14:26.833952+00:00",
+        "local": "2000-01-01T09:14:26.833952+09:00"
+      },
+      "rt_ms": 9278.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 2,
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:14:27.042952+00:00",
+        "local": "2000-01-01T09:14:27.042952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:15:02.248952+00:00",
+        "local": "2000-01-01T09:15:02.248952+09:00"
+      },
+      "rt_ms": 35205.5
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 3,
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:15:02.472952+00:00",
+        "local": "2000-01-01T09:15:02.472952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:15:16.233952+00:00",
+        "local": "2000-01-01T09:15:16.233952+09:00"
+      },
+      "rt_ms": 13761
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 4,
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:15:16.450952+00:00",
+        "local": "2000-01-01T09:15:16.450952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:15:31.463952+00:00",
+        "local": "2000-01-01T09:15:31.463952+09:00"
+      },
+      "rt_ms": 15012
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 5,
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:15:31.688952+00:00",
+        "local": "2000-01-01T09:15:31.688952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:15:59.123952+00:00",
+        "local": "2000-01-01T09:15:59.123952+09:00"
+      },
+      "rt_ms": 27434.1
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 6,
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:15:59.336952+00:00",
+        "local": "2000-01-01T09:15:59.336952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:16:23.723952+00:00",
+        "local": "2000-01-01T09:16:23.723952+09:00"
+      },
+      "rt_ms": 24386.2
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 7,
+      "correct_answer": 1,
+      "status": "answered",
+      "participant_response": 1,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:16:23.930952+00:00",
+        "local": "2000-01-01T09:16:23.930952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:16:52.919952+00:00",
+        "local": "2000-01-01T09:16:52.919952+09:00"
+      },
+      "rt_ms": 28988
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 8,
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:16:53.136952+00:00",
+        "local": "2000-01-01T09:16:53.136952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:17:16.491952+00:00",
+        "local": "2000-01-01T09:17:16.491952+09:00"
+      },
+      "rt_ms": 23354.3
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 9,
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:17:16.711952+00:00",
+        "local": "2000-01-01T09:17:16.711952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:17:27.062952+00:00",
+        "local": "2000-01-01T09:17:27.062952+09:00"
+      },
+      "rt_ms": 10351.1
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 10,
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:17:27.273952+00:00",
+        "local": "2000-01-01T09:17:27.273952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:17:52.776952+00:00",
+        "local": "2000-01-01T09:17:52.776952+09:00"
+      },
+      "rt_ms": 25501.7
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 11,
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:17:52.981952+00:00",
+        "local": "2000-01-01T09:17:52.981952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:18:00.173952+00:00",
+        "local": "2000-01-01T09:18:00.173952+09:00"
+      },
+      "rt_ms": 7191.2
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 12,
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:18:00.379952+00:00",
+        "local": "2000-01-01T09:18:00.379952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:18:19.064952+00:00",
+        "local": "2000-01-01T09:18:19.064952+09:00"
+      },
+      "rt_ms": 18684.1
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 13,
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:18:19.288952+00:00",
+        "local": "2000-01-01T09:18:19.288952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:18:36.812952+00:00",
+        "local": "2000-01-01T09:18:36.812952+09:00"
+      },
+      "rt_ms": 17523.3
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 14,
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:18:37.027952+00:00",
+        "local": "2000-01-01T09:18:37.027952+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2000-01-01T00:19:00.491952+00:00",
+        "local": "2000-01-01T09:19:00.491952+09:00"
+      },
+      "rt_ms": 23463.3
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 15,
+      "correct_answer": 3,
+      "status": "unanswered",
+      "participant_response": null,
+      "correct": null,
+      "stimulus_onset": {
+        "iso": "2000-01-01T00:19:00.708952+00:00",
+        "local": "2000-01-01T09:19:00.708952+09:00"
+      },
+      "response_timestamp": null,
+      "rt_ms": null,
+      "trial_end": {
+        "iso": "2000-01-01T00:19:17.516952+00:00",
+        "local": "2000-01-01T09:19:17.516952+09:00"
+      }
+    }
+  ],
+  "events": [],
+  "last_backup": {
+    "iso": "2000-01-01T00:19:17.517952+00:00",
+    "local": "2000-01-01T09:19:17.517952+09:00"
+  },
+  "actual_duration_s": 300.009,
+  "timeout_processing_delay_ms": 9,
+  "summary": {
+    "planned_duration_s": 300,
+    "actual_duration_s": 300.009,
+    "start_local": "2000-01-01T09:14:17.507952+09:00",
+    "start_iso": "2000-01-01T00:14:17.507952+00:00",
+    "end_local": "2000-01-01T09:19:17.516952+09:00",
+    "end_iso": "2000-01-01T00:19:17.516952+00:00",
+    "end_reason": "timeout",
+    "total_trials": 14,
+    "presented_trials": 15,
+    "unanswered_trials": 1,
+    "correct": 14,
+    "accuracy": 1,
+    "mean_rt_ms": 20009.586,
+    "median_rt_ms": 21019.2,
+    "rt_basis": "all_answered_trials"
+  }
+}
