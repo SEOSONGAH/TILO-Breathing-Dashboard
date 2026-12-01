@@ -1,0 +1,5 @@
+numpy>=1.23
+scipy>=1.9
+websockets>=12
+pyserial>=3.5
+dynamixel-sdk>=3.7
