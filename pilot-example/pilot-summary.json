@@ -1,0 +1,12 @@
+{
+  "source": "reported 2026-10-09 pilot aggregates",
+  "condition": "Static",
+  "tilo_used": false,
+  "test": "Test 2, 5-minute reading",
+  "records": [
+    {"participant_id": "P01", "segment": "baseline", "breaths_per_min": 8.11, "mean_breath_period_s": 7.39, "breath_period_cv_pct": 22.28, "mean_eda_us": 1.206},
+    {"participant_id": "P01", "segment": "test_2", "breaths_per_min": 10.28, "mean_breath_period_s": 5.17, "breath_period_cv_pct": 42.75, "mean_eda_us": 1.185},
+    {"participant_id": "P02", "segment": "baseline", "breaths_per_min": 11.15, "mean_breath_period_s": 5.44, "breath_period_cv_pct": 17.90, "mean_eda_us": 1.319},
+    {"participant_id": "P02", "segment": "test_2", "breaths_per_min": 15.97, "mean_breath_period_s": 3.88, "breath_period_cv_pct": 49.82, "mean_eda_us": 1.340}
+  ]
+}
