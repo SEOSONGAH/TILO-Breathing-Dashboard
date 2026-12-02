@@ -1,0 +1,35 @@
+{
+  "start_time": "2026-10-06T01:22:47.951772+09:00",
+  "end_time": "2026-10-06T01:27:48.093+09:00",
+  "quality": {
+    "success": true,
+    "duration_s": 300.0074586868286,
+    "planned_s": 300,
+    "completed": true,
+    "valid_log_percent": 100.0,
+    "signal_interruption": false,
+    "packet_loss_verified": false,
+    "message": "수신 중단 감지 없음"
+  },
+  "log_timing": {
+    "rows": 2806,
+    "delayed_intervals": 1,
+    "max_interval_s": 0.2960000000020955
+  },
+  "experiment_mode": "test",
+  "created_at": "2026-10-06T01:27:48.093+09:00",
+  "participant": "서송아_1006",
+  "duration_s": 300.0074586868286,
+  "baseline_rr_bpm": 12.937999979654949,
+  "method": "Zephyr respiration_rate mean",
+  "e4_required": true,
+  "quality_note": "대시보드 로그는 약 10 Hz 상태 기록입니다. 센서 원본 샘플링 주기와 다릅니다.",
+  "target_rr_bpm": 9.056599985758464,
+  "cycle_duration_s": 6.625002770835658,
+  "rate_change_definition": "percent is applied to breaths/min",
+  "direction": "slower",
+  "percent": 30.0,
+  "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-06_01-17-47",
+  "warning": "",
+  "signal_lost": false
+}

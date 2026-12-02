@@ -1,0 +1,1414 @@
+{
+  "schema_version": "1.0",
+  "app_version": "1.0",
+  "session_id": "1791219017749-3698958216",
+  "measurement_link": {
+    "started_at": 1791219017.7814994,
+    "condition": "Static",
+    "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-06_01-17-47"
+  },
+  "participant_id": "서송아_1006",
+  "task_type": "serial",
+  "difficulty": "medium",
+  "seed": 3698958216,
+  "planned_duration_s": 300,
+  "start": {
+    "iso": "2026-10-05T16:50:17.789Z",
+    "local": "2026-10-06T01:50:17.789+09:00"
+  },
+  "end": {
+    "iso": "2026-10-05T16:55:17.820Z",
+    "local": "2026-10-06T01:55:17.820+09:00"
+  },
+  "end_reason": "timeout",
+  "status": "completed",
+  "deadline_iso": "2026-10-05T16:55:17.789Z",
+  "timezone": "Asia/Seoul",
+  "settings": {
+    "feedback": false,
+    "quiet_clock": true,
+    "step": 7,
+    "sign": -1,
+    "serial_start": 859
+  },
+  "trials": [
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 1,
+      "problem": "시작값 859 · 매번 7 빼기 · 1단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 1,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 852,
+      "status": "answered",
+      "participant_response": 852,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:50:17.799Z",
+        "local": "2026-10-06T01:50:17.799+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:50:27.498Z",
+        "local": "2026-10-06T01:50:27.498+09:00"
+      },
+      "rt_ms": 9698.7
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 2,
+      "problem": "시작값 859 · 매번 7 빼기 · 2단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 2,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 845,
+      "status": "answered",
+      "participant_response": 545,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:50:27.705Z",
+        "local": "2026-10-06T01:50:27.705+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:50:37.615Z",
+        "local": "2026-10-06T01:50:37.615+09:00"
+      },
+      "rt_ms": 9909.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 3,
+      "problem": "시작값 859 · 매번 7 빼기 · 3단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 3,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 838,
+      "status": "answered",
+      "participant_response": 838,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:50:37.823Z",
+        "local": "2026-10-06T01:50:37.823+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:50:52.711Z",
+        "local": "2026-10-06T01:50:52.711+09:00"
+      },
+      "rt_ms": 14887.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 4,
+      "problem": "시작값 859 · 매번 7 빼기 · 4단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 4,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 831,
+      "status": "answered",
+      "participant_response": 831,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:50:52.929Z",
+        "local": "2026-10-06T01:50:52.929+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:05.456Z",
+        "local": "2026-10-06T01:51:05.456+09:00"
+      },
+      "rt_ms": 12526.4
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 5,
+      "problem": "시작값 859 · 매번 7 빼기 · 5단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 5,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 824,
+      "status": "answered",
+      "participant_response": 824,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:05.697Z",
+        "local": "2026-10-06T01:51:05.697+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:12.107Z",
+        "local": "2026-10-06T01:51:12.107+09:00"
+      },
+      "rt_ms": 6409
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 6,
+      "problem": "시작값 859 · 매번 7 빼기 · 6단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 6,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 817,
+      "status": "answered",
+      "participant_response": 817,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:12.312Z",
+        "local": "2026-10-06T01:51:12.312+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:23.438Z",
+        "local": "2026-10-06T01:51:23.438+09:00"
+      },
+      "rt_ms": 11125.6
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 7,
+      "problem": "시작값 859 · 매번 7 빼기 · 7단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 7,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 810,
+      "status": "answered",
+      "participant_response": 810,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:23.643Z",
+        "local": "2026-10-06T01:51:23.643+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:25.651Z",
+        "local": "2026-10-06T01:51:25.651+09:00"
+      },
+      "rt_ms": 2007.9
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 8,
+      "problem": "시작값 859 · 매번 7 빼기 · 8단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 8,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 803,
+      "status": "answered",
+      "participant_response": 803,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:25.857Z",
+        "local": "2026-10-06T01:51:25.857+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:28.754Z",
+        "local": "2026-10-06T01:51:28.754+09:00"
+      },
+      "rt_ms": 2896.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 9,
+      "problem": "시작값 859 · 매번 7 빼기 · 9단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 9,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 796,
+      "status": "answered",
+      "participant_response": 796,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:28.967Z",
+        "local": "2026-10-06T01:51:28.967+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:37.875Z",
+        "local": "2026-10-06T01:51:37.875+09:00"
+      },
+      "rt_ms": 8907.4
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 10,
+      "problem": "시작값 859 · 매번 7 빼기 · 10단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 10,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 789,
+      "status": "answered",
+      "participant_response": 792,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:38.080Z",
+        "local": "2026-10-06T01:51:38.080+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:40.615Z",
+        "local": "2026-10-06T01:51:40.615+09:00"
+      },
+      "rt_ms": 2534
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 11,
+      "problem": "시작값 859 · 매번 7 빼기 · 11단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 11,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 782,
+      "status": "answered",
+      "participant_response": 785,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:40.835Z",
+        "local": "2026-10-06T01:51:40.835+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:45.813Z",
+        "local": "2026-10-06T01:51:45.813+09:00"
+      },
+      "rt_ms": 4977
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 12,
+      "problem": "시작값 859 · 매번 7 빼기 · 12단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 12,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 775,
+      "status": "answered",
+      "participant_response": 778,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:46.020Z",
+        "local": "2026-10-06T01:51:46.020+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:51.254Z",
+        "local": "2026-10-06T01:51:51.254+09:00"
+      },
+      "rt_ms": 5234
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 13,
+      "problem": "시작값 859 · 매번 7 빼기 · 13단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 13,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 768,
+      "status": "answered",
+      "participant_response": 771,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:51.463Z",
+        "local": "2026-10-06T01:51:51.463+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:51:52.710Z",
+        "local": "2026-10-06T01:51:52.710+09:00"
+      },
+      "rt_ms": 1246.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 14,
+      "problem": "시작값 859 · 매번 7 빼기 · 14단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 14,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 761,
+      "status": "answered",
+      "participant_response": 764,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:51:52.918Z",
+        "local": "2026-10-06T01:51:52.918+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:00.785Z",
+        "local": "2026-10-06T01:52:00.785+09:00"
+      },
+      "rt_ms": 7866.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 15,
+      "problem": "시작값 859 · 매번 7 빼기 · 15단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 15,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 754,
+      "status": "answered",
+      "participant_response": 757,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:00.992Z",
+        "local": "2026-10-06T01:52:00.992+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:05.581Z",
+        "local": "2026-10-06T01:52:05.581+09:00"
+      },
+      "rt_ms": 4588.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 16,
+      "problem": "시작값 859 · 매번 7 빼기 · 16단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 16,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 747,
+      "status": "answered",
+      "participant_response": 750,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:05.796Z",
+        "local": "2026-10-06T01:52:05.796+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:15.396Z",
+        "local": "2026-10-06T01:52:15.396+09:00"
+      },
+      "rt_ms": 9599.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 17,
+      "problem": "시작값 859 · 매번 7 빼기 · 17단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 17,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 740,
+      "status": "answered",
+      "participant_response": 743,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:15.600Z",
+        "local": "2026-10-06T01:52:15.600+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:18.626Z",
+        "local": "2026-10-06T01:52:18.626+09:00"
+      },
+      "rt_ms": 3025.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 18,
+      "problem": "시작값 859 · 매번 7 빼기 · 18단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 18,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 733,
+      "status": "answered",
+      "participant_response": 736,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:18.839Z",
+        "local": "2026-10-06T01:52:18.839+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:23.040Z",
+        "local": "2026-10-06T01:52:23.040+09:00"
+      },
+      "rt_ms": 4200.8
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 19,
+      "problem": "시작값 859 · 매번 7 빼기 · 19단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 19,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 726,
+      "status": "answered",
+      "participant_response": 729,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:23.271Z",
+        "local": "2026-10-06T01:52:23.271+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:31.158Z",
+        "local": "2026-10-06T01:52:31.158+09:00"
+      },
+      "rt_ms": 7885.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 20,
+      "problem": "시작값 859 · 매번 7 빼기 · 20단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 20,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 719,
+      "status": "answered",
+      "participant_response": 772,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:31.374Z",
+        "local": "2026-10-06T01:52:31.374+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:43.090Z",
+        "local": "2026-10-06T01:52:43.090+09:00"
+      },
+      "rt_ms": 11715.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 21,
+      "problem": "시작값 859 · 매번 7 빼기 · 21단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 21,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 712,
+      "status": "answered",
+      "participant_response": 765,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:43.319Z",
+        "local": "2026-10-06T01:52:43.319+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:52:55.855Z",
+        "local": "2026-10-06T01:52:55.855+09:00"
+      },
+      "rt_ms": 12536.1
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 22,
+      "problem": "시작값 859 · 매번 7 빼기 · 22단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 22,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 705,
+      "status": "answered",
+      "participant_response": 758,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:52:56.064Z",
+        "local": "2026-10-06T01:52:56.064+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:01.988Z",
+        "local": "2026-10-06T01:53:01.988+09:00"
+      },
+      "rt_ms": 5923.6
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 23,
+      "problem": "시작값 859 · 매번 7 빼기 · 23단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 23,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 698,
+      "status": "answered",
+      "participant_response": 751,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:02.193Z",
+        "local": "2026-10-06T01:53:02.193+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:04.091Z",
+        "local": "2026-10-06T01:53:04.091+09:00"
+      },
+      "rt_ms": 1898.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 24,
+      "problem": "시작값 859 · 매번 7 빼기 · 24단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 24,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 691,
+      "status": "answered",
+      "participant_response": 744,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:04.307Z",
+        "local": "2026-10-06T01:53:04.307+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:12.705Z",
+        "local": "2026-10-06T01:53:12.705+09:00"
+      },
+      "rt_ms": 8397.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 25,
+      "problem": "시작값 859 · 매번 7 빼기 · 25단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 25,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 684,
+      "status": "answered",
+      "participant_response": 737,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:12.923Z",
+        "local": "2026-10-06T01:53:12.923+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:17.041Z",
+        "local": "2026-10-06T01:53:17.041+09:00"
+      },
+      "rt_ms": 4117.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 26,
+      "problem": "시작값 859 · 매번 7 빼기 · 26단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 26,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 677,
+      "status": "answered",
+      "participant_response": 730,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:17.245Z",
+        "local": "2026-10-06T01:53:17.245+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:19.653Z",
+        "local": "2026-10-06T01:53:19.653+09:00"
+      },
+      "rt_ms": 2407
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 27,
+      "problem": "시작값 859 · 매번 7 빼기 · 27단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 27,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 670,
+      "status": "answered",
+      "participant_response": 723,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:19.913Z",
+        "local": "2026-10-06T01:53:19.913+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:21.824Z",
+        "local": "2026-10-06T01:53:21.824+09:00"
+      },
+      "rt_ms": 1908.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 28,
+      "problem": "시작값 859 · 매번 7 빼기 · 28단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 28,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 663,
+      "status": "answered",
+      "participant_response": 716,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:22.050Z",
+        "local": "2026-10-06T01:53:22.050+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:25.924Z",
+        "local": "2026-10-06T01:53:25.924+09:00"
+      },
+      "rt_ms": 3872.9
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 29,
+      "problem": "시작값 859 · 매번 7 빼기 · 29단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 29,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 656,
+      "status": "answered",
+      "participant_response": 709,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:26.139Z",
+        "local": "2026-10-06T01:53:26.139+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:30.097Z",
+        "local": "2026-10-06T01:53:30.097+09:00"
+      },
+      "rt_ms": 3957.6
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 30,
+      "problem": "시작값 859 · 매번 7 빼기 · 30단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 30,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 649,
+      "status": "answered",
+      "participant_response": 702,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:30.315Z",
+        "local": "2026-10-06T01:53:30.315+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:32.726Z",
+        "local": "2026-10-06T01:53:32.726+09:00"
+      },
+      "rt_ms": 2410.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 31,
+      "problem": "시작값 859 · 매번 7 빼기 · 31단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 31,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 642,
+      "status": "answered",
+      "participant_response": 695,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:32.944Z",
+        "local": "2026-10-06T01:53:32.944+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:36.571Z",
+        "local": "2026-10-06T01:53:36.571+09:00"
+      },
+      "rt_ms": 3625.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 32,
+      "problem": "시작값 859 · 매번 7 빼기 · 32단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 32,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 635,
+      "status": "answered",
+      "participant_response": 988,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:36.796Z",
+        "local": "2026-10-06T01:53:36.796+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:41.889Z",
+        "local": "2026-10-06T01:53:41.889+09:00"
+      },
+      "rt_ms": 5092.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 33,
+      "problem": "시작값 859 · 매번 7 빼기 · 33단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 33,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 628,
+      "status": "answered",
+      "participant_response": 681,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:42.094Z",
+        "local": "2026-10-06T01:53:42.094+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:45.850Z",
+        "local": "2026-10-06T01:53:45.850+09:00"
+      },
+      "rt_ms": 3754.7
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 34,
+      "problem": "시작값 859 · 매번 7 빼기 · 34단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 34,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 621,
+      "status": "answered",
+      "participant_response": 674,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:46.060Z",
+        "local": "2026-10-06T01:53:46.060+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:53.628Z",
+        "local": "2026-10-06T01:53:53.628+09:00"
+      },
+      "rt_ms": 7567.9
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 35,
+      "problem": "시작값 859 · 매번 7 빼기 · 35단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 35,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 614,
+      "status": "answered",
+      "participant_response": 667,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:53.840Z",
+        "local": "2026-10-06T01:53:53.840+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:58.277Z",
+        "local": "2026-10-06T01:53:58.277+09:00"
+      },
+      "rt_ms": 4436.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 36,
+      "problem": "시작값 859 · 매번 7 빼기 · 36단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 36,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 607,
+      "status": "answered",
+      "participant_response": 660,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:58.576Z",
+        "local": "2026-10-06T01:53:58.576+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:53:59.645Z",
+        "local": "2026-10-06T01:53:59.645+09:00"
+      },
+      "rt_ms": 1067.8
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 37,
+      "problem": "시작값 859 · 매번 7 빼기 · 37단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 37,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 600,
+      "status": "answered",
+      "participant_response": 653,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:53:59.871Z",
+        "local": "2026-10-06T01:53:59.871+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:02.751Z",
+        "local": "2026-10-06T01:54:02.751+09:00"
+      },
+      "rt_ms": 2879.1
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 38,
+      "problem": "시작값 859 · 매번 7 빼기 · 38단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 38,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 593,
+      "status": "answered",
+      "participant_response": 646,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:02.956Z",
+        "local": "2026-10-06T01:54:02.956+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:19.204Z",
+        "local": "2026-10-06T01:54:19.204+09:00"
+      },
+      "rt_ms": 16247.6
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 39,
+      "problem": "시작값 859 · 매번 7 빼기 · 39단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 39,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 586,
+      "status": "answered",
+      "participant_response": 639,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:19.421Z",
+        "local": "2026-10-06T01:54:19.421+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:21.755Z",
+        "local": "2026-10-06T01:54:21.755+09:00"
+      },
+      "rt_ms": 2333.1
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 40,
+      "problem": "시작값 859 · 매번 7 빼기 · 40단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 40,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 579,
+      "status": "answered",
+      "participant_response": 632,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:21.971Z",
+        "local": "2026-10-06T01:54:21.971+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:25.959Z",
+        "local": "2026-10-06T01:54:25.959+09:00"
+      },
+      "rt_ms": 3986.8
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 41,
+      "problem": "시작값 859 · 매번 7 빼기 · 41단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 41,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 572,
+      "status": "answered",
+      "participant_response": 325,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:26.180Z",
+        "local": "2026-10-06T01:54:26.180+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:29.537Z",
+        "local": "2026-10-06T01:54:29.537+09:00"
+      },
+      "rt_ms": 3356.4
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 42,
+      "problem": "시작값 859 · 매번 7 빼기 · 42단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 42,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 565,
+      "status": "answered",
+      "participant_response": 618,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:29.745Z",
+        "local": "2026-10-06T01:54:29.745+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:35.048Z",
+        "local": "2026-10-06T01:54:35.048+09:00"
+      },
+      "rt_ms": 5302.9
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 43,
+      "problem": "시작값 859 · 매번 7 빼기 · 43단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 43,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 558,
+      "status": "answered",
+      "participant_response": 611,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:35.506Z",
+        "local": "2026-10-06T01:54:35.506+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:39.384Z",
+        "local": "2026-10-06T01:54:39.384+09:00"
+      },
+      "rt_ms": 3876.5
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 44,
+      "problem": "시작값 859 · 매번 7 빼기 · 44단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 44,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 551,
+      "status": "answered",
+      "participant_response": 604,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:39.587Z",
+        "local": "2026-10-06T01:54:39.587+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:45.823Z",
+        "local": "2026-10-06T01:54:45.823+09:00"
+      },
+      "rt_ms": 6235.7
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 45,
+      "problem": "시작값 859 · 매번 7 빼기 · 45단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 45,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 544,
+      "status": "answered",
+      "participant_response": 597,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:46.036Z",
+        "local": "2026-10-06T01:54:46.036+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:50.373Z",
+        "local": "2026-10-06T01:54:50.373+09:00"
+      },
+      "rt_ms": 4335.9
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 46,
+      "problem": "시작값 859 · 매번 7 빼기 · 46단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 46,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 537,
+      "status": "answered",
+      "participant_response": 590,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:50.588Z",
+        "local": "2026-10-06T01:54:50.588+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:52.966Z",
+        "local": "2026-10-06T01:54:52.966+09:00"
+      },
+      "rt_ms": 2377.2
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 47,
+      "problem": "시작값 859 · 매번 7 빼기 · 47단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 47,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 530,
+      "status": "answered",
+      "participant_response": 583,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:53.172Z",
+        "local": "2026-10-06T01:54:53.172+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:54.778Z",
+        "local": "2026-10-06T01:54:54.778+09:00"
+      },
+      "rt_ms": 1605.9
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 48,
+      "problem": "시작값 859 · 매번 7 빼기 · 48단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 48,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 523,
+      "status": "answered",
+      "participant_response": 576,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:54:54.983Z",
+        "local": "2026-10-06T01:54:54.983+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:54:59.998Z",
+        "local": "2026-10-06T01:54:59.998+09:00"
+      },
+      "rt_ms": 5014.8
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 49,
+      "problem": "시작값 859 · 매번 7 빼기 · 49단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 49,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 516,
+      "status": "answered",
+      "participant_response": 569,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:55:00.215Z",
+        "local": "2026-10-06T01:55:00.215+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:55:02.546Z",
+        "local": "2026-10-06T01:55:02.546+09:00"
+      },
+      "rt_ms": 2330.3
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 50,
+      "problem": "시작값 859 · 매번 7 빼기 · 50단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 50,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 509,
+      "status": "answered",
+      "participant_response": 562,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:55:02.749Z",
+        "local": "2026-10-06T01:55:02.749+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:55:04.411Z",
+        "local": "2026-10-06T01:55:04.411+09:00"
+      },
+      "rt_ms": 1661.4
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 51,
+      "problem": "시작값 859 · 매번 7 빼기 · 51단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 51,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 502,
+      "status": "answered",
+      "participant_response": 555,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:55:04.621Z",
+        "local": "2026-10-06T01:55:04.621+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:55:12.608Z",
+        "local": "2026-10-06T01:55:12.608+09:00"
+      },
+      "rt_ms": 7986.7
+    },
+    {
+      "task_type": "serial",
+      "difficulty": "medium",
+      "trial_no": 52,
+      "problem": "시작값 859 · 매번 7 빼기 · 52단계",
+      "parameters": {
+        "start": 859,
+        "step": 7,
+        "sign": -1,
+        "stage": 52,
+        "reference_policy": "correct_sequence"
+      },
+      "correct_answer": 495,
+      "status": "unanswered",
+      "participant_response": null,
+      "correct": null,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:55:12.813Z",
+        "local": "2026-10-06T01:55:12.813+09:00"
+      },
+      "response_timestamp": null,
+      "rt_ms": null,
+      "trial_end": {
+        "iso": "2026-10-05T16:55:17.820Z",
+        "local": "2026-10-06T01:55:17.820+09:00"
+      }
+    }
+  ],
+  "events": [],
+  "last_backup": {
+    "iso": "2026-10-05T16:55:17.827Z",
+    "local": "2026-10-06T01:55:17.827+09:00"
+  },
+  "actual_duration_s": 300.03,
+  "timeout_processing_delay_ms": 30,
+  "summary": {
+    "planned_duration_s": 300,
+    "actual_duration_s": 300.03,
+    "start_local": "2026-10-06T01:50:17.789+09:00",
+    "start_iso": "2026-10-05T16:50:17.789Z",
+    "end_local": "2026-10-06T01:55:17.820+09:00",
+    "end_iso": "2026-10-05T16:55:17.820Z",
+    "end_reason": "timeout",
+    "total_trials": 51,
+    "presented_trials": 52,
+    "unanswered_trials": 1,
+    "correct": 8,
+    "accuracy": 0.1568627450980392,
+    "mean_rt_ms": 5563.602,
+    "median_rt_ms": 4335.9,
+    "rt_basis": "all_answered_trials"
+  },
+  "pending_trial": null
+}

@@ -1,0 +1,13 @@
+{
+  "start_epoch": 1791219017.7814994,
+  "end_epoch": 1791219317.8913321,
+  "source_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-06_01-17-47",
+  "files": {
+    "hr.csv": 300,
+    "ecg.csv": 75033,
+    "breathing.csv": 5364,
+    "e4_observations.jsonl": 1129
+  },
+  "e4_note": "E4 수신 관찰 시각과 PPG·EDA 최근 버퍼를 저장합니다. 버퍼는 겹칠 수 있으므로 원시 표본열로 해석하지 마세요. 원시 패킷은 BioSync 원본 세션에 보존됩니다.",
+  "loss_note": "수신 중단은 검사하지만 패킷 순번이 없어 무손실을 보증하지 않습니다."
+}

@@ -1,0 +1,46 @@
+{
+  "start_time": "2026-10-06T01:32:54.327015+09:00",
+  "end_time": "2026-10-06T01:37:54.575+09:00",
+  "duration_s": 300.24377822875977,
+  "participant": "서송아_1006",
+  "session_name": "서송아_1006_Static",
+  "condition": "Static",
+  "direction": "slower",
+  "percent": 30.0,
+  "min_angle": -10.0,
+  "max_angle": 0.0,
+  "motor_velocity": 65,
+  "experiment_mode": "test",
+  "baseline_seconds": 300,
+  "require_e4": true,
+  "use_tilo": false,
+  "baseline_rr_bpm": 12.937999979654949,
+  "baseline_source": "measured",
+  "target_rr_bpm": 9.056599985758464,
+  "cycle_duration_s": 6.625002770835658,
+  "rate_change_definition": "percent is applied to breaths/min",
+  "blender_trajectory": "Fourier coefficients copied from supplied TILO source",
+  "inspiration_fraction": 0.458,
+  "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-06_01-17-47",
+  "task": {
+    "participant_id": "서송아_1006",
+    "task_type": "mental",
+    "difficulty": "medium",
+    "session_id": "1791217974291-160553080",
+    "planned_duration_s": 300,
+    "client_request": {
+      "iso": "2026-10-05T16:32:54.291Z",
+      "local": "2026-10-06T01:32:54.291+09:00"
+    }
+  },
+  "task_end_reason": "timeout",
+  "signal_lost": true,
+  "log_timing": {
+    "rows": 2798,
+    "delayed_intervals": 1,
+    "max_interval_s": 0.31199999999807915
+  },
+  "baseline_path": "C:\\Users\\songa\\Desktop\\TILO_Breathing_Dashboard\\results\\2026-10-06_01-22-47-955779_서송아_1006_baseline",
+  "quality_note": "대시보드 로그는 약 10 Hz 상태 기록입니다. 센서 원본 샘플링 주기와 다릅니다.",
+  "light_control": "condition logged only; no light hardware/control code was supplied"
+}

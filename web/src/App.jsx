@@ -1,230 +1,72 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Activity, AppWindow, ArrowRight, Check, ChevronDown, ChevronRight, CircleDot, Database, Gauge,
-  FolderOpen, HeartPulse, Info, Play, RotateCcw, Save, Settings2, SlidersHorizontal,
-  Square, Timer, Usb, Waves,
-} from 'lucide-react'
-import { Line, LineChart, ResponsiveContainer, Tooltip, YAxis } from 'recharts'
+import {useEffect,useRef,useState} from 'react'
+import {Line,LineChart,ResponsiveContainer,YAxis,XAxis,Tooltip} from 'recharts'
 import './App.css'
-
-const WS_URL = 'ws://127.0.0.1:8765'
-const CONDITIONS = [
-  { id: 'Static', title: 'Static', desc: '움직임과 조명 없이 기록' },
-  { id: 'Light', title: 'Light', desc: '조명 조건만 기록' },
-  { id: 'Motion', title: 'Motion', desc: 'TILO 호흡 움직임' },
-  { id: 'Light+Motion', title: 'Light + Motion', desc: '조명과 움직임 결합' },
-]
-const STEPS = [
-  { id: 'setup', label: '장치 준비', icon: Usb },
-  { id: 'design', label: '실험 설계', icon: SlidersHorizontal },
-  { id: 'baseline', label: 'Baseline', icon: Waves },
-  { id: 'run', label: '실험 실행', icon: Play },
-]
-
-const fmt = (value, digits = 2) => typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '--'
-const clock = (seconds = 0) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`
-const safeLabel = value => (value || 'session').trim().replace(/[^0-9A-Za-z가-힣_.-]+/g, '_').replace(/^[._]+|[._]+$/g, '') || 'session'
-const compactPath = value => {
-  if (!value) return '선택되지 않음'
-  const parts = value.replace(/\\/g, '/').split('/').filter(Boolean)
-  return parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : value
+import './Refinement.css'
+import {Activity,Check} from 'lucide-react'
+const STEPS=[['home','참가자'],['setup','준비'],['baseline','베이스라인'],['run','실험 실행']]
+const fmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(1):'--'
+const clock=v=>`${String(Math.floor((v||0)/60)).padStart(2,'0')}:${String(Math.floor((v||0)%60)).padStart(2,'0')}`
+const CONDITIONS=[['Static','스태틱'],['Motion','틸로 모션'],['Light','빛'],['Light+Motion','빛 + 모션']]
+const TASK_NAMES={mental:'암산',serial:'연속 연산',rotation:'정신회전',matrix:'행렬 추론',constraint:'제약충족',reading:'회의록 독해'}
+function SignalChart({title,values=[],fresh=false,color='#3976d6',unit='',height=145}){
+ return <section className="signal-chart"><div className="section-title"><h3>{title}</h3><small>{fresh?'수신 중':'데이터 대기'} {unit}</small></div>{fresh?<ResponsiveContainer width="100%" height={height}><LineChart data={values.map((v,i)=>({i,v}))}><YAxis width={38} tick={{fontSize:10}} domain={['auto','auto']}/><Line dataKey="v" stroke={color} strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false}/></LineChart></ResponsiveContainer>:<div className="large-wave-empty" style={{height}}>신호가 들어오면 여기에 표시됩니다</div>}</section>
 }
+function App(){
+ const socket=useRef(null),hydrated=useRef(false),previous=useRef('idle')
+ const [state,setState]=useState({config:{},sensor:{},motor:{},mode:'idle',flow_step:'home'})
+ const [config,setConfig]=useState({participant:'',session_name:'',condition:'Static',experiment_mode:'formal',require_e4:true,use_tilo:true,baseline_seconds:180,direction:'slower',percent:30,min_angle:-10,max_angle:0,motor_velocity:65})
+ const [checked,setChecked]=useState(false)
+ const [connected,setConnected]=useState(false),[modal,setModal]=useState(null),[port,setPort]=useState('COM6'),[motorId,setMotorId]=useState('1')
+ useEffect(()=>{let retry,stopped=false;const open=()=>{if(stopped)return;const ws=new WebSocket('ws://127.0.0.1:8765');socket.current=ws
+ ws.onopen=()=>setConnected(true)
+ ws.onmessage=event=>{const next=JSON.parse(event.data);setState(next)
+ if(!hydrated.current){setConfig(c=>({...c,...next.config,use_tilo:next.config?.use_tilo??next.config?.experiment_mode!=='test',participant:next.config?.participant==='pilot'?'':next.config?.participant}));hydrated.current=true}
+ if(previous.current==='baseline'&&next.mode==='idle')setModal('baseline')
+ previous.current=next.mode}
+ ws.onclose=()=>{setConnected(false);retry=setTimeout(open,1200)};ws.onerror=()=>ws.close()};open();return()=>{stopped=true;clearTimeout(retry);socket.current?.close()}},[])
+ const send=(command,extra={})=>{if(socket.current?.readyState===WebSocket.OPEN)socket.current.send(JSON.stringify({command,...extra}))}
+ const payload=()=>({...config,condition:config.experiment_mode==='test'&&!config.use_tilo?'Static':config.condition,session_name:`${config.participant}_${config.condition}`})
+ const apply=()=>send('set_config',payload())
+ const act=command=>{apply();send(command)}
+ const go=target=>{send('navigate',{target,config:payload()});setModal(null)}
+ const update=key=>event=>setConfig(c=>({...c,[key]:event.target.type==='number'?Number(event.target.value):event.target.value}))
+ const field=(label,key,type='number')=><label className="field"><span>{label}</span><input type={type} value={config[key]} onChange={update(key)} disabled={state.mode!=='idle'}/></label>
+ const step=state.flow_step||'home',devices=state.devices||{},zephyr=devices.zephyr||{},e4=devices.e4||{}
+ const formal=config.experiment_mode==='formal',busy=state.mode!=='idle',quality=state.baseline_quality||{}
+ const ready=devices.ready&&connected,baselineReady=(state.baseline_source==='measured'||(!formal&&state.baseline_source==='manual_test_value'))&&state.baseline_rr
+ const requiredMotor=formal||(config.use_tilo&&['Motion','Light+Motion'].includes(config.condition))
+ const zephyrText=zephyr.ready?'측정 준비 완료':zephyr.valid?`정상 신호 확인 중 · ${Math.min(10,Math.floor(zephyr.stable_s||0))}/10초`:zephyr.receiving?'수신 중 · 착용 확인 필요':'새 데이터 대기'
+ const sensorHint=zephyr.ready?'심박·호흡이 정상적으로 수신되고 있어요.':zephyr.receiving?'파형은 수신 중이에요. BioSync의 심박수와 호흡수가 유효한지 확인하세요.':'BioSync에서 START를 누르면 새 기록을 자동으로 연결합니다.'
+ const e4Text=!config.require_e4?'이번 테스트에서 사용 안 함':e4.ready?'측정 준비 완료':e4.valid?'정상 신호 확인 중':'연결·수신 대기'
+ const blockers=state.preparation?.failures||[]
+ const measurementHint=!zephyr.ready?sensorHint:config.require_e4&&!e4.ready?'E4의 PPG·EDA 수신을 확인하세요.':''
+ const checkRows=[['Zephyr ECG·심박·호흡',zephyr.ready],['E4 PPG·EDA',config.require_e4?e4.ready:true],['기록 폴더',!!state.preparation&&!state.preparation.failures?.includes('기록 폴더를 확인하세요')],['BioSync 실행 파일',!!state.preparation&&!state.preparation.failures?.includes('BioSync 실행 파일을 확인하세요')],['U2D2 연결',formal?state.motor.connected:true]]
+ const paths=<details className="advanced"><summary>파일 위치 설정 <span>기본값 사용 중 · 변경할 때만 열기</span></summary><div className="path-row"><div><b>기록 폴더</b><code>{state.biosync_root}</code></div><button onClick={()=>send('choose_path',{kind:'folder'})}>폴더 선택</button></div><div className="path-row"><div><b>BioSync 실행 파일</b><code>{state.biosync_exe}</code></div><button onClick={()=>send('choose_path',{kind:'file'})}>파일 선택</button></div></details>
+ const motion=<details><summary>모션 유도 움직임 설정 · 선택적 동작 시험</summary><div className="form-grid"><label className="field"><span>베이스라인 대비</span><select value={config.direction} onChange={update('direction')}><option value="slower">느리게</option><option value="faster">빠르게</option></select></label>{field('변화율 (%)','percent')}{field('팽창 상대각 (°)','min_angle')}{field('수축 상대각 (°)','max_angle')}{field('모터 속도','motor_velocity')}</div><p>변화율은 분당 호흡수에 적용됩니다. 음수는 팽창, 0°는 초기 위치입니다.</p><div className="button-row"><button onClick={apply} disabled={busy}>설정 저장</button><button disabled={busy||!state.motor.connected||state.preview_active} onClick={()=>act('motor_preview')}>설정된 범위로 5초 동작 시험</button><button onClick={()=>send('preview_stop')}>시험 중지·초기 위치</button></div><small>동작 시험은 다음 단계의 필수 조건이 아닙니다.</small></details>
+ const contents={
+ home:<><div className="page-heading"><div><span className="kicker">시작</span><h2>이번 참가자를 등록해요</h2><p>이 이름으로 베이스라인과 과제 기록을 구분해서 저장합니다.</p></div></div>{field('참가자 이름 또는 ID','participant','text')}<div className="condition-grid">{[['formal','본실험','Zephyr·E4·U2D2 연결과 완료된 베이스라인이 필요합니다.'],['test','테스트','TILO 없이 Static 조건으로 센서와 과제를 시험할 수 있습니다.']].map(([id,title,desc])=><button key={id} className={`condition-card ${config.experiment_mode===id?'selected':''}`} onClick={()=>setConfig(c=>({...c,experiment_mode:id,require_e4:id==='formal',use_tilo:id==='formal',condition:id==='test'?'Static':c.condition}))}><b>{title}</b><small>{desc}</small></button>)}</div>{!formal&&<label><input type="checkbox" checked={config.require_e4} onChange={e=>setConfig(c=>({...c,require_e4:e.target.checked}))}/>E4도 함께 측정</label>}<div className="next-row"><span>다음 단계에서 장비 연결과 수신 상태를 확인합니다.</span><button disabled={!connected||!config.participant.trim()} onClick={()=>go('setup')}>다음 · 장치 준비</button></div></>,
+ setup:<><div className="page-heading"><div><span className="kicker">02 / 준비</span><h2>장비를 연결해 주세요</h2><p>BioSync에서 START를 누르면 측정 데이터가 자동으로 표시됩니다.</p></div><span className="mode-chip">{formal?'본실험':'테스트 · TILO 선택'}</span></div>
+ <section className="device-card"><div className="section-title"><h3>생체 신호</h3><span className={`badge ${zephyr.ready?'good':zephyr.receiving?'warn':''}`}>{zephyrText}</span></div><div className="button-row"><button className="primary" disabled={!connected} onClick={()=>{send('check_devices');setChecked(true)}}>장비 연결 · 실시간 확인</button><button onClick={()=>send('launch_biosync',{path:state.biosync_exe})}>BioSync 열기 ↗</button></div><p className="helper">{checked?'확인 중 · ':''}{sensorHint}</p>
+ <div className="device-status-grid"><div><b>Zephyr</b><span>{zephyrText}</span><small>ECG {zephyr.signals?.ecg?'수신 중':'대기'} · 호흡 파형 {zephyr.signals?.breathing?'수신 중':'대기'} · 심박수 {zephyr.signals?.hr&&state.sensor.hr>0?`${fmt(state.sensor.hr)} bpm`:'미확인'}</small></div><div className={!config.require_e4?'muted':''}><b>E4 {!config.require_e4&&<em>사용 안 함</em>}</b><span>{e4Text}</span><small>{config.require_e4?'PPG와 EDA가 들어오는지 자동으로 확인합니다.':'테스트 진행을 막지 않습니다.'}</small></div></div><div className="session-source">{zephyr.receiving?'● 실시간 수신':'○ 새 데이터 대기'} · {state.biosync_session?.split(/[\\/]/).pop()||'연결할 기록 없음'} <span>새 기록 자동 연결</span></div></section>
+ {!formal&&<label className="toggle-row"><input type="checkbox" checked={config.use_tilo} onChange={e=>{const value=e.target.checked;setConfig(c=>({...c,use_tilo:value,condition:value?c.condition:'Static'}));send('set_config',{...payload(),use_tilo:value,condition:value?config.condition:'Static'})}}/><div><b>TILO 모터도 함께 테스트</b><small>끄면 U2D2 연결 없이 진행합니다.</small></div></label>}
+ {(formal||config.use_tilo)&&<section className="device-card"><div className="section-title"><h3>TILO 모터</h3><span className={`badge ${state.motor.connected?'good':''}`}>{state.motor.connected?'연결됨':'연결 필요'}</span></div><div className="motor-controls"><label className="field"><span>COM 포트</span><input value={port} onChange={e=>setPort(e.target.value)}/></label><label className="field"><span>Motor ID</span><input value={motorId} onChange={e=>setMotorId(e.target.value)}/></label><button onClick={()=>send('connect_motor',{port,id:motorId})}>U2D2 연결</button>{state.motor.connected&&<button onClick={()=>send('disconnect_motor')}>해제</button>}</div>{motion}</section>}
+ {paths}<div className={`next-status ${state.preparation?.ok?'':'warn'}`}><b>{formal?(state.preparation?.ok?'준비 완료':'다음 단계 전 확인해 주세요'):config.use_tilo?'테스트 화면으로 이동할 수 있어요':'TILO 없이 다음 단계로 이동할 수 있어요'}</b><p>{formal?blockers.join(' · '):'신호가 아직 불안정해도 화면은 이동할 수 있습니다. 실제 측정 시작은 정상 신호 확인 후 가능합니다.'}</p></div><div className="next-row"><button onClick={()=>go('home')}>이전</button><button className="primary" disabled={!connected||!state.preparation?.ok} onClick={()=>go('baseline')}>다음 · 베이스라인 →</button></div></>,
+ baseline:<><div className="page-heading"><div><span className="kicker">베이스라인</span><h2>편안한 자연 호흡을 기록해요</h2><p>선택한 시간이 지나면 자동으로 종료되고 이 구간이 별도 파일로 저장됩니다.</p></div></div><div className="condition-grid">{[60,180,300].map(seconds=><button disabled={busy} key={seconds} className={`condition-card ${config.baseline_seconds===seconds?'selected':''}`} onClick={()=>setConfig(c=>({...c,baseline_seconds:seconds}))}><b>{seconds/60}분</b></button>)}</div><section className="baseline-hero"><div className="recording-ring"><span>{clock(state.mode==='baseline'?Math.max(0,(state.config.baseline_seconds||180)-state.elapsed_s):config.baseline_seconds)}</span><small>{state.mode==='baseline'?'남은 시간':'선택 시간'}</small></div><div className="baseline-copy"><h3>{state.mode==='baseline'?'측정 중 · 편안하게 숨 쉬세요':quality.success?'베이스라인 측정 성공':'측정 준비'}</h3><p>호흡수 {fmt(state.baseline_rr)} /min · 목표 {fmt(state.target_rr)} /min</p>{!ready&&!busy&&<p className="inline-warning">{measurementHint}</p>}{state.mode==='baseline'?<button className="danger" onClick={()=>send('baseline_stop')}>조기 종료 · 본실험 재측정 필요</button>:<button disabled={busy||!ready} onClick={()=>act('baseline_start')}>베이스라인 시작</button>}</div></section>{quality.duration_s!=null&&<section className="session-card"><h3>{quality.success?'측정 성공':'측정 확인 필요'}</h3><p>{clock(quality.duration_s)} / {clock(quality.planned_s)} · {quality.message}</p><p>유효 상태 기록 비율 {fmt(quality.valid_log_percent)}% · 패킷 손실 여부는 검증하지 않았습니다.</p><code>{state.last_saved_path}</code></section>}<div className="next-row">{!formal&&<button disabled={busy} onClick={()=>{apply();send('manual_baseline',{rr:12});go('run')}}>테스트만 · 베이스라인 생략 (임시 12회/분)</button>}<button disabled={busy} onClick={()=>go('setup')}>준비로 돌아가기</button><button disabled={busy||(formal?!quality.success:!baselineReady)} onClick={()=>setModal('baseline')}>다음 · 실험 실행</button></div></>,
+ run:<><div className="page-heading"><div><span className="kicker">04 / 실험 모니터링</span><h2>{state.mode==='test'?'실험 진행 중':state.armed?'과제 시작을 기다리고 있어요':'실험 모니터'}</h2><p>{state.mode==='test'?`${TASK_NAMES[state.task_progress?.task_type]||'인지 과제'} · ${state.config.condition} · 구간 기록 중`:'조건을 준비한 뒤 과제 창에서 START를 누르면 기록이 시작됩니다.'}</p></div><span className={`live-tag ${state.mode==='test'?'on':''}`}>{state.mode==='test'?'RECORDING':state.armed?'READY':'STANDBY'}</span></div>
+ <section className="run-clock"><div><small>과제 남은 시간</small><strong>{state.mode==='test'&&state.task_progress?.remaining_s!=null?clock(Math.ceil(state.task_progress.remaining_s)):state.task_progress?.end_reason==='timeout'?'00:00':'--:--'}</strong><span>{state.mode==='test'?`전체 ${clock(state.task_progress?.planned_s)} · ${state.task_progress?.answered||0}문항 응답`:'과제에서 선택한 시간이 시작 후 표시됩니다.'}</span></div><div className="run-stats"><div><small>경과 시간</small><b>{clock(state.task_progress?.elapsed_s||0)}</b></div><div><small>기록 상태</small><b>{state.mode==='test'?(state.signal_lost?'신호 확인 필요':'저장 중'):state.armed?'START 대기':'대기'}</b></div><div><small>현재 조건</small><b>{CONDITIONS.find(([id])=>id===state.config.condition)?.[1]}</b></div></div>{state.mode==='test'&&<button className="danger" onClick={()=>send('test_stop')}>조기 종료</button>}</section>
+ <div className="task-progress-bar"><i style={{width:`${state.mode==='test'&&state.task_progress?.planned_s?Math.min(100,100*state.task_progress.elapsed_s/state.task_progress.planned_s):state.task_progress?.end_reason==='timeout'?100:0}%`}}/></div>
+ <div className="run-metrics">{[['심박수',zephyr.signals?.hr&&state.sensor.hr>0?state.sensor.hr:null,'bpm'],['호흡수',zephyr.signals?.hr&&state.sensor.respiration_rate>0?state.sensor.respiration_rate:null,'회/분'],['EDA',e4.valid?e4.eda_us:null,config.require_e4?'µS':'사용 안 함']].map(([label,value,unit])=><div className="metric" key={label}><span>{label}</span><strong>{fmt(value)}<small>{unit}</small></strong></div>)}</div>
+ {!ready&&<div className="monitor-alert">{measurementHint}</div>}{state.signal_lost&&<div className="inline-warning">이번 구간에서 신호 중단이 감지됐어요. 저장된 상태 기록을 확인해 주세요.</div>}
+ <SignalChart title="ECG" values={state.waveforms?.ecg} fresh={zephyr.signals?.ecg} color="#db6174" unit="mV" height={175}/><SignalChart title="호흡 파형" values={state.waveforms?.breathing} fresh={zephyr.signals?.breathing} height={130}/>
+ <section className="signal-chart"><div className="section-title"><h3>최근 60초 추세</h3><small>심박수 · 호흡수</small></div><ResponsiveContainer width="100%" height={155}><LineChart data={(state.trends||[]).map(([t,hr,rr])=>({t,hr,rr}))}><XAxis dataKey="t" tickFormatter={t=>new Date(t*1000).toLocaleTimeString('ko-KR',{minute:'2-digit',second:'2-digit'})} minTickGap={50} tick={{fontSize:10}}/><YAxis yAxisId="hr" width={35} domain={['auto','auto']} tick={{fontSize:10}}/><YAxis yAxisId="rr" orientation="right" width={30} domain={['auto','auto']} tick={{fontSize:10}}/><Tooltip labelFormatter={t=>new Date(t*1000).toLocaleTimeString()}/><Line yAxisId="hr" dataKey="hr" name="심박수 bpm" stroke="#db6174" dot={false} isAnimationActive={false}/><Line yAxisId="rr" dataKey="rr" name="호흡수 /min" stroke="#3976d6" dot={false} isAnimationActive={false}/></LineChart></ResponsiveContainer></section>
+ {config.require_e4&&<SignalChart title="E4 PPG" values={e4.ppg} fresh={e4.signals?.ppg} color="#268a7c"/>}
+ <details className="advanced"><summary>저장 위치 · 기록 상태</summary><p>{state.active_output_path||state.last_saved_path||state.results_root}</p><p>구간 파일: {(state.exports||[]).some(x=>x.status==='saving')?'정리 중':(state.exports||[]).some(x=>x.status==='error')?'저장 오류 확인 필요':'대기 / 저장 완료'} · 대시보드 기록 간격 지연 {state.log_timing?.delayed_intervals||0}회</p><small>표시용 파형은 간소화됩니다. 원본 센서 CSV는 그대로 보존됩니다.</small></details>
+ </>
 
-function InfoTip({ children }) {
-  return <span className="info-tip" tabIndex="0" aria-label={children}><Info size={13}/><span className="tooltip-card">{children}</span></span>
+ }
+ return <main className="app-shell"><header className="app-header"><div className="brand"><div className="brand-mark" aria-hidden="true"><Activity strokeWidth={1.8}/></div><div><span>TILO EXPERIMENT</span><h1>{step==='home'?'호흡유도 실험':`${state.config.participant} · ${state.config.experiment_mode==='formal'?'본실험':'테스트'}`}</h1></div></div><div className="button-row"><span className={'connection-pill '+(connected?'online':'')} role="status"><i/>{connected?'서버 연결됨':'서버 연결 중'}</span><button disabled={busy} onClick={()=>go('home')}>초기 / 이름 수정</button></div></header>{state.error&&<div className="banner error">{state.error}</div>}<nav className="step-nav">{STEPS.map(([id,label],index)=><button key={id} className={step===id?'active':STEPS.findIndex(([key])=>key===step)>index?'completed':''} aria-current={step===id?'step':undefined} disabled={id!==step} ><span>{STEPS.findIndex(([key])=>key===step)>index?<Check size={13}/>:index+1}</span><b>{label}</b></button>)}</nav><div className={`workspace workspace-${step} ${step==='run'?'run-workspace':''}`}><section className="content-panel">{contents[step]}</section>{step==='run'?<aside className="run-sidebar"><section className="side-card"><div className="section-title"><h3>실험 조건</h3><small>{formal?'본실험':'테스트'}</small></div><div className="compact-conditions">{CONDITIONS.map(([id,label])=><button key={id} className={config.condition===id?'selected':''} disabled={busy||state.armed||(!formal&&!config.use_tilo&&id!=='Static')} onClick={()=>setConfig(c=>({...c,condition:id}))}>{label}</button>)}</div><p className="helper">{!formal&&!config.use_tilo?'TILO 사용 안 함 · 스태틱으로 테스트':`호흡 유도 ${config.direction==='slower'?'느리게':'빠르게'} ${config.percent}%`}</p><button className="primary wide" disabled={!ready||!baselineReady||(formal&&!quality.success)||(requiredMotor&&!state.motor.connected)||state.armed||busy} onClick={()=>act('prepare_task')}>실험 준비</button><button className="wide" disabled={!state.armed||busy} onClick={()=>window.open(`/task?linked=1&participant=${encodeURIComponent(state.config.participant)}`,'tilo-task')}>인지 과제 열기 ↗</button>{state.armed&&!busy&&<button className="wide text-button" onClick={apply}>준비 취소 · 조건 변경</button>}{!ready&&<small className="blocked-hint">정상 신호 확인 후 준비할 수 있어요.</small>}</section>
+ <section className="side-card"><h3>현재 단계</h3><ol className="phase-list"><li className={quality.success?'done':''}>베이스라인 <b>{quality.success?'완료':state.baseline_source==='manual_test_value'?'테스트 생략':'대기'}</b></li><li className={state.armed||busy?'done':''}>과제 준비 <b>{state.armed?'START 대기':busy?'완료':'대기'}</b></li><li className={busy?'active':''}>과제 수행 <b>{busy?'진행 중':state.task_progress?.end_reason==='timeout'?'완료':'대기'}</b></li></ol></section>
+ <section className="side-card"><h3>조건별 진행 현황</h3><p className="helper">현재 참가자 · {formal?'본실험':'테스트'} 기록</p><div className="condition-tracker">{CONDITIONS.map(([id,label])=>{const runs=(state.condition_history||[]).filter(x=>x.condition===id),done=runs.filter(x=>x.status==='completed').length,last=runs[runs.length-1],active=busy&&state.config.condition===id;return <div key={id}><span>{label}</span><b className={active?'active':done?'done':''}>{active?'진행 중':done?`과제 완료 ${done}회`:last?.status==='review'?'신호 확인 필요':last?'조기 종료':'미진행'}</b></div>})}</div><small>빛 조건은 실제 조명 출력이 아직 연결되지 않았습니다.</small></section><div className="sidebar-links"><button disabled={busy} onClick={()=>go('baseline')}>베이스라인으로</button><button disabled={busy} onClick={()=>go('setup')}>장비 준비로</button></div></aside>:<aside className="monitor-panel"><div className="section-title"><h3>실시간 모니터</h3><span className={`live-tag ${zephyr.receiving?'on':''}`}>{zephyr.receiving?'LIVE':'대기'}</span></div><p className={`monitor-status ${zephyr.receiving&&!zephyr.ready?'warn':''}`}>{zephyrText}</p><div className="monitor-metrics">{[['심박수',zephyr.signals?.hr&&state.sensor.hr>0?state.sensor.hr:null,'bpm'],['호흡수',zephyr.signals?.hr&&state.sensor.respiration_rate>0?state.sensor.respiration_rate:null,'회/분'],...(config.require_e4?[['EDA',e4.valid?e4.eda_us:null,'µS']]:[])].map(([label,value,unit])=><div className="metric" key={label}><span>{label}</span><strong>{fmt(value)}<small>{unit}</small></strong><small>{value==null?'유효값 대기':''}</small></div>)}</div>{[['ECG',state.waveforms?.ecg,zephyr.signals?.ecg],['호흡 파형',state.waveforms?.breathing,zephyr.signals?.breathing],...(config.require_e4?[['E4 PPG',e4.ppg,e4.signals?.ppg]]:[])].map(([label,values,fresh])=><div className="wave-card" key={label}><div><b>{label}</b><small>{fresh?'수신 중':'새 데이터 대기'}</small></div>{fresh?<ResponsiveContainer width="100%" height={90}><LineChart data={(values||[]).map((v,i)=>({i,v}))}><YAxis hide domain={['auto','auto']}/><Line dataKey="v" stroke={label==='ECG'?'#dc6775':'#3976d6'} strokeWidth={1.5} dot={false} isAnimationActive={false}/></LineChart></ResponsiveContainer>:<div className="wave-empty">최근 수신된 데이터가 없습니다</div>}</div>)}<div className="monitor-footer">{formal||config.use_tilo?`TILO ${state.motor.connected?'연결됨':'미연결'}`:'TILO 사용 안 함'}<span>{busy?clock(state.elapsed_s):'기록 대기'}</span></div></aside>}</div>{modal&&<div className="modal-overlay"><section className="modal-card"><h2>{modal==='baseline'?'베이스라인 측정 결과':modal==='prepare'?'다음 단계 준비 확인':'장비 측정 확인'}</h2>{modal==='baseline'?<><h3>{quality.success?'측정 성공':'확인 필요'}</h3><p>{clock(quality.duration_s)} / {clock(quality.planned_s)} · {quality.message}</p><p>유효 상태 기록 비율 {fmt(quality.valid_log_percent)}%. 패킷 무손실·생리 신호 정확도를 보증하는 검사는 아닙니다.</p><button disabled={formal?!quality.success:!baselineReady} onClick={()=>go('run')}>실험 실행으로</button></>:<>{checkRows.map(([name,ok])=><p key={name}>{ok?'✓':'○'} {name}: {ok?'확인':'확인 필요'}</p>)}<p>정상 수신 10초: Zephyr {fmt(zephyr.stable_s)}초 · E4 {fmt(e4.stable_s)}초</p><small>{e4.note}</small>{modal==='prepare'&&<button disabled={!state.preparation?.ok} onClick={()=>go('baseline')}>확인 · 베이스라인으로</button>}</>}<button className="secondary" onClick={()=>setModal(null)}>닫기</button></section></div>}<footer>BioSync 원본 기록과 실험 구간별 기록은 각각 보존됩니다.</footer></main>
 }
-function Field({ label, children, hint, tooltip }) {
-  return <label className="field"><span className="field-label">{label}{tooltip && <InfoTip>{tooltip}</InfoTip>}</span>{children}{hint && <small>{hint}</small>}</label>
-}
-function StatusDot({ ok, warn = false }) { return <span className={`dot ${ok ? 'ok' : ''} ${warn ? 'warn' : ''}`} /> }
-function Metric({ label, value, unit, icon: Icon, live = false }) {
-  return <div className={`metric ${live ? 'live' : ''}`}><div className="metric-label">{Icon && <Icon size={15}/>} {label}</div><strong>{value}<small>{unit}</small></strong></div>
-}
-
-function App() {
-  const socketRef = useRef(null)
-  const hydratedRef = useRef(false)
-  const biosyncRootEditingRef = useRef(false)
-  const biosyncExeEditingRef = useRef(false)
-  const previousModeRef = useRef('idle')
-  const lastHistoryRef = useRef(-1)
-  const [connected, setConnected] = useState(false)
-  const [workspaceMode, setWorkspaceMode] = useState('experiment')
-  const [step, setStep] = useState('setup')
-  const [state, setState] = useState({ mode: 'idle', elapsed_s: 0, config: {}, sensor: {}, motor: {}, notice: '', error: '' })
-  const [config, setConfig] = useState({ participant: 'pilot', session_name: 'pilot_motion', condition: 'Motion', direction: 'slower', percent: 30, min_angle: -10, max_angle: 0, motor_velocity: 65 })
-  const [biosyncRoot, setBiosyncRoot] = useState('')
-  const [biosyncExe, setBiosyncExe] = useState('')
-  const [motorPort, setMotorPort] = useState('COM6')
-  const [motorId, setMotorId] = useState('1')
-  const [manualRR, setManualRR] = useState(12)
-  const [history, setHistory] = useState([])
-  const [configSaved, setConfigSaved] = useState(false)
-  const [controlBaseline, setControlBaseline] = useState(12)
-  const [controlRatio, setControlRatio] = useState(100)
-  const [controlMinAngle, setControlMinAngle] = useState(-10)
-  const [controlMaxAngle, setControlMaxAngle] = useState(0)
-  const [controlCycle, setControlCycle] = useState(5)
-
-  useEffect(() => {
-    let retry
-    const open = () => {
-      const ws = new WebSocket(WS_URL)
-      socketRef.current = ws
-      ws.onopen = () => setConnected(true)
-      ws.onmessage = event => {
-        const next = JSON.parse(event.data)
-        setState(next)
-        if (!biosyncRootEditingRef.current && next.biosync_root) setBiosyncRoot(next.biosync_root)
-        if (!biosyncExeEditingRef.current && next.biosync_exe !== undefined) setBiosyncExe(next.biosync_exe || '')
-        if (!hydratedRef.current && next.config) {
-          setConfig(current => ({ ...current, ...next.config }))
-          hydratedRef.current = true
-        }
-        const tick = Math.floor((next.elapsed_s || 0) * 2)
-        if (next.mode !== 'idle' && tick !== lastHistoryRef.current) {
-          lastHistoryRef.current = tick
-          setHistory(items => [...items.slice(-119), { t: next.elapsed_s, rr: next.sensor?.respiration_rate, hr: next.sensor?.hr, eda: next.sensor?.eda, angle: next.angle_deg }])
-        }
-        if (previousModeRef.current === 'baseline' && next.mode === 'idle' && next.baseline_rr) setStep('design')
-        previousModeRef.current = next.mode
-      }
-      ws.onclose = () => { setConnected(false); retry = setTimeout(open, 1200) }
-      ws.onerror = () => ws.close()
-    }
-    open()
-    return () => { clearTimeout(retry); socketRef.current?.close() }
-  }, [])
-
-  const send = (command, extra = {}) => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) socketRef.current.send(JSON.stringify({ command, ...extra }))
-  }
-  const syncConfig = () => { send('set_config', config); setConfigSaved(true); setTimeout(() => setConfigSaved(false), 1800) }
-  const act = (command, extra = {}) => { send('set_config', config); setTimeout(() => send(command, extra), 80) }
-  const update = key => event => {
-    const value = event.target.type === 'number' ? Number(event.target.value) : event.target.value
-    setConfig(v => ({ ...v, [key]: value })); setConfigSaved(false)
-  }
-
-  const controlTarget = Number(controlBaseline) * Number(controlRatio) / 100
-  const calculatedControlCycle = controlTarget > 0 ? 60 / controlTarget : 0
-  const applyControlRatio = (ratio, baseline = controlBaseline) => {
-    const nextTarget = Number(baseline) * Number(ratio) / 100
-    setControlRatio(ratio)
-    if (nextTarget > 0) setControlCycle(Number((60 / nextTarget).toFixed(2)))
-  }
-  const updateControlBaseline = event => {
-    const next = Number(event.target.value)
-    setControlBaseline(next)
-    const nextTarget = next * Number(controlRatio) / 100
-    if (nextTarget > 0) setControlCycle(Number((60 / nextTarget).toFixed(2)))
-  }
-  const activeCycleDuration = state.mode === 'control' ? state.control?.cycle_duration : state.cycle_duration
-  const cycleProgress = useMemo(() => !activeCycleDuration || !['test', 'control'].includes(state.mode) ? 0 : (state.elapsed_s % activeCycleDuration) / activeCycleDuration, [state.elapsed_s, activeCycleDuration, state.mode])
-  const breathScale = 0.72 + Math.max(0, Math.min(1, cycleProgress <= .458 ? cycleProgress / .458 : 1 - (cycleProgress - .458) / .542)) * .28
-  const modeLabel = state.mode === 'baseline' ? 'Baseline 기록 중' : state.mode === 'test' ? '실험 진행 중' : state.mode === 'control' ? 'TILO 제어 중' : '대기'
-  const phaseLabel = state.phase === 'inspiration' ? '팽창 · 들숨' : state.phase === 'expiration' ? '수축 · 날숨' : state.phase === 'returning_home' ? '초기 위치 복귀' : modeLabel
-  const motionRequired = ['Motion', 'Light+Motion'].includes(config.condition)
-  const setupReady = connected && (!motionRequired || state.motor?.connected)
-  const baselineReady = Boolean(state.baseline_rr)
-  const testReady = setupReady && baselineReady && state.mode === 'idle'
-  const outputPreview = `${state.results_root || '...\\results'}\\YYYY-MM-DD_HH-MM-SS_${safeLabel(config.session_name)}\\test_log.csv`
-  const go = next => { if (next === 'design') syncConfig(); setStep(next); window.scrollTo({ top: 0, behavior: 'smooth' }) }
-
-  const startDirectControl = () => send('tilo_control_start', {
-    baseline_rr: Number(controlBaseline),
-    ratio_percent: Number(controlRatio),
-    min_angle: Number(controlMinAngle),
-    max_angle: Number(controlMaxAngle),
-    cycle_duration: Number(controlCycle),
-  })
-
-  const stepContent = {
-    setup: <>
-      <div className="page-heading"><div><span className="kicker">STEP 1</span><h2>장치를 먼저 준비해요</h2><p>한 번 연결하면 이후 단계에서는 실험 설정과 기록에만 집중할 수 있어요.</p></div><Settings2 size={25}/></div>
-      <div className="device-stack">
-        <section className="device-card">
-          <div className="device-head"><div className="device-icon"><Database size={20}/></div><div><h3>BioSync</h3><p>원본 센서 기록 세션을 실시간으로 읽습니다.</p></div><span className={`status-chip ${state.biosync_alive ? 'ready' : ''}`}><StatusDot ok={state.biosync_alive}/>{state.biosync_alive ? '세션 연결됨' : '세션 대기'}</span></div>
-          <div className="picker-label">Recordings 폴더 <InfoTip>BioSync 원본 기록 폴더입니다. Zephyr의 호흡 파형·호흡수·심박수와 E4의 EDA CSV가 세션별로 저장됩니다. 대시보드는 이 파일을 읽기만 하며 통합 로그는 results 폴더에 별도로 저장합니다.</InfoTip></div>
-          <button className="picker-button" onClick={() => send('choose_biosync_root')}><span className="picker-icon"><FolderOpen size={20}/></span><span className="picker-copy"><b>폴더 선택</b><small>{compactPath(biosyncRoot)}</small></span><ChevronRight size={17}/></button>
-          <div className="quick-actions"><button className="secondary" onClick={() => send('choose_biosync_exe')}><AppWindow size={16}/>BioSync 앱 선택</button><button disabled={!biosyncExe} onClick={() => send('launch_biosync', { path: biosyncExe })}>BioSync 열기</button></div>
-          <details className="manual-path"><summary><ChevronDown size={13}/>직접 경로 입력</summary><Field label="Recordings 경로"><div className="inline"><input value={biosyncRoot} onFocus={() => { biosyncRootEditingRef.current = true }} onBlur={() => { biosyncRootEditingRef.current = false }} onChange={e => setBiosyncRoot(e.target.value)}/><button onClick={() => send('set_biosync_root', { path: biosyncRoot })}>적용</button></div></Field><Field label="BioSync.exe 경로"><input value={biosyncExe} onFocus={() => { biosyncExeEditingRef.current = true }} onBlur={() => { biosyncExeEditingRef.current = false }} onChange={e => setBiosyncExe(e.target.value)} placeholder="C:\...\BioSync.exe"/></Field></details>
-          <div className="card-footer"><span>{state.biosync_status}</span><button className="text-button" onClick={() => send('attach_biosync')}>최신 세션 다시 찾기</button></div>
-        </section>
-        <section className="device-card">
-          <div className="device-head"><div className="device-icon blue"><Usb size={20}/></div><div><h3>U2D2 · Dynamixel</h3><p>Protocol 2.0 · 1 Mbps · 현재 위치를 초기 위치로 저장</p></div><span className={`status-chip ${state.motor?.connected ? 'ready' : ''}`}><StatusDot ok={state.motor?.connected}/>{state.motor?.connected ? `ID ${state.motor.id} 연결됨` : '연결 필요'}</span></div>
-          <div className="form-grid compact"><Field label="COM 포트" tooltip="U2D2가 연결된 Windows 포트입니다. 현재 장비는 COM6으로 확인했습니다. Dynamixel Wizard와 동시에 사용할 수 없습니다."><input value={motorPort} onChange={e => setMotorPort(e.target.value)}/></Field><Field label="Motor ID" tooltip="제어할 Dynamixel의 장치 ID입니다. 현재 XM540-W270은 ID 1입니다. auto를 입력하면 ID 0–9를 순서대로 탐색합니다."><input value={motorId} onChange={e => setMotorId(e.target.value)} placeholder="auto"/></Field></div>
-          <div className="button-row"><button onClick={() => act('connect_motor', { port: motorPort, id: motorId })}>모터 연결</button><button className="secondary" onClick={() => send('return_home')}><RotateCcw size={15}/>초기 위치 복귀</button><button className="text-button" onClick={() => send('disconnect_motor')}>연결 해제</button></div>
-          <div className="card-footer"><span>{state.motor?.status || 'Disconnected'}</span><span>Position {state.motor?.present ?? '--'}</span></div>
-        </section>
-      </div>
-      <div className="next-row"><div className="readiness"><Check size={16}/>{setupReady ? '실험 설계를 시작할 준비가 됐어요.' : 'Motion 조건은 모터 연결이 필요해요.'}</div><button disabled={!setupReady} onClick={() => go('design')}>실험 설계로<ArrowRight size={16}/></button></div>
-    </>,
-    design: <>
-      <div className="page-heading"><div><span className="kicker">STEP 2</span><h2>이번 세션을 설계해요</h2><p>조건과 호흡 유도 강도를 정하면 목표 리듬을 자동으로 계산합니다.</p></div><SlidersHorizontal size={25}/></div>
-      <section className="form-section"><div className="section-label"><span>01</span><div><h3>세션 정보</h3><p>저장 폴더를 나중에도 알아보기 쉽게 지정하세요.</p></div></div><div className="form-grid"><Field label="참가자 ID" tooltip="로그와 metadata.json에 기록되는 익명 참가자 식별자입니다."><input value={config.participant} onChange={update('participant')}/></Field><Field label="저장 이름" tooltip="TEST START 시 생성되는 결과 폴더 이름입니다. 실제 폴더는 날짜_시간_저장이름 형식이며 내부에 test_log.csv와 metadata.json이 저장됩니다."><input value={config.session_name} onChange={update('session_name')}/></Field></div><div className="path-preview"><Save size={16}/><div><small>저장 예정 위치</small><code>{outputPreview}</code></div></div></section>
-      <section className="form-section"><div className="section-label"><span>02</span><div><h3>실험 조건</h3><p>현재 조명 제어는 로그 구조만 준비되어 있습니다.</p></div></div><div className="condition-grid">{CONDITIONS.map(item => <button key={item.id} className={`condition-card ${config.condition === item.id ? 'selected' : ''}`} onClick={() => { setConfig(v => ({ ...v, condition: item.id })); setConfigSaved(false) }}><span className="radio">{config.condition === item.id && <i/>}</span><b>{item.title}</b><small>{item.desc}</small></button>)}</div></section>
-      <section className="form-section"><div className="section-label"><span>03</span><div><h3>호흡 유도와 움직임</h3><p>변화율은 호흡수(breaths/min)에 적용됩니다.</p></div></div><div className="form-grid"><Field label="Baseline 대비" tooltip="느리게를 선택하면 Baseline 호흡수에서 설정 비율만큼 낮추고, 빠르게는 높입니다."><select value={config.direction} onChange={update('direction')}><option value="slower">느리게</option><option value="faster">빠르게</option></select></Field><Field label="변화율 (%)" tooltip="호흡 주기 시간이 아니라 breaths/min 값에 적용합니다. 예: 12회/분을 30% 느리게 하면 8.4회/분, 한 주기는 약 7.14초입니다."><input type="number" min="0" max="94" step="1" value={config.percent} onChange={update('percent')}/></Field><Field label="최소 상대각 (°)" tooltip="한 주기에서 가장 많이 팽창하는 지점입니다. 현재 TILO 조립 방향은 음수일수록 더 크게 팽창합니다. -65°는 초기 위치에서 65° 역방향 회전하는 큰 범위이므로 -10°~-30°부터 시험한 뒤 조정하세요."><input type="number" value={config.min_angle} onChange={update('min_angle')}/></Field><Field label="최대 상대각 (°)" tooltip="한 주기에서 가장 수축한 지점입니다. 0°는 모터 연결 시 저장한 초기 위치입니다. 예: 최소 -20°, 최대 0°이면 초기 위치와 20° 팽창 위치 사이를 왕복합니다."><input type="number" value={config.max_angle} onChange={update('max_angle')}/></Field></div><div className="angle-note"><Info size={14}/><span><b>현재 방향:</b> 음수 = 팽창 · 0° = 연결 시 초기 위치. 처음에는 작은 범위로 확인하세요.</span></div><div className="calculation"><span>Baseline RR × {config.direction === 'slower' ? `(1 − ${config.percent}/100)` : `(1 + ${config.percent}/100)`}</span><strong>{state.baseline_rr ? `${fmt(state.target_rr)} breaths/min · ${fmt(state.cycle_duration)} sec/cycle` : 'Baseline 이후 자동 계산'}</strong></div></section>
-      <div className="next-row"><button className="secondary" onClick={syncConfig}>{configSaved ? <><Check size={16}/>저장됨</> : '설정 적용'}</button><button onClick={() => { syncConfig(); go('baseline') }}>Baseline으로<ArrowRight size={16}/></button></div>
-    </>,
-    baseline: <>
-      <div className="page-heading"><div><span className="kicker">STEP 3</span><h2>자연 호흡을 측정해요</h2><p>권장 시간은 3–5분입니다. 같은 버튼으로 시작하고 종료합니다.</p></div><Waves size={25}/></div>
-      <section className={`baseline-hero ${state.mode === 'baseline' ? 'recording' : ''}`}><div className="recording-ring"><Waves size={30}/><span>{clock(state.mode === 'baseline' ? state.elapsed_s : 0)}</span><small>{state.mode === 'baseline' ? 'RECORDING' : 'READY'}</small></div><div className="baseline-copy"><span className="status-chip"><StatusDot ok={state.biosync_alive} warn={!state.biosync_alive}/>{state.biosync_alive ? 'BioSync 데이터 수신 중' : 'BioSync 세션을 먼저 연결하세요'}</span><h3>{state.mode === 'baseline' ? '편안하게 자연스럽게 호흡해 주세요.' : baselineReady ? `측정값 ${fmt(state.baseline_rr)} breaths/min` : '측정을 시작할 준비가 됐어요.'}</h3><p>Baseline 동안 호흡수·심박수·EDA를 함께 기록하고, 종료 시 평균 호흡수와 목표 주기를 계산합니다.</p>{state.mode === 'baseline' ? <button className="danger big" onClick={() => send('baseline_stop')}><Square size={16}/>BASELINE END</button> : <button className="big" disabled={state.mode !== 'idle' || !state.biosync_alive} onClick={() => { setHistory([]); act('baseline_start') }}><CircleDot size={17}/>BASELINE START</button>}</div></section>
-      <section className="manual-panel"><div><b>장비 동작만 먼저 확인할까요?</b><p>BioSync 없이 임시 호흡수를 적용합니다. 정식 참가자 Baseline으로 사용하지 마세요.</p></div><div className="manual-controls"><input type="number" min="6" max="30" value={manualRR} onChange={e => setManualRR(Number(e.target.value))}/><span>breaths/min</span><button className="secondary" onClick={() => act('manual_baseline', { rr: manualRR })}>임시값 적용</button></div></section>
-      <div className="baseline-result"><Metric label="Baseline RR" value={fmt(state.baseline_rr)} unit="breaths/min"/><ChevronRight/><Metric label="Target RR" value={fmt(state.target_rr)} unit="breaths/min"/><ChevronRight/><Metric label="한 주기" value={fmt(state.cycle_duration)} unit="sec"/></div>
-      <div className="next-row"><button className="secondary" onClick={() => go('design')}>설정 다시 보기</button><button disabled={!baselineReady || state.mode !== 'idle'} onClick={() => go('run')}>실험 실행으로<ArrowRight size={16}/></button></div>
-    </>,
-    run: <>
-      <div className="page-heading"><div><span className="kicker">STEP 4</span><h2>세션을 실행하고 모니터링해요</h2><p>START부터 END까지 센서와 TILO 상태가 하나의 타임라인으로 저장됩니다.</p></div><Activity size={25}/></div>
-      <section className={`run-hero ${state.mode === 'test' ? 'running' : ''}`}><div><span className="run-state"><StatusDot ok={state.mode === 'test'}/>{state.mode === 'test' ? 'RECORDING' : 'SESSION READY'}</span><h3>{state.mode === 'test' ? clock(state.elapsed_s) : config.session_name}</h3><p>{config.condition} · Target {fmt(state.target_rr)} breaths/min · {fmt(state.cycle_duration)} sec/cycle</p></div>{state.mode === 'test' ? <button className="danger launch" onClick={() => send('test_stop')}><Square size={18}/>TEST END</button> : <button className="launch" disabled={!testReady} onClick={() => { setHistory([]); act('test_start') }}><Play size={18}/>TEST START</button>}</section>
-      <div className="session-grid"><section className="session-card"><h3>현재 설정</h3><dl><div><dt>참가자</dt><dd>{config.participant}</dd></div><div><dt>조건</dt><dd>{config.condition}</dd></div><div><dt>호흡 유도</dt><dd>{config.direction === 'slower' ? '느리게' : '빠르게'} {config.percent}%</dd></div><div><dt>움직임</dt><dd>{config.min_angle}° → {config.max_angle}°</dd></div></dl><button className="text-button" disabled={state.mode === 'test'} onClick={() => go('design')}>설정 수정</button></section><section className={`session-card output-card ${state.mode === 'test' || state.last_saved_path ? 'active' : ''}`}><h3><Save size={17}/>기록 파일</h3><p>{state.mode === 'test' ? '현재 실시간으로 기록 중입니다.' : state.last_saved_path ? '마지막 세션이 안전하게 저장됐습니다.' : 'TEST START를 누르면 이 영역이 활성화됩니다.'}</p><code>{state.active_output_path || state.last_saved_path || outputPreview}</code><div className="save-items"><span><Check/>센서 원본 값</span><span><Check/>TILO phase·position</span><span><Check/>condition·timestamp</span></div></section></div>
-      <section className="trend-card"><div className="trend-head"><div><h3>실시간 추세</h3><p>최근 60초 · 호흡수와 심박수</p></div><span>{history.length ? `${history.length} samples` : '데이터 대기'}</span></div><div className="chart-wrap">{history.length > 1 ? <ResponsiveContainer width="100%" height="100%"><LineChart data={history}><YAxis yAxisId="rr" hide domain={['auto','auto']}/><YAxis yAxisId="hr" hide orientation="right" domain={['auto','auto']}/><Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e4e8ef', fontSize: 12 }} labelFormatter={v => `${Number(v).toFixed(1)} sec`}/><Line yAxisId="rr" type="monotone" dataKey="rr" name="호흡수" stroke="#5b65e8" strokeWidth={2.4} dot={false} connectNulls/><Line yAxisId="hr" type="monotone" dataKey="hr" name="심박수" stroke="#ec6c7a" strokeWidth={2.1} dot={false} connectNulls/></LineChart></ResponsiveContainer> : <div className="empty-chart"><Activity/><span>세션이 시작되면 실시간 추세가 표시됩니다.</span></div>}</div></section>
-    </>,
-  }
-
-  return <main className="app-shell">
-    <header className="app-header"><div className="brand"><div className="brand-mark">T</div><div><span>TILO RESEARCH CONSOLE</span><h1>호흡유도 실험</h1></div></div><div className="header-status"><span><StatusDot ok={connected}/>{connected ? '서버 연결됨' : '서버 연결 중'}</span><b>{modeLabel}</b></div></header>
-    {(state.error || state.notice) && <div className={`banner ${state.error ? 'error' : ''}`}><span>{state.error ? '확인 필요' : '안내'}</span>{state.error || state.notice}</div>}
-    <nav className="mode-switch" aria-label="작업 모드">
-      <button className={workspaceMode === 'experiment' ? 'active' : ''} onClick={() => setWorkspaceMode('experiment')}><Activity size={17}/>실험</button>
-      <button className={workspaceMode === 'control' ? 'active' : ''} onClick={() => setWorkspaceMode('control')}><Gauge size={17}/>TILO 제어</button>
-    </nav>
-    {workspaceMode === 'experiment' ? <>
-      <nav className="step-nav">{STEPS.map((item, index) => { const Icon = item.icon; const active = step === item.id; const complete = (item.id === 'setup' && setupReady) || (item.id === 'design' && configSaved) || (item.id === 'baseline' && baselineReady) || (item.id === 'run' && Boolean(state.last_saved_path)); return <button key={item.id} className={`${active ? 'active' : ''} ${complete ? 'complete' : ''}`} onClick={() => go(item.id)}><span className="step-number">{complete ? <Check size={14}/> : index + 1}</span><Icon size={17}/><b>{item.label}</b></button> })}</nav>
-      <div className="workspace"><section className="content-panel">{stepContent[step]}</section><aside className="monitor-panel"><div className="monitor-head"><div><span>LIVE MONITOR</span><h2>{phaseLabel}</h2></div><span className={`live-pill ${state.mode !== 'idle' ? 'on' : ''}`}>{state.mode !== 'idle' ? 'LIVE' : 'STANDBY'}</span></div><div className="orb-stage"><div className={`orb ${state.mode === 'test' ? 'active' : ''}`} style={{ transform: `scale(${breathScale})` }}><span>TILO</span></div><small>Cycle {state.cycle || 0} · {fmt(state.angle_deg)}° · Position {state.motor?.present ?? '--'}</small><div className="progress"><i style={{ width: `${cycleProgress * 100}%` }}/></div></div><div className="monitor-metrics"><Metric icon={Waves} label="현재 호흡수" value={fmt(state.sensor?.respiration_rate, 1)} unit="/min" live/><Metric icon={HeartPulse} label="현재 심박수" value={fmt(state.sensor?.hr, 1)} unit="bpm" live/><Metric label="EDA" value={fmt(state.sensor?.eda, 3)} unit="µS"/><Metric label="Resp. waveform" value={fmt(state.sensor?.respiration, 3)} unit=""/></div><div className="monitor-summary"><h3>세션 요약</h3><div><span>Baseline</span><b>{fmt(state.baseline_rr)} /min</b></div><div><span>Target</span><b>{fmt(state.target_rr)} /min</b></div><div><span>Cycle</span><b>{fmt(state.cycle_duration)} sec</b></div><div><span>Elapsed</span><b>{clock(state.elapsed_s)}</b></div></div><div className="connection-mini"><span><StatusDot ok={state.biosync_alive}/>BioSync</span><span><StatusDot ok={state.motor?.connected}/>TILO motor</span></div></aside></div>
-      <footer>Light 조건은 현재 로그 구조만 준비되어 있으며 조명 하드웨어 출력은 연결되지 않았습니다.</footer>
-    </> : <div className="control-workspace">
-      <section className="control-panel">
-        <div className="page-heading"><div><span className="kicker">DIRECT CONTROL</span><h2>TILO만 바로 움직여요</h2><p>센서를 측정하거나 실험 파일을 기록하지 않습니다. 입력한 리듬과 각도로 기존 TILO 모션을 반복합니다.</p></div><Gauge size={27}/></div>
-        <section className="control-section">
-          <div className="control-section-head"><span>01</span><div><h3>모터 연결</h3><p>연결 순간의 위치가 0° 초기 위치로 저장됩니다.</p></div></div>
-          <div className="form-grid compact"><Field label="COM 포트" tooltip="노트북에서 U2D2에 할당된 포트입니다. Dynamixel Wizard가 열려 있으면 먼저 연결을 해제하세요."><input value={motorPort} disabled={state.mode === 'control'} onChange={e => setMotorPort(e.target.value)}/></Field><Field label="Motor ID"><input value={motorId} disabled={state.mode === 'control'} onChange={e => setMotorId(e.target.value)} placeholder="auto"/></Field></div>
-          <div className="button-row"><button disabled={state.mode === 'control'} onClick={() => act('connect_motor', { port: motorPort, id: motorId })}>모터 연결</button><button className="secondary" disabled={state.mode === 'control'} onClick={() => send('return_home')}><RotateCcw size={15}/>초기 위치 복귀</button><span className="inline-status"><StatusDot ok={state.motor?.connected}/>{state.motor?.connected ? `ID ${state.motor.id} · Position ${state.motor.present}` : '연결 필요'}</span></div>
-        </section>
-        <section className="control-section">
-          <div className="control-section-head"><span>02</span><div><h3>호흡 리듬</h3><p>Baseline 호흡수는 1분 동안의 호흡 횟수입니다.</p></div></div>
-          <div className="control-rhythm-grid">
-            <Field label="Baseline 호흡수" hint="회/분"><input type="number" min="1" max="60" step="0.1" disabled={state.mode === 'control'} value={controlBaseline} onChange={updateControlBaseline}/></Field>
-            <div className="field"><span className="field-label">목표 비율 <InfoTip>Baseline 호흡수의 몇 %로 움직일지 정합니다. 70%는 더 느리게, 100%는 동일하게, 120%는 더 빠르게 움직입니다.</InfoTip></span><div className="ratio-segment">{[70, 100, 120].map(ratio => <button key={ratio} disabled={state.mode === 'control'} className={controlRatio === ratio ? 'active' : ''} onClick={() => applyControlRatio(ratio)}>{ratio}%</button>)}</div></div>
-          </div>
-          <div className="control-calculation"><div><small>목표 호흡수</small><strong>{fmt(controlTarget)}<span>회/분</span></strong></div><ArrowRight/><div><small>자동 계산 주기</small><strong>{fmt(calculatedControlCycle)}<span>초</span></strong></div></div>
-          <Field label="실행 주기 (초)" hint="비율 선택 시 자동 계산되며, 필요하면 직접 수정할 수 있습니다." tooltip="한 번 팽창하고 다시 수축해 초기 위치로 돌아오는 전체 시간입니다."><div className="cycle-input"><Timer size={18}/><input type="number" min="1" max="60" step="0.01" disabled={state.mode === 'control'} value={controlCycle} onChange={e => setControlCycle(Number(e.target.value))}/><button className="text-button" disabled={state.mode === 'control'} onClick={() => setControlCycle(Number(calculatedControlCycle.toFixed(2)))}>자동값 복원</button></div></Field>
-        </section>
-        <section className="control-section">
-          <div className="control-section-head"><span>03</span><div><h3>움직임 범위</h3><p>현재 조립 방향에서 음수 각도가 팽창 방향입니다.</p></div></div>
-          <div className="form-grid"><Field label="최대 팽창 각도" hint="권장 시작값 −10°" tooltip="한 cycle에서 가장 크게 팽창하는 위치입니다. -65°는 매우 큰 범위이므로 -10°부터 확인하세요."><input type="number" disabled={state.mode === 'control'} value={controlMinAngle} onChange={e => setControlMinAngle(Number(e.target.value))}/></Field><Field label="수축 / 초기 각도" hint="일반적으로 0°" tooltip="모터 연결 시 저장한 초기 위치를 기준으로 합니다. 보통 0°로 둡니다."><input type="number" disabled={state.mode === 'control'} value={controlMaxAngle} onChange={e => setControlMaxAngle(Number(e.target.value))}/></Field></div>
-          <div className="angle-note"><Info size={14}/><span>기존 Fourier 모션 사용 · 들숨 : 날숨 = 1 : 1.2 (원본 TILO 코드 기준)</span></div>
-        </section>
-        <div className="control-actions">{state.mode === 'control' ? <button className="danger launch" onClick={() => send('tilo_control_stop')}><Square size={18}/>TILO 정지 · 초기 위치 복귀</button> : <button className="launch" disabled={!connected || !state.motor?.connected || state.mode !== 'idle'} onClick={startDirectControl}><Play size={18}/>설정대로 움직이기</button>}<small>센서 측정과 실험 로그 저장은 시작되지 않습니다.</small></div>
-      </section>
-      <aside className="control-monitor">
-        <div className="monitor-head"><div><span>TILO PREVIEW</span><h2>{state.mode === 'control' ? phaseLabel : '준비'}</h2></div><span className={`live-pill ${state.mode === 'control' ? 'on' : ''}`}>{state.mode === 'control' ? 'RUNNING' : 'STANDBY'}</span></div>
-        <div className="orb-stage control-orb"><div className={`orb ${state.mode === 'control' ? 'active' : ''}`} style={{ transform: `scale(${breathScale})` }}><span>TILO</span></div><small>Cycle {state.cycle || 0} · {fmt(state.angle_deg)}°</small><div className="progress"><i style={{ width: `${cycleProgress * 100}%` }}/></div></div>
-        <div className="control-summary"><div><span>Baseline</span><b>{fmt(state.mode === 'control' ? state.control?.baseline_rr : controlBaseline)} 회/분</b></div><div><span>비율</span><b>{state.mode === 'control' ? state.control?.ratio_percent : controlRatio}%</b></div><div><span>목표</span><b>{fmt(state.mode === 'control' ? state.control?.target_rr : 60 / Number(controlCycle))} 회/분</b></div><div><span>주기</span><b>{fmt(state.mode === 'control' ? state.control?.cycle_duration : Number(controlCycle))}초</b></div><div><span>각도</span><b>{state.mode === 'control' ? `${state.control?.min_angle}° → ${state.control?.max_angle}°` : `${controlMinAngle}° → ${controlMaxAngle}°`}</b></div><div><span>경과</span><b>{clock(state.mode === 'control' ? state.elapsed_s : 0)}</b></div></div>
-        <div className="control-no-sensor"><Waves size={18}/><div><b>센서 사용 안 함</b><span>호흡수·심박수·EDA를 읽거나 저장하지 않습니다.</span></div></div>
-      </aside>
-    </div>}
-  </main>
-}
-
 export default App
+

@@ -1,2 +1,0 @@
-# Preserve recording bytes so manifest SHA-256 checks work across operating systems.
-* -text

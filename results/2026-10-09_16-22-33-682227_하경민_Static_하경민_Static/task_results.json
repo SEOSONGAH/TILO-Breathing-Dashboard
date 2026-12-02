@@ -1,0 +1,712 @@
+{
+  "schema_version": "1.0",
+  "app_version": "1.0",
+  "session_id": "1791530553616-1083323065",
+  "measurement_link": {
+    "started_at": 1791530553.689235,
+    "condition": "Static",
+    "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-09_16-13-36"
+  },
+  "participant_id": "하경민",
+  "task_type": "mental",
+  "difficulty": "medium",
+  "seed": 1083323065,
+  "planned_duration_s": 300,
+  "start": {
+    "iso": "2026-10-09T07:22:33.699Z",
+    "local": "2026-10-09T16:22:33.699+09:00"
+  },
+  "end": {
+    "iso": "2026-10-09T07:27:33.712Z",
+    "local": "2026-10-09T16:27:33.712+09:00"
+  },
+  "end_reason": "timeout",
+  "status": "completed",
+  "deadline_iso": "2026-10-09T07:27:33.699Z",
+  "timezone": "Asia/Seoul",
+  "settings": {
+    "feedback": false,
+    "quiet_clock": true,
+    "step": 7,
+    "sign": -1,
+    "serial_start": 458
+  },
+  "trials": [
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 1,
+      "problem": "426 − 278",
+      "parameters": {
+        "a": 426,
+        "b": 278,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 148,
+      "status": "answered",
+      "participant_response": 148,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:22:33.787Z",
+        "local": "2026-10-09T16:22:33.787+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:23:04.517Z",
+        "local": "2026-10-09T16:23:04.517+09:00"
+      },
+      "rt_ms": 30729.4
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 2,
+      "problem": "685 − 385",
+      "parameters": {
+        "a": 685,
+        "b": 385,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 300,
+      "status": "answered",
+      "participant_response": 300,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:23:04.733Z",
+        "local": "2026-10-09T16:23:04.733+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:23:10.592Z",
+        "local": "2026-10-09T16:23:10.592+09:00"
+      },
+      "rt_ms": 5857.9
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 3,
+      "problem": "570 + 483",
+      "parameters": {
+        "a": 570,
+        "b": 483,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1053,
+      "status": "answered",
+      "participant_response": 87,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:23:10.819Z",
+        "local": "2026-10-09T16:23:10.819+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:23:22.147Z",
+        "local": "2026-10-09T16:23:22.147+09:00"
+      },
+      "rt_ms": 11326.6
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 4,
+      "problem": "761 − 718",
+      "parameters": {
+        "a": 761,
+        "b": 718,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 43,
+      "status": "answered",
+      "participant_response": 43,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:23:22.352Z",
+        "local": "2026-10-09T16:23:22.352+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:23:34.125Z",
+        "local": "2026-10-09T16:23:34.125+09:00"
+      },
+      "rt_ms": 11772
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 5,
+      "problem": "850 − 215",
+      "parameters": {
+        "a": 850,
+        "b": 215,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 635,
+      "status": "answered",
+      "participant_response": 635,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:23:34.329Z",
+        "local": "2026-10-09T16:23:34.329+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:23:45.072Z",
+        "local": "2026-10-09T16:23:45.072+09:00"
+      },
+      "rt_ms": 10742
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 6,
+      "problem": "230 − 163",
+      "parameters": {
+        "a": 230,
+        "b": 163,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 67,
+      "status": "answered",
+      "participant_response": 67,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:23:45.287Z",
+        "local": "2026-10-09T16:23:45.287+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:23:54.075Z",
+        "local": "2026-10-09T16:23:54.075+09:00"
+      },
+      "rt_ms": 8787.3
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 7,
+      "problem": "228 + 539",
+      "parameters": {
+        "a": 228,
+        "b": 539,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 767,
+      "status": "answered",
+      "participant_response": 767,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:23:54.285Z",
+        "local": "2026-10-09T16:23:54.285+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:24:08.679Z",
+        "local": "2026-10-09T16:24:08.679+09:00"
+      },
+      "rt_ms": 14393.3
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 8,
+      "problem": "891 − 473",
+      "parameters": {
+        "a": 891,
+        "b": 473,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 418,
+      "status": "answered",
+      "participant_response": 416,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:24:08.889Z",
+        "local": "2026-10-09T16:24:08.889+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:24:15.951Z",
+        "local": "2026-10-09T16:24:15.951+09:00"
+      },
+      "rt_ms": 7061.8
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 9,
+      "problem": "197 + 519",
+      "parameters": {
+        "a": 197,
+        "b": 519,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 716,
+      "status": "answered",
+      "participant_response": 716,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:24:16.159Z",
+        "local": "2026-10-09T16:24:16.159+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:24:49.086Z",
+        "local": "2026-10-09T16:24:49.086+09:00"
+      },
+      "rt_ms": 32925.8
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 10,
+      "problem": "393 − 182",
+      "parameters": {
+        "a": 393,
+        "b": 182,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 211,
+      "status": "answered",
+      "participant_response": 211,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:24:49.295Z",
+        "local": "2026-10-09T16:24:49.295+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:24:54.200Z",
+        "local": "2026-10-09T16:24:54.200+09:00"
+      },
+      "rt_ms": 4904.8
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 11,
+      "problem": "397 + 250",
+      "parameters": {
+        "a": 397,
+        "b": 250,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 647,
+      "status": "answered",
+      "participant_response": 647,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:24:54.413Z",
+        "local": "2026-10-09T16:24:54.413+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:03.662Z",
+        "local": "2026-10-09T16:25:03.662+09:00"
+      },
+      "rt_ms": 9248.2
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 12,
+      "problem": "893 + 632",
+      "parameters": {
+        "a": 893,
+        "b": 632,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1525,
+      "status": "answered",
+      "participant_response": 1525,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:03.866Z",
+        "local": "2026-10-09T16:25:03.866+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:12.676Z",
+        "local": "2026-10-09T16:25:12.676+09:00"
+      },
+      "rt_ms": 8810.1
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 13,
+      "problem": "658 − 615",
+      "parameters": {
+        "a": 658,
+        "b": 615,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 43,
+      "status": "answered",
+      "participant_response": 43,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:12.884Z",
+        "local": "2026-10-09T16:25:12.884+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:18.023Z",
+        "local": "2026-10-09T16:25:18.023+09:00"
+      },
+      "rt_ms": 5138.3
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 14,
+      "problem": "592 + 783",
+      "parameters": {
+        "a": 592,
+        "b": 783,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1375,
+      "status": "answered",
+      "participant_response": 1375,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:18.229Z",
+        "local": "2026-10-09T16:25:18.229+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:26.621Z",
+        "local": "2026-10-09T16:25:26.621+09:00"
+      },
+      "rt_ms": 8391.5
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 15,
+      "problem": "476 − 373",
+      "parameters": {
+        "a": 476,
+        "b": 373,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 103,
+      "status": "answered",
+      "participant_response": 103,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:26.835Z",
+        "local": "2026-10-09T16:25:26.835+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:32.264Z",
+        "local": "2026-10-09T16:25:32.264+09:00"
+      },
+      "rt_ms": 5427.9
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 16,
+      "problem": "758 + 917",
+      "parameters": {
+        "a": 758,
+        "b": 917,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1675,
+      "status": "answered",
+      "participant_response": 1675,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:32.467Z",
+        "local": "2026-10-09T16:25:32.467+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:42.757Z",
+        "local": "2026-10-09T16:25:42.757+09:00"
+      },
+      "rt_ms": 10289.9
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 17,
+      "problem": "913 − 871",
+      "parameters": {
+        "a": 913,
+        "b": 871,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 42,
+      "status": "answered",
+      "participant_response": 142,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:42.973Z",
+        "local": "2026-10-09T16:25:42.973+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:25:54.793Z",
+        "local": "2026-10-09T16:25:54.793+09:00"
+      },
+      "rt_ms": 11819
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 18,
+      "problem": "751 + 361",
+      "parameters": {
+        "a": 751,
+        "b": 361,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1112,
+      "status": "answered",
+      "participant_response": 1112,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:25:55.009Z",
+        "local": "2026-10-09T16:25:55.009+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:26:00.450Z",
+        "local": "2026-10-09T16:26:00.450+09:00"
+      },
+      "rt_ms": 5440.6
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 19,
+      "problem": "571 − 105",
+      "parameters": {
+        "a": 571,
+        "b": 105,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 466,
+      "status": "answered",
+      "participant_response": 466,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:26:00.657Z",
+        "local": "2026-10-09T16:26:00.657+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:26:09.319Z",
+        "local": "2026-10-09T16:26:09.319+09:00"
+      },
+      "rt_ms": 8661.1
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 20,
+      "problem": "667 + 136",
+      "parameters": {
+        "a": 667,
+        "b": 136,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 803,
+      "status": "answered",
+      "participant_response": 803,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:26:09.538Z",
+        "local": "2026-10-09T16:26:09.538+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:26:18.086Z",
+        "local": "2026-10-09T16:26:18.086+09:00"
+      },
+      "rt_ms": 8547.1
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 21,
+      "problem": "682 + 286",
+      "parameters": {
+        "a": 682,
+        "b": 286,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 968,
+      "status": "answered",
+      "participant_response": 878,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:26:18.301Z",
+        "local": "2026-10-09T16:26:18.301+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:26:35.796Z",
+        "local": "2026-10-09T16:26:35.796+09:00"
+      },
+      "rt_ms": 17494.5
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 22,
+      "problem": "366 + 960",
+      "parameters": {
+        "a": 366,
+        "b": 960,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1326,
+      "status": "answered",
+      "participant_response": 1326,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:26:36.000Z",
+        "local": "2026-10-09T16:26:36.000+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:26:43.180Z",
+        "local": "2026-10-09T16:26:43.180+09:00"
+      },
+      "rt_ms": 7179.2
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 23,
+      "problem": "787 + 795",
+      "parameters": {
+        "a": 787,
+        "b": 795,
+        "operation": "+",
+        "digits": 3
+      },
+      "correct_answer": 1582,
+      "status": "answered",
+      "participant_response": 1582,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:26:43.393Z",
+        "local": "2026-10-09T16:26:43.393+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:27:03.309Z",
+        "local": "2026-10-09T16:27:03.309+09:00"
+      },
+      "rt_ms": 19916.1
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 24,
+      "problem": "886 − 680",
+      "parameters": {
+        "a": 886,
+        "b": 680,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 206,
+      "status": "answered",
+      "participant_response": 206,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:27:03.519Z",
+        "local": "2026-10-09T16:27:03.519+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:27:08.431Z",
+        "local": "2026-10-09T16:27:08.431+09:00"
+      },
+      "rt_ms": 4911.7
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 25,
+      "problem": "561 − 240",
+      "parameters": {
+        "a": 561,
+        "b": 240,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 321,
+      "status": "answered",
+      "participant_response": 321,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:27:08.636Z",
+        "local": "2026-10-09T16:27:08.636+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:27:24.931Z",
+        "local": "2026-10-09T16:27:24.931+09:00"
+      },
+      "rt_ms": 16294.1
+    },
+    {
+      "task_type": "mental",
+      "difficulty": "medium",
+      "trial_no": 26,
+      "problem": "506 − 239",
+      "parameters": {
+        "a": 506,
+        "b": 239,
+        "operation": "−",
+        "digits": 3
+      },
+      "correct_answer": 267,
+      "status": "unanswered",
+      "participant_response": null,
+      "correct": null,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:27:25.133Z",
+        "local": "2026-10-09T16:27:25.133+09:00"
+      },
+      "response_timestamp": null,
+      "rt_ms": null,
+      "trial_end": {
+        "iso": "2026-10-09T07:27:33.712Z",
+        "local": "2026-10-09T16:27:33.712+09:00"
+      }
+    }
+  ],
+  "events": [],
+  "last_backup": {
+    "iso": "2026-10-09T07:27:33.713Z",
+    "local": "2026-10-09T16:27:33.713+09:00"
+  },
+  "actual_duration_s": 300.013,
+  "timeout_processing_delay_ms": 13,
+  "summary": {
+    "planned_duration_s": 300,
+    "actual_duration_s": 300.013,
+    "start_local": "2026-10-09T16:22:33.699+09:00",
+    "start_iso": "2026-10-09T07:22:33.699Z",
+    "end_local": "2026-10-09T16:27:33.712+09:00",
+    "end_iso": "2026-10-09T07:27:33.712Z",
+    "end_reason": "timeout",
+    "total_trials": 25,
+    "presented_trials": 26,
+    "unanswered_trials": 1,
+    "correct": 21,
+    "accuracy": 0.84,
+    "mean_rt_ms": 11442.808,
+    "median_rt_ms": 8810.1,
+    "rt_basis": "all_answered_trials"
+  },
+  "pending_trial": null
+}

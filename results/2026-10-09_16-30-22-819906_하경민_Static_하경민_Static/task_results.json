@@ -1,0 +1,608 @@
+{
+  "schema_version": "1.0",
+  "app_version": "1.0",
+  "session_id": "1791531022808-2642595770",
+  "measurement_link": {
+    "started_at": 1791531022.8272612,
+    "condition": "Static",
+    "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-09_16-13-36"
+  },
+  "participant_id": "하경민",
+  "task_type": "reading",
+  "difficulty": "fixed",
+  "seed": 2642595770,
+  "planned_duration_s": 300,
+  "start": {
+    "iso": "2026-10-09T07:30:22.849Z",
+    "local": "2026-10-09T16:30:22.849+09:00"
+  },
+  "end": {
+    "iso": "2026-10-09T07:35:22.856Z",
+    "local": "2026-10-09T16:35:22.856+09:00"
+  },
+  "end_reason": "timeout",
+  "status": "completed",
+  "deadline_iso": "2026-10-09T07:35:22.849Z",
+  "timezone": "Asia/Seoul",
+  "settings": {
+    "feedback": false,
+    "quiet_clock": true,
+    "step": 7,
+    "sign": -1,
+    "serial_start": 1393
+  },
+  "trials": [
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 1,
+      "problem": "'가을 첫 구독' 프로모션의 신규 가입자 수는?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 1,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": true,
+        "options": [
+          "5,000명",
+          "4,200명",
+          "84명",
+          "4,600명"
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:30:22.856Z",
+        "local": "2026-10-09T16:30:22.856+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:30:40.135Z",
+        "local": "2026-10-09T16:30:40.135+09:00"
+      },
+      "rt_ms": 17278.5
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 2,
+      "problem": "첫 달 해지율이 가장 낮은 유입 채널은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 2,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": false,
+        "options": [
+          "인스타그램 광고",
+          "전체 평균",
+          "제휴 블로그",
+          "지문에 나오지 않음"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:30:40.346Z",
+        "local": "2026-10-09T16:30:40.346+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:30:53.855Z",
+        "local": "2026-10-09T16:30:53.855+09:00"
+      },
+      "rt_ms": 13508.2
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 3,
+      "problem": "11월 프로모션에서 바꾸기로 한 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 3,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": false,
+        "options": [
+          "인스타그램 광고 예산 축소",
+          "제휴 블로그 예산 증액",
+          "해지율 집계 기준 변경",
+          "인스타그램 광고 문구에서 '무료' 표현 제외"
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:30:54.075Z",
+        "local": "2026-10-09T16:30:54.075+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:31:03.539Z",
+        "local": "2026-10-09T16:31:03.539+09:00"
+      },
+      "rt_ms": 9463.3
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 4,
+      "problem": "이번 회의에서 결정되지 않은 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 4,
+        "question_type": "NEGATIVE FACTUAL",
+        "first_in_passage": false,
+        "options": [
+          "11월 광고 문구 변경",
+          "해지율 정의를 공유할 담당 팀",
+          "제휴 예산 증액 여부",
+          "제휴 예산을 다시 논의할 시점"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:31:03.755Z",
+        "local": "2026-10-09T16:31:03.755+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:31:15.328Z",
+        "local": "2026-10-09T16:31:15.328+09:00"
+      },
+      "rt_ms": 11572.1
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 5,
+      "problem": "인스타그램 유입에 대해 회의록에서 언급되지 않은 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 5,
+        "question_type": "NEGATIVE FACTUAL",
+        "first_in_passage": false,
+        "options": [
+          "전체 유입 중 비중",
+          "첫 달 해지율",
+          "해지율이 높은 이유에 대한 추정",
+          "광고 1건당 가입 비용"
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:31:15.537Z",
+        "local": "2026-10-09T16:31:15.537+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:31:55.647Z",
+        "local": "2026-10-09T16:31:55.647+09:00"
+      },
+      "rt_ms": 40109.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 6,
+      "problem": "마케팅팀이 인스타그램 예산 축소에 반대한 이유로 가장 타당한 추론은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 6,
+        "question_type": "INFERENCE",
+        "first_in_passage": false,
+        "options": [
+          "인스타그램 해지율이 실제로는 낮다고 봐서",
+          "재무팀의 해지율 수치가 틀렸다고 봐서",
+          "제휴 채널만으로는 가입 규모를 유지하기 어렵다고 봐서",
+          "문구를 바꿔도 효과가 없다고 봐서"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:31:55.850Z",
+        "local": "2026-10-09T16:31:55.850+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:32:17.076Z",
+        "local": "2026-10-09T16:32:17.076+09:00"
+      },
+      "rt_ms": 21225.5
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 7,
+      "problem": "11월에 광고 문구만 바꾸고 해지율을 보기로 한 결정이 깔고 있는 가정은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 7,
+        "question_type": "INFERENCE",
+        "first_in_passage": false,
+        "options": [
+          "높은 해지율의 원인이 채널 자체보다 광고 문구에 있을 수 있다",
+          "인스타그램 유입 수가 11월에 늘어날 것이다",
+          "제휴 블로그의 해지율도 오를 것이다",
+          "첫 달 무료 혜택 자체를 없앨 것이다"
+        ]
+      },
+      "correct_answer": 1,
+      "status": "answered",
+      "participant_response": 1,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:32:17.285Z",
+        "local": "2026-10-09T16:32:17.285+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:32:52.254Z",
+        "local": "2026-10-09T16:32:52.254+09:00"
+      },
+      "rt_ms": 34969.1
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 8,
+      "problem": "데이터팀에 해지율 정의 통일을 맡긴 것에서 알 수 있는 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 8,
+        "question_type": "INFERENCE",
+        "first_in_passage": false,
+        "options": [
+          "데이터팀의 집계 실수가 확인됐다",
+          "인스타그램 31%라는 수치는 틀렸다",
+          "현재 채널별 해지율을 그대로 비교하는 데 불확실성이 있다",
+          "재무팀의 제안이 기각됐다"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:32:52.468Z",
+        "local": "2026-10-09T16:32:52.468+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:33:14.452Z",
+        "local": "2026-10-09T16:33:14.452+09:00"
+      },
+      "rt_ms": 21983.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 9,
+      "problem": "현재 v3 전환이 완료된 컴포넌트 수는?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 2,
+        "passage_title": "디자인 시스템 v3 전환 회의록 — 2026.09.29",
+        "passage_text": [
+          "디자인 시스템 v3 전환은 현재 컴포넌트 62개 중 38개가 완료됐다. 남은 24개 중 데이터 테이블과 날짜 선택기는 접근성 검수에서 각각 키보드 탐색, 스크린리더 읽기 순서 문제가 발견돼 재작업이 필요하다.",
+          "프론트엔드팀은 v2와 v3 컴포넌트가 한 화면에 섞여 있으면 간격과 폰트 크기가 달라 보인다는 QA 리포트를 공유하며, 화면 단위로 한 번에 전환하자고 제안했다. 디자인팀은 화면 단위 전환은 일정이 6주 이상 늘어난다며 컴포넌트 단위 전환을 유지하되, 혼재가 심한 결제 화면 3개만 예외로 화면 단위 전환을 하자고 했다. 이 안이 채택됐다.",
+          "원래 10월 말이던 v2 지원 종료는 12월 중순으로 연기됐다. 아이콘 세트 교체는 이번 범위에서 빼고 내년 1분기에 별도로 진행한다. 다음 점검은 2주 뒤, 결제 화면 전환 결과를 보고 한다."
+        ],
+        "question_id": 1,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": true,
+        "options": [
+          "62개",
+          "24개",
+          "38개",
+          "3개"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:33:14.665Z",
+        "local": "2026-10-09T16:33:14.665+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:33:26.387Z",
+        "local": "2026-10-09T16:33:26.387+09:00"
+      },
+      "rt_ms": 11721
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 10,
+      "problem": "날짜 선택기에서 발견된 문제는?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 2,
+        "passage_title": "디자인 시스템 v3 전환 회의록 — 2026.09.29",
+        "passage_text": [
+          "디자인 시스템 v3 전환은 현재 컴포넌트 62개 중 38개가 완료됐다. 남은 24개 중 데이터 테이블과 날짜 선택기는 접근성 검수에서 각각 키보드 탐색, 스크린리더 읽기 순서 문제가 발견돼 재작업이 필요하다.",
+          "프론트엔드팀은 v2와 v3 컴포넌트가 한 화면에 섞여 있으면 간격과 폰트 크기가 달라 보인다는 QA 리포트를 공유하며, 화면 단위로 한 번에 전환하자고 제안했다. 디자인팀은 화면 단위 전환은 일정이 6주 이상 늘어난다며 컴포넌트 단위 전환을 유지하되, 혼재가 심한 결제 화면 3개만 예외로 화면 단위 전환을 하자고 했다. 이 안이 채택됐다.",
+          "원래 10월 말이던 v2 지원 종료는 12월 중순으로 연기됐다. 아이콘 세트 교체는 이번 범위에서 빼고 내년 1분기에 별도로 진행한다. 다음 점검은 2주 뒤, 결제 화면 전환 결과를 보고 한다."
+        ],
+        "question_id": 2,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": false,
+        "options": [
+          "키보드 탐색",
+          "스크린리더 읽기 순서",
+          "간격과 폰트 크기 불일치",
+          "아이콘 누락"
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:33:26.590Z",
+        "local": "2026-10-09T16:33:26.590+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:33:53.801Z",
+        "local": "2026-10-09T16:33:53.801+09:00"
+      },
+      "rt_ms": 27210.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 11,
+      "problem": "v2 지원 종료 시점은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 2,
+        "passage_title": "디자인 시스템 v3 전환 회의록 — 2026.09.29",
+        "passage_text": [
+          "디자인 시스템 v3 전환은 현재 컴포넌트 62개 중 38개가 완료됐다. 남은 24개 중 데이터 테이블과 날짜 선택기는 접근성 검수에서 각각 키보드 탐색, 스크린리더 읽기 순서 문제가 발견돼 재작업이 필요하다.",
+          "프론트엔드팀은 v2와 v3 컴포넌트가 한 화면에 섞여 있으면 간격과 폰트 크기가 달라 보인다는 QA 리포트를 공유하며, 화면 단위로 한 번에 전환하자고 제안했다. 디자인팀은 화면 단위 전환은 일정이 6주 이상 늘어난다며 컴포넌트 단위 전환을 유지하되, 혼재가 심한 결제 화면 3개만 예외로 화면 단위 전환을 하자고 했다. 이 안이 채택됐다.",
+          "원래 10월 말이던 v2 지원 종료는 12월 중순으로 연기됐다. 아이콘 세트 교체는 이번 범위에서 빼고 내년 1분기에 별도로 진행한다. 다음 점검은 2주 뒤, 결제 화면 전환 결과를 보고 한다."
+        ],
+        "question_id": 3,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": false,
+        "options": [
+          "10월 말",
+          "12월 중순",
+          "내년 1분기",
+          "2주 뒤"
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:33:54.015Z",
+        "local": "2026-10-09T16:33:54.015+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:33:58.424Z",
+        "local": "2026-10-09T16:33:58.424+09:00"
+      },
+      "rt_ms": 4408.7
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 12,
+      "problem": "이번 v3 전환 범위에 포함되지 않는 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 2,
+        "passage_title": "디자인 시스템 v3 전환 회의록 — 2026.09.29",
+        "passage_text": [
+          "디자인 시스템 v3 전환은 현재 컴포넌트 62개 중 38개가 완료됐다. 남은 24개 중 데이터 테이블과 날짜 선택기는 접근성 검수에서 각각 키보드 탐색, 스크린리더 읽기 순서 문제가 발견돼 재작업이 필요하다.",
+          "프론트엔드팀은 v2와 v3 컴포넌트가 한 화면에 섞여 있으면 간격과 폰트 크기가 달라 보인다는 QA 리포트를 공유하며, 화면 단위로 한 번에 전환하자고 제안했다. 디자인팀은 화면 단위 전환은 일정이 6주 이상 늘어난다며 컴포넌트 단위 전환을 유지하되, 혼재가 심한 결제 화면 3개만 예외로 화면 단위 전환을 하자고 했다. 이 안이 채택됐다.",
+          "원래 10월 말이던 v2 지원 종료는 12월 중순으로 연기됐다. 아이콘 세트 교체는 이번 범위에서 빼고 내년 1분기에 별도로 진행한다. 다음 점검은 2주 뒤, 결제 화면 전환 결과를 보고 한다."
+        ],
+        "question_id": 4,
+        "question_type": "NEGATIVE FACTUAL",
+        "first_in_passage": false,
+        "options": [
+          "결제 화면 3개의 화면 단위 전환",
+          "데이터 테이블 재작업",
+          "날짜 선택기 재작업",
+          "아이콘 세트 교체"
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 1,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:33:58.631Z",
+        "local": "2026-10-09T16:33:58.631+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:34:16.611Z",
+        "local": "2026-10-09T16:34:16.611+09:00"
+      },
+      "rt_ms": 17978.6
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 13,
+      "problem": "프론트엔드팀이 화면 단위 전환을 제안하며 근거로 든 것이 아닌 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 2,
+        "passage_title": "디자인 시스템 v3 전환 회의록 — 2026.09.29",
+        "passage_text": [
+          "디자인 시스템 v3 전환은 현재 컴포넌트 62개 중 38개가 완료됐다. 남은 24개 중 데이터 테이블과 날짜 선택기는 접근성 검수에서 각각 키보드 탐색, 스크린리더 읽기 순서 문제가 발견돼 재작업이 필요하다.",
+          "프론트엔드팀은 v2와 v3 컴포넌트가 한 화면에 섞여 있으면 간격과 폰트 크기가 달라 보인다는 QA 리포트를 공유하며, 화면 단위로 한 번에 전환하자고 제안했다. 디자인팀은 화면 단위 전환은 일정이 6주 이상 늘어난다며 컴포넌트 단위 전환을 유지하되, 혼재가 심한 결제 화면 3개만 예외로 화면 단위 전환을 하자고 했다. 이 안이 채택됐다.",
+          "원래 10월 말이던 v2 지원 종료는 12월 중순으로 연기됐다. 아이콘 세트 교체는 이번 범위에서 빼고 내년 1분기에 별도로 진행한다. 다음 점검은 2주 뒤, 결제 화면 전환 결과를 보고 한다."
+        ],
+        "question_id": 5,
+        "question_type": "NEGATIVE FACTUAL",
+        "first_in_passage": false,
+        "options": [
+          "혼재 시 간격 차이",
+          "혼재 시 폰트 크기 차이",
+          "QA 리포트",
+          "일정이 6주 이상 늘어난다는 점"
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:34:16.823Z",
+        "local": "2026-10-09T16:34:16.823+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-09T07:35:05.324Z",
+        "local": "2026-10-09T16:35:05.324+09:00"
+      },
+      "rt_ms": 48500.5
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 14,
+      "problem": "결제 화면 3개만 예외로 화면 단위 전환을 한 결정에 대한 가장 적절한 해석은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 2,
+        "passage_title": "디자인 시스템 v3 전환 회의록 — 2026.09.29",
+        "passage_text": [
+          "디자인 시스템 v3 전환은 현재 컴포넌트 62개 중 38개가 완료됐다. 남은 24개 중 데이터 테이블과 날짜 선택기는 접근성 검수에서 각각 키보드 탐색, 스크린리더 읽기 순서 문제가 발견돼 재작업이 필요하다.",
+          "프론트엔드팀은 v2와 v3 컴포넌트가 한 화면에 섞여 있으면 간격과 폰트 크기가 달라 보인다는 QA 리포트를 공유하며, 화면 단위로 한 번에 전환하자고 제안했다. 디자인팀은 화면 단위 전환은 일정이 6주 이상 늘어난다며 컴포넌트 단위 전환을 유지하되, 혼재가 심한 결제 화면 3개만 예외로 화면 단위 전환을 하자고 했다. 이 안이 채택됐다.",
+          "원래 10월 말이던 v2 지원 종료는 12월 중순으로 연기됐다. 아이콘 세트 교체는 이번 범위에서 빼고 내년 1분기에 별도로 진행한다. 다음 점검은 2주 뒤, 결제 화면 전환 결과를 보고 한다."
+        ],
+        "question_id": 6,
+        "question_type": "INFERENCE",
+        "first_in_passage": false,
+        "options": [
+          "프론트엔드팀 제안을 전면 수용했다",
+          "혼재 문제가 가장 심한 곳에 한해 프론트엔드팀 우려를 반영한 절충이다",
+          "결제 화면 컴포넌트는 이미 모두 완료됐다",
+          "결제 화면 전환에 6주 이상 걸린다"
+        ]
+      },
+      "correct_answer": 2,
+      "status": "unanswered",
+      "participant_response": null,
+      "correct": null,
+      "stimulus_onset": {
+        "iso": "2026-10-09T07:35:05.535Z",
+        "local": "2026-10-09T16:35:05.535+09:00"
+      },
+      "response_timestamp": null,
+      "rt_ms": null,
+      "trial_end": {
+        "iso": "2026-10-09T07:35:22.856Z",
+        "local": "2026-10-09T16:35:22.856+09:00"
+      }
+    }
+  ],
+  "events": [],
+  "last_backup": {
+    "iso": "2026-10-09T07:35:22.857Z",
+    "local": "2026-10-09T16:35:22.857+09:00"
+  },
+  "actual_duration_s": 300.007,
+  "timeout_processing_delay_ms": 7,
+  "summary": {
+    "planned_duration_s": 300,
+    "actual_duration_s": 300.007,
+    "start_local": "2026-10-09T16:30:22.849+09:00",
+    "start_iso": "2026-10-09T07:30:22.849Z",
+    "end_local": "2026-10-09T16:35:22.856+09:00",
+    "end_iso": "2026-10-09T07:35:22.856Z",
+    "end_reason": "timeout",
+    "total_trials": 13,
+    "presented_trials": 14,
+    "unanswered_trials": 1,
+    "correct": 10,
+    "accuracy": 0.7692307692307693,
+    "mean_rt_ms": 21532.977,
+    "median_rt_ms": 17978.6,
+    "rt_basis": "all_answered_trials"
+  },
+  "pending_trial": null
+}

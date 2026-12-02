@@ -1,3 +1,4 @@
+import time
 import math
 import sys
 import tempfile
@@ -7,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dashboard_server import ExperimentController, TailCSV, blender_waveform_normalized, estimate_rr_from_waveform, target_from_baseline, target_from_ratio
+from dashboard_server import ExperimentController, TailCSV, blender_waveform_normalized, estimate_rr_from_waveform, target_from_baseline
 
 
 class CoreTests(unittest.TestCase):
@@ -20,11 +21,6 @@ class CoreTests(unittest.TestCase):
         rate, period = target_from_baseline(12, "faster", 25)
         self.assertAlmostEqual(rate, 15)
         self.assertAlmostEqual(period, 4)
-
-    def test_direct_ratio_target(self):
-        rate, period = target_from_ratio(12, 70)
-        self.assertAlmostEqual(rate, 8.4)
-        self.assertAlmostEqual(period, 60 / 8.4)
 
     def test_blender_waveform_is_bounded(self):
         values = [blender_waveform_normalized(x) for x in np.linspace(0, 1, 501)]
@@ -66,14 +62,20 @@ class CoreTests(unittest.TestCase):
             eda.write_text("wall_time,eda_us\n", encoding="utf-8")
             controller = ExperimentController(root / "recordings", root / "results", simulation=True)
             try:
+                controller.set_config(dict(experiment_mode="test",require_e4=False))
                 controller.monitor.attach_latest()
+                now = time.time()
+                heart.write_text(heart.read_text() + f"{now},0,72,12,0,0,0\n")
+                breathing.write_text(breathing.read_text() + f"{now},0,0\n")
+                (session / "zephyr" / "ecg.csv").write_text(f"wall_time,ecg_mV\n{now},.5\n")
+                controller.monitor.poll()
+                controller.monitor.valid_since = time.monotonic() - 11
                 controller.start_baseline()
                 with heart.open("a", encoding="utf-8") as h, breathing.open("a", encoding="utf-8") as b, eda.open("a", encoding="utf-8") as e:
                     for i in range(40):
-                        h.write(f"{i},{i},72,12,0,0,0\n")
-                        b.write(f"{i},{i},{math.sin(i)}\n")
+                        h.write(f"{time.time()},{i},72,12,0,0,0\n")
+                        b.write(f"{time.time()},{i},{math.sin(i)}\n")
                         e.write(f"{i},1.5\n")
-                import time
                 time.sleep(.5)
                 controller.stop_baseline()
                 self.assertAlmostEqual(controller.baseline_rr, 12.0)
@@ -91,32 +93,13 @@ class CoreTests(unittest.TestCase):
             root = Path(tmp)
             controller = ExperimentController(root / "missing_recordings", root / "results", simulation=True)
             try:
-                controller.set_config({"direction": "slower", "percent": 0})
+                controller.set_config({"direction": "slower", "percent": 0,"experiment_mode":"test","require_e4":False})
                 controller.set_manual_baseline(12)
                 self.assertEqual(controller.baseline_source, "manual_test_value")
                 controller.start_test()
-                import time
                 time.sleep(.12)
                 controller.stop_test()
                 self.assertTrue(any((root / "results").rglob("test_log.csv")))
-            finally:
-                controller.close()
-
-    def test_direct_tilo_control_needs_no_sensor_or_log(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            controller = ExperimentController(root / "missing_recordings", root / "results", simulation=True)
-            try:
-                controller.start_tilo_control(12, 120, -10, 0)
-                import time
-                time.sleep(.12)
-                state = controller.state()
-                self.assertEqual(state["mode"], "control")
-                self.assertAlmostEqual(state["control"]["target_rr"], 14.4)
-                self.assertGreaterEqual(state["cycle"], 1)
-                controller.stop_tilo_control()
-                self.assertEqual(controller.state()["mode"], "idle")
-                self.assertFalse((root / "results").exists())
             finally:
                 controller.close()
 

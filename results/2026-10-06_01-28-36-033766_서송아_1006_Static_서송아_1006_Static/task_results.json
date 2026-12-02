@@ -1,0 +1,1744 @@
+{
+  "schema_version": "1.0",
+  "app_version": "1.0",
+  "session_id": "1791217716005-4062553599",
+  "measurement_link": {
+    "started_at": 1791217716.0457668,
+    "condition": "Static",
+    "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-06_01-17-47"
+  },
+  "participant_id": "서송아_1006",
+  "task_type": "matrix",
+  "difficulty": "medium",
+  "seed": 4062553599,
+  "planned_duration_s": 180,
+  "start": {
+    "iso": "2026-10-05T16:28:36.060Z",
+    "local": "2026-10-06T01:28:36.060+09:00"
+  },
+  "end": {
+    "iso": "2026-10-05T16:31:36.111Z",
+    "local": "2026-10-06T01:31:36.111+09:00"
+  },
+  "end_reason": "timeout",
+  "status": "completed",
+  "deadline_iso": "2026-10-05T16:31:36.060Z",
+  "timezone": "Asia/Seoul",
+  "settings": {
+    "feedback": false,
+    "quiet_clock": true,
+    "step": 7,
+    "sign": -1,
+    "serial_start": 490
+  },
+  "trials": [
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 1,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 0,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 2,
+          "column_step": 3,
+          "angle_step": 45,
+          "base_angle": 180,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 90,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:28:36.096Z",
+        "local": "2026-10-06T01:28:36.096+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:28:44.272Z",
+        "local": "2026-10-06T01:28:44.272+09:00"
+      },
+      "rt_ms": 8175.4
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 2,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 3,
+          "column_step": 3,
+          "angle_step": 90,
+          "base_angle": 270,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:28:44.486Z",
+        "local": "2026-10-06T01:28:44.486+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:28:50.185Z",
+        "local": "2026-10-06T01:28:50.185+09:00"
+      },
+      "rt_ms": 5698.1
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 3,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 0,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 225,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:28:50.399Z",
+        "local": "2026-10-06T01:28:50.399+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:29:01.542Z",
+        "local": "2026-10-06T01:29:01.542+09:00"
+      },
+      "rt_ms": 11142.8
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 4,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 4,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 180,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 3,
+          "column_step": 1,
+          "angle_step": 45,
+          "base_angle": 0,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 4,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:29:01.768Z",
+        "local": "2026-10-06T01:29:01.768+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:29:14.071Z",
+        "local": "2026-10-06T01:29:14.071+09:00"
+      },
+      "rt_ms": 12302.6
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 5,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 1,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 0,
+          "column_step": 1,
+          "angle_step": 45,
+          "base_angle": 90,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:29:14.281Z",
+        "local": "2026-10-06T01:29:14.281+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:29:31.288Z",
+        "local": "2026-10-06T01:29:31.288+09:00"
+      },
+      "rt_ms": 17006.4
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 6,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 2,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 1,
+          "column_step": 1,
+          "angle_step": 45,
+          "base_angle": 180,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 270,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 1,
+      "status": "answered",
+      "participant_response": 1,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:29:31.532Z",
+        "local": "2026-10-06T01:29:31.532+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:29:41.407Z",
+        "local": "2026-10-06T01:29:41.407+09:00"
+      },
+      "rt_ms": 9873.5
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 7,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 180,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 1,
+          "column_step": 3,
+          "angle_step": 45,
+          "base_angle": 0,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:29:41.621Z",
+        "local": "2026-10-06T01:29:41.621+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:29:45.299Z",
+        "local": "2026-10-06T01:29:45.299+09:00"
+      },
+      "rt_ms": 3677.7
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 8,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 2,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 135,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 1,
+      "correct": false,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:29:45.514Z",
+        "local": "2026-10-06T01:29:45.514+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:30:07.377Z",
+        "local": "2026-10-06T01:30:07.377+09:00"
+      },
+      "rt_ms": 21862.2
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 9,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 2,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 180,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 90,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:30:07.591Z",
+        "local": "2026-10-06T01:30:07.591+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:30:31.193Z",
+        "local": "2026-10-06T01:30:31.193+09:00"
+      },
+      "rt_ms": 23601.7
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 10,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 1,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 0,
+          "column_step": 1,
+          "angle_step": 45,
+          "base_angle": 180,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:30:31.421Z",
+        "local": "2026-10-06T01:30:31.421+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:30:41.666Z",
+        "local": "2026-10-06T01:30:41.666+09:00"
+      },
+      "rt_ms": 10244
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 11,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 1,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 0,
+          "column_step": 3,
+          "angle_step": 45,
+          "base_angle": 135,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 45,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 1,
+      "status": "answered",
+      "participant_response": 1,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:30:41.894Z",
+        "local": "2026-10-06T01:30:41.894+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:30:54.914Z",
+        "local": "2026-10-06T01:30:54.914+09:00"
+      },
+      "rt_ms": 13018.6
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 12,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 2,
+          "column_step": 3,
+          "angle_step": 90,
+          "base_angle": 45,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:30:55.124Z",
+        "local": "2026-10-06T01:30:55.124+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:31:01.146Z",
+        "local": "2026-10-06T01:31:01.146+09:00"
+      },
+      "rt_ms": 6021.9
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 13,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 2,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 90,
+          "fill_shift": 1,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:31:01.361Z",
+        "local": "2026-10-06T01:31:01.361+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:31:13.342Z",
+        "local": "2026-10-06T01:31:13.342+09:00"
+      },
+      "rt_ms": 11981
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 14,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 1,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 90,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 90,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:31:13.551Z",
+        "local": "2026-10-06T01:31:13.551+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:31:20.946Z",
+        "local": "2026-10-06T01:31:20.946+09:00"
+      },
+      "rt_ms": 7393.5
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 15,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 3,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 45,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 2,
+            "angle": 0,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 180,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:31:21.172Z",
+        "local": "2026-10-06T01:31:21.172+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:31:26.843Z",
+        "local": "2026-10-06T01:31:26.843+09:00"
+      },
+      "rt_ms": 5669.8
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 16,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 4,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 135,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 3,
+          "column_step": 1,
+          "angle_step": 90,
+          "base_angle": 135,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 135,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 315,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:31:27.049Z",
+        "local": "2026-10-06T01:31:27.049+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:31:30.360Z",
+        "local": "2026-10-06T01:31:30.360+09:00"
+      },
+      "rt_ms": 3310.2
+    },
+    {
+      "task_type": "matrix",
+      "difficulty": "medium",
+      "trial_no": 17,
+      "problem": "3×3 행렬의 오른쪽 아래 빈칸 완성",
+      "parameters": {
+        "cells": [
+          {
+            "count": 1,
+            "angle": 180,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 2,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 270,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 315,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          }
+        ],
+        "rules": {
+          "count": "(offset + row + column * column_step) mod 4 + 1",
+          "offset": 0,
+          "column_step": 1,
+          "angle_step": 45,
+          "base_angle": 180,
+          "fill_shift": 0,
+          "attributes": 2
+        },
+        "options": [
+          {
+            "count": 4,
+            "angle": 45,
+            "fill": 1
+          },
+          {
+            "count": 3,
+            "angle": 90,
+            "fill": 1
+          },
+          {
+            "count": 4,
+            "angle": 225,
+            "fill": 1
+          },
+          {
+            "count": 1,
+            "angle": 0,
+            "fill": 1
+          }
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:31:30.569Z",
+        "local": "2026-10-06T01:31:30.569+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:31:36.034Z",
+        "local": "2026-10-06T01:31:36.034+09:00"
+      },
+      "rt_ms": 5464.6
+    }
+  ],
+  "events": [],
+  "last_backup": {
+    "iso": "2026-10-05T16:31:36.113Z",
+    "local": "2026-10-06T01:31:36.113+09:00"
+  },
+  "actual_duration_s": 180.051,
+  "timeout_processing_delay_ms": 51,
+  "summary": {
+    "planned_duration_s": 180,
+    "actual_duration_s": 180.051,
+    "start_local": "2026-10-06T01:28:36.060+09:00",
+    "start_iso": "2026-10-05T16:28:36.060Z",
+    "end_local": "2026-10-06T01:31:36.111+09:00",
+    "end_iso": "2026-10-05T16:31:36.111Z",
+    "end_reason": "timeout",
+    "total_trials": 17,
+    "presented_trials": 17,
+    "unanswered_trials": 0,
+    "correct": 16,
+    "accuracy": 0.9411764705882353,
+    "mean_rt_ms": 10379.059,
+    "median_rt_ms": 9873.5,
+    "rt_basis": "all_answered_trials"
+  },
+  "pending_trial": null
+}

@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "app_version": "1.0",
+  "session_id": "1791218410904-506741990",
+  "measurement_link": {
+    "started_at": 1791218410.945402,
+    "condition": "Static",
+    "biosync_session": "C:\\Users\\songa\\Desktop\\BioSync\\BioSync\\recordings\\2026-10-06_01-17-47"
+  },
+  "participant_id": "서송아_1006",
+  "task_type": "reading",
+  "difficulty": "fixed",
+  "seed": 506741990,
+  "planned_duration_s": 180,
+  "start": {
+    "iso": "2026-10-05T16:40:10.954Z",
+    "local": "2026-10-06T01:40:10.954+09:00"
+  },
+  "end": {
+    "iso": "2026-10-05T16:43:10.978Z",
+    "local": "2026-10-06T01:43:10.978+09:00"
+  },
+  "end_reason": "timeout",
+  "status": "completed",
+  "deadline_iso": "2026-10-05T16:43:10.954Z",
+  "timezone": "Asia/Seoul",
+  "settings": {
+    "feedback": false,
+    "quiet_clock": true,
+    "step": 7,
+    "sign": -1,
+    "serial_start": 1480
+  },
+  "trials": [
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 1,
+      "problem": "'가을 첫 구독' 프로모션의 신규 가입자 수는?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 1,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": true,
+        "options": [
+          "5,000명",
+          "4,200명",
+          "84명",
+          "4,600명"
+        ]
+      },
+      "correct_answer": 2,
+      "status": "answered",
+      "participant_response": 2,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:40:10.965Z",
+        "local": "2026-10-06T01:40:10.965+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:40:25.266Z",
+        "local": "2026-10-06T01:40:25.266+09:00"
+      },
+      "rt_ms": 14300.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 2,
+      "problem": "첫 달 해지율이 가장 낮은 유입 채널은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 2,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": false,
+        "options": [
+          "인스타그램 광고",
+          "전체 평균",
+          "제휴 블로그",
+          "지문에 나오지 않음"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:40:25.475Z",
+        "local": "2026-10-06T01:40:25.475+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:40:41.021Z",
+        "local": "2026-10-06T01:40:41.021+09:00"
+      },
+      "rt_ms": 15545.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 3,
+      "problem": "11월 프로모션에서 바꾸기로 한 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 3,
+        "question_type": "FACTUAL INFO",
+        "first_in_passage": false,
+        "options": [
+          "인스타그램 광고 예산 축소",
+          "제휴 블로그 예산 증액",
+          "해지율 집계 기준 변경",
+          "인스타그램 광고 문구에서 '무료' 표현 제외"
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:40:41.230Z",
+        "local": "2026-10-06T01:40:41.230+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:40:57.576Z",
+        "local": "2026-10-06T01:40:57.576+09:00"
+      },
+      "rt_ms": 16345.4
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 4,
+      "problem": "이번 회의에서 결정되지 않은 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 4,
+        "question_type": "NEGATIVE FACTUAL",
+        "first_in_passage": false,
+        "options": [
+          "11월 광고 문구 변경",
+          "해지율 정의를 공유할 담당 팀",
+          "제휴 예산 증액 여부",
+          "제휴 예산을 다시 논의할 시점"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "answered",
+      "participant_response": 3,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:40:57.786Z",
+        "local": "2026-10-06T01:40:57.786+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:41:20.656Z",
+        "local": "2026-10-06T01:41:20.656+09:00"
+      },
+      "rt_ms": 22869.1
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 5,
+      "problem": "인스타그램 유입에 대해 회의록에서 언급되지 않은 것은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 5,
+        "question_type": "NEGATIVE FACTUAL",
+        "first_in_passage": false,
+        "options": [
+          "전체 유입 중 비중",
+          "첫 달 해지율",
+          "해지율이 높은 이유에 대한 추정",
+          "광고 1건당 가입 비용"
+        ]
+      },
+      "correct_answer": 4,
+      "status": "answered",
+      "participant_response": 4,
+      "correct": true,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:41:20.889Z",
+        "local": "2026-10-06T01:41:20.889+09:00"
+      },
+      "response_timestamp": {
+        "iso": "2026-10-05T16:42:14.551Z",
+        "local": "2026-10-06T01:42:14.551+09:00"
+      },
+      "rt_ms": 53660.5
+    },
+    {
+      "task_type": "reading",
+      "difficulty": "fixed",
+      "trial_no": 6,
+      "problem": "마케팅팀이 인스타그램 예산 축소에 반대한 이유로 가장 타당한 추론은?",
+      "parameters": {
+        "bank_version": "meetings-v1",
+        "source_url": "https://claude.ai/artifact/RdboQz9htjo3ymiN9p2t89",
+        "passage_id": 1,
+        "passage_title": "마케팅 회고 회의록 — 2026.09.30",
+        "passage_text": [
+          "9월 한 달간 진행한 '가을 첫 구독' 프로모션은 신규 가입 4,200명으로 목표(5,000명)의 84%를 달성했다. 유입 채널별로는 인스타그램 광고가 전체의 46%로 가장 컸고, 제휴 블로그는 9%에 그쳤다. 다만 인스타그램 유입자의 첫 달 해지율은 31%로, 전체 평균(18%)보다 높았다. 마케팅팀은 광고 문구가 '첫 달 무료'를 지나치게 강조해 체험만 노린 가입이 많았다고 봤다.",
+          "재무팀은 제휴 블로그 유입자의 해지율이 7%로 가장 낮다는 점을 들어 다음 분기에는 제휴 예산을 늘리자고 제안했지만, 마케팅팀은 제휴 채널은 규모를 키우기 어렵다며 인스타그램 예산을 줄이는 데는 반대했다.",
+          "결론적으로 11월 프로모션에서는 인스타그램 광고 문구에서 '무료' 표현을 빼고 해지율 변화를 보기로 했다. 제휴 예산 증액 여부는 12월 예산 회의에서 다시 논의한다. 해지율 집계 기준은 다음 주까지 데이터팀이 통일된 정의를 공유하기로 했다."
+        ],
+        "question_id": 6,
+        "question_type": "INFERENCE",
+        "first_in_passage": false,
+        "options": [
+          "인스타그램 해지율이 실제로는 낮다고 봐서",
+          "재무팀의 해지율 수치가 틀렸다고 봐서",
+          "제휴 채널만으로는 가입 규모를 유지하기 어렵다고 봐서",
+          "문구를 바꿔도 효과가 없다고 봐서"
+        ]
+      },
+      "correct_answer": 3,
+      "status": "unanswered",
+      "participant_response": null,
+      "correct": null,
+      "stimulus_onset": {
+        "iso": "2026-10-05T16:42:14.764Z",
+        "local": "2026-10-06T01:42:14.764+09:00"
+      },
+      "response_timestamp": null,
+      "rt_ms": null,
+      "trial_end": {
+        "iso": "2026-10-05T16:43:10.977Z",
+        "local": "2026-10-06T01:43:10.977+09:00"
+      }
+    }
+  ],
+  "events": [],
+  "last_backup": {
+    "iso": "2026-10-05T16:43:10.986Z",
+    "local": "2026-10-06T01:43:10.986+09:00"
+  },
+  "actual_duration_s": 180.023,
+  "timeout_processing_delay_ms": 23,
+  "summary": {
+    "planned_duration_s": 180,
+    "actual_duration_s": 180.023,
+    "start_local": "2026-10-06T01:40:10.954+09:00",
+    "start_iso": "2026-10-05T16:40:10.954Z",
+    "end_local": "2026-10-06T01:43:10.978+09:00",
+    "end_iso": "2026-10-05T16:43:10.978Z",
+    "end_reason": "timeout",
+    "total_trials": 5,
+    "presented_trials": 6,
+    "unanswered_trials": 1,
+    "correct": 5,
+    "accuracy": 1,
+    "mean_rt_ms": 24544.16,
+    "median_rt_ms": 16345.4,
+    "rt_basis": "all_answered_trials"
+  },
+  "pending_trial": null
+}
