@@ -116,9 +116,84 @@ class CoreTests(unittest.TestCase):
                 self.assertGreaterEqual(state["cycle"], 1)
                 controller.stop_tilo_control()
                 self.assertEqual(controller.state()["mode"], "idle")
-                self.assertFalse((root / "results").exists())
+                # only the (empty) upload queue may exist; no experiment log is written
+                self.assertEqual(list((root / "results").rglob("*.csv")), [])
+                self.assertEqual(list((root / "results").rglob("*.json")), [])
             finally:
                 controller.close()
+
+    def test_full_participant_session_with_auto_timers(self):
+        import json
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            c = ExperimentController(root / "rec", root / "results", simulation=True, simulate_sensors=True)
+            c.settings.data.update(baseline_seconds=2, task_seconds=2, rest_seconds=1)
+            s = c.session
+
+            def wait_for(stage, timeout=8.0):
+                end = time.time() + timeout
+                while time.time() < end:
+                    with c.lock:
+                        if s.d["stage"] == stage:
+                            return
+                    time.sleep(0.05)
+                self.fail(f"stage {stage} not reached (now {s.d['stage']}, error {c.last_error})")
+
+            try:
+                order = ["Motion", "Static", "Light+Motion", "Light"]
+                with c.lock:
+                    s.start("p01", order)
+                    s.submit_survey({"kind": "pre", "submission_id": "a", "answers": {
+                        "age": 25, "gender": "female", **{f"pss{i}": 2 for i in range(1, 11)}}})
+                    s.submit_survey({"kind": "pre", "submission_id": "a", "answers": {"age": 99}})  # retry ignored
+                self.assertEqual(s.d["stage"], "setup")
+                time.sleep(1.2)  # let the simulated sensors produce every signal
+                with c.lock:
+                    s.begin_baseline()
+                wait_for("baseline_done")
+                self.assertAlmostEqual(c.target_rr, c.baseline_rr * 0.7)
+                with c.lock:
+                    s.begin_block()
+                    aborted_dir = c.test_dir
+                    s.end_block("aborted")
+                    self.assertEqual(s.d["stage"], "block_ready")
+                    self.assertEqual(s.d["block_index"], 0)
+                for block in range(4):
+                    with c.lock:
+                        s.begin_block()
+                        self.assertNotEqual(c.test_dir, aborted_dir)
+                        self.assertEqual(c.config.condition, order[block])
+                        first = s.participant_view()["task"]["passages"][0]["questions"][0]
+                        self.assertNotIn("answer", first)
+                        s.answer({"question_id": first["id"], "choice": 2, "rt_ms": 900})
+                    wait_for("block_survey")
+                    self.assertEqual(c.mode, "idle")
+                    with c.lock:
+                        s.submit_survey({"kind": "block", "submission_id": f"b{block}", "answers": {"stress": 3}})
+                        if block < 3:
+                            with self.assertRaises(RuntimeError):
+                                s.begin_block()
+                    if block < 3:
+                        wait_for("block_ready")
+                with c.lock:
+                    self.assertEqual(s.d["stage"], "post_survey")
+                    s.submit_survey({"kind": "post", "submission_id": "z", "answers": {"e1": 5}})
+                    s.end()
+                pdir = root / "results" / "p01"
+                surveys = [json.loads(x) for x in (pdir / "surveys.jsonl").read_text(encoding="utf-8").splitlines()]
+                self.assertEqual([r["kind"] for r in surveys], ["pre", "block", "block", "block", "block", "post"])
+                self.assertEqual(surveys[0]["pss_total"], 20)
+                self.assertEqual([r.get("condition") for r in surveys[1:5]], order)
+                self.assertEqual(len(list(pdir.rglob("test_log.csv"))), 5)
+                self.assertEqual(len(list(pdir.rglob("task_answers.jsonl"))), 4)
+                # nothing is uploaded without a Sheets URL, but every record waits in the outbox
+                self.assertGreaterEqual(len(list((root / "results" / "_cloud" / "outbox").glob("*.json"))), 6 + 1 + 4 * 3 + 1)
+                with self.assertRaises(RuntimeError):
+                    with c.lock:
+                        s.start("p01")
+            finally:
+                c.close()
 
 
 if __name__ == "__main__":

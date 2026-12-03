@@ -21,13 +21,14 @@ import webbrowser
 from collections import deque
 from dataclasses import asdict, dataclass
 from datetime import datetime
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from scipy.signal import butter, filtfilt, find_peaks
 import websockets
+
+from tilo_hub import CloudSync, Config, LightController, Session, list_serial_ports, make_http_server
 
 try:
     from dynamixel_sdk import COMM_SUCCESS, PacketHandler, PortHandler
@@ -242,6 +243,7 @@ class BioSyncMonitor:
         self.session_dir: Path | None = None
         self.readers: dict[str, TailCSV] = {}
         self.latest = {"respiration": None, "respiration_rate": None, "eda": None, "hr": None}
+        self.seen: dict[str, float | None] = {k: None for k in self.latest}
         self.last_seen = None
         self.status = "BioSync session not attached"
 
@@ -285,14 +287,16 @@ class BioSyncMonitor:
         result = {name: reader.read_new() for name, reader in self.readers.items()}
         for row in result["breathing"]:
             self.latest["respiration"] = first_number(row, ("breathing",))
-            self.last_seen = time.time()
+            self.last_seen = self.seen["respiration"] = time.time()
         for row in result["hr"]:
             hr = first_number(row, ("heart_rate", "hr", "hr_bpm"))
             rr = first_number(row, ("respiration_rate", "resp_rate", "rr"))
             if hr is not None:
                 self.latest["hr"] = hr
+                self.seen["hr"] = time.time()
             if rr is not None:
                 self.latest["respiration_rate"] = rr
+                self.seen["respiration_rate"] = time.time()
             self.last_seen = time.time()
         for row in result["eda"]:
             self.latest["eda"] = first_number(
@@ -300,12 +304,52 @@ class BioSyncMonitor:
                 ("eda_us", "gsr_us", "eda", "gsr", "conductance_us", "value"),
                 ("wall_time", "lsl_time"),
             )
-            self.last_seen = time.time()
+            self.last_seen = self.seen["eda"] = time.time()
         return result
+
+    def fresh(self, max_age: float = 5.0) -> dict[str, bool]:
+        now = time.time()
+        return {k: t is not None and now - t < max_age and self.latest[k] is not None
+                for k, t in self.seen.items()}
 
     @property
     def alive(self) -> bool:
         return self.last_seen is not None and time.time() - self.last_seen < 3.0
+
+
+class SimulatedSensors(BioSyncMonitor):
+    """Synthetic sensor stream for rehearsals without BioSync. Never use for real data."""
+
+    def __init__(self, recordings_root: Path):
+        super().__init__(recordings_root)
+        self.status = "시뮬레이션 센서 (가짜 값)"
+        self.session_dir = Path("SIMULATED")
+        self._t0 = time.time()
+        self._last_rate = 0.0
+        self._rr = 13.0
+
+    def set_root(self, root: str) -> None:
+        pass
+
+    def attach_latest(self) -> bool:
+        return True
+
+    def poll(self) -> dict[str, list[dict[str, str]]]:
+        now = time.time()
+        t = now - self._t0
+        wave = 60.0 * math.sin(2 * math.pi * (self._rr / 60.0) * t)
+        self.latest["respiration"] = wave
+        self.seen["respiration"] = self.last_seen = now
+        batches: dict[str, list[dict[str, str]]] = {
+            "breathing": [{"lsl_time": f"{t:.3f}", "breathing": f"{wave:.2f}"}], "hr": [], "eda": []}
+        if now - self._last_rate >= 1.0:
+            self._last_rate = now
+            self._rr = 13.0 + 1.2 * math.sin(t / 37.0) + float(np.random.normal(0, 0.15))
+            hr = 72.0 + 4.0 * math.sin(t / 23.0) + float(np.random.normal(0, 0.8))
+            self.latest.update(respiration_rate=self._rr, hr=hr, eda=1.2 + 0.1 * math.sin(t / 51.0))
+            self.seen.update(respiration_rate=now, hr=now, eda=now)
+            batches["hr"].append({"heart_rate": f"{hr:.1f}", "respiration_rate": f"{self._rr:.2f}"})
+        return batches
 
 
 class DynamixelMotor:
@@ -441,16 +485,39 @@ class ExperimentController:
         "timestamp_iso", "elapsed_s", "condition", "baseline_rr_bpm", "target_rr_bpm",
         "cycle_duration_s", "respiration_raw", "respiration_rate_bpm", "eda_us", "heart_rate_bpm",
         "tilo_phase", "tilo_cycle", "tilo_angle_deg", "tilo_goal_position", "tilo_present_position",
-        "biosync_session",
+        "biosync_session", "light_level_pct", "sensor_valid", "participant",
     ]
 
-    def __init__(self, biosync_root: Path, results_root: Path, simulation: bool = False):
+    def __init__(self, biosync_root: Path, results_root: Path, simulation: bool = False,
+                 simulate_sensors: bool = False, config_path: Path | None = None,
+                 tasks_path: Path | None = None):
         self.lock = threading.RLock()
-        self.monitor = BioSyncMonitor(biosync_root)
+        self.settings = Config(config_path)
+        if self.settings.get("biosync_root") and not simulate_sensors:
+            biosync_root = Path(self.settings.get("biosync_root"))
+        self.monitor = SimulatedSensors(biosync_root) if simulate_sensors else BioSyncMonitor(biosync_root)
+        self.simulated = simulation or simulate_sensors
         self.motor = DynamixelMotor(simulation)
+        self.light = LightController(simulation)
         self.results_root = results_root
-        self.biosync_exe = ""
-        self.config = ExperimentConfig()
+        self.output_parent = results_root
+        self.cloud = CloudSync(results_root / "_cloud", lambda: self.settings.get("sheets_url"))
+        self.session = Session(self, results_root, self.cloud,
+                               tasks_path or Path(__file__).resolve().parent / "tasks" / "reading_sets.json")
+        self.signal_lost = False
+        self.seconds: list[dict[str, Any]] = []
+        self.last_seconds: list[dict[str, Any]] = []
+        self.last_summary: dict[str, Any] = {}
+        self.control_motion = True
+        self.control_light = False
+        self.control_light_min = 10.0
+        self.control_light_max = 100.0
+        self._ports: list[dict[str, str]] = []
+        self._ports_at = 0.0
+        self.biosync_exe = self.settings.get("biosync_exe")
+        self.config = ExperimentConfig(min_angle=self.settings.get("min_angle"),
+                                       max_angle=self.settings.get("max_angle"))
+        self._apply_ratio()
         self.baseline_rr: float | None = None
         self.baseline_source: str | None = None
         self.target_rr: float | None = None
@@ -465,7 +532,7 @@ class ExperimentController:
         self.cycle = 0
         self.angle_deg = 0.0
         self.last_error = ""
-        self.notice = "Open BioSync, click Start, then attach the newest session."
+        self.notice = ""
         self.test_dir: Path | None = None
         self.last_saved_path: str = ""
         self.log_handle = None
@@ -479,6 +546,68 @@ class ExperimentController:
         self._running = True
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._thread.start()
+
+    # ---- settings / session plumbing
+    def _apply_ratio(self) -> None:
+        ratio = float(self.settings.get("target_ratio_percent"))
+        self.config.direction = "slower" if ratio <= 100 else "faster"
+        self.config.percent = abs(100.0 - ratio)
+
+    def update_settings(self, values: dict[str, Any]) -> None:
+        with self.lock:
+            if self.mode in {"baseline", "test"}:
+                raise RuntimeError("측정 중에는 파라미터를 바꿀 수 없습니다")
+            self.settings.update(values)
+            self.config.min_angle = self.settings.get("min_angle")
+            self.config.max_angle = self.settings.get("max_angle")
+            self._apply_ratio()
+            if self.baseline_rr is not None:
+                self.target_rr, self.cycle_duration = target_from_baseline(
+                    self.baseline_rr, self.config.direction, self.config.percent)
+            self.notice = "파라미터를 저장했습니다"
+
+    def adopt_session(self, directory: Path, participant: str, baseline_rr: float | None) -> None:
+        directory.mkdir(parents=True, exist_ok=True)
+        self.output_parent = directory
+        self.config.participant = participant
+        self.baseline_rr = self.target_rr = self.cycle_duration = self.baseline_source = None
+        if baseline_rr is not None:
+            self.baseline_rr, self.baseline_source = float(baseline_rr), "measured"
+            self.target_rr, self.cycle_duration = target_from_baseline(
+                self.baseline_rr, self.config.direction, self.config.percent)
+
+    def release_session(self) -> None:
+        self.output_parent = self.results_root
+        self.baseline_rr = self.target_rr = self.cycle_duration = self.baseline_source = None
+
+    def prepare_block(self, condition: str, session_name: str) -> None:
+        if condition not in VALID_CONDITIONS:
+            raise ValueError("Invalid condition")
+        if condition in {"Light", "Light+Motion"} and not self.light.connected:
+            raise RuntimeError("조명(Arduino)을 먼저 연결하세요")
+        self.config.condition = condition
+        self.config.session_name = safe_name(session_name)
+
+    def cancel_baseline(self) -> None:
+        with self.lock:
+            if self.mode == "baseline":
+                self.mode = "idle"
+                self.notice = "베이스라인을 취소했습니다"
+
+    def _sensors_ok(self) -> bool:
+        fresh = self.monitor.fresh()
+        ok = fresh["respiration"] and fresh["respiration_rate"] and fresh["hr"]
+        return bool(ok and (fresh["eda"] or not self.settings.get("require_eda")))
+
+    def _summarize(self) -> dict[str, Any]:
+        def mean(key: str) -> float | None:
+            values = [r[key] for r in self.seconds if isinstance(r.get(key), (int, float))]
+            return round(float(np.mean(values)), 4) if values else None
+        n = len(self.seconds)
+        valid = sum(1 for r in self.seconds if r["sensor_valid"])
+        return {"seconds_logged": n, "valid_percent": round(100.0 * valid / n, 1) if n else None,
+                "mean_rr_bpm": mean("respiration_rate_bpm"), "mean_hr_bpm": mean("heart_rate_bpm"),
+                "mean_eda_us": mean("eda_us"), "signal_lost": self.signal_lost}
 
     def set_config(self, data: dict[str, Any]) -> None:
         with self.lock:
@@ -518,7 +647,8 @@ class ExperimentController:
             self.baseline_rows.clear()
             self.baseline_rates.clear()
             self.baseline_wave.clear()
-            self.notice = "Baseline recording marker is active (recommended: 3–5 min)."
+            self.seconds, self.signal_lost = [], False
+            self.notice = "베이스라인 측정 중입니다"
 
     def stop_baseline(self) -> None:
         with self.lock:
@@ -538,7 +668,7 @@ class ExperimentController:
                 rr, self.config.direction, self.config.percent
             )
             stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            out_dir = self.results_root / f"{stamp}_{self.config.participant}_baseline"
+            out_dir = self.output_parent / f"{stamp}_{self.config.participant}_baseline"
             out_dir.mkdir(parents=True, exist_ok=True)
             if self.baseline_rows:
                 with (out_dir / "baseline_log.csv").open("w", newline="", encoding="utf-8-sig") as handle:
@@ -553,13 +683,16 @@ class ExperimentController:
                 "direction": self.config.direction, "percent": self.config.percent,
                 "biosync_session": str(self.monitor.session_dir or ""),
                 "warning": "Baseline shorter than 180 seconds" if duration < 180 else "",
+                "simulated_sensors": isinstance(self.monitor, SimulatedSensors),
             }
+            self.last_seconds, self.last_summary = self.seconds, self._summarize()
+            metadata["quality"] = self.last_summary
             (out_dir / "baseline_metadata.json").write_text(
                 json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
             )
             self.last_saved_path = str(out_dir)
             self.mode = "idle"
-            self.notice = f"Baseline saved: {rr:.2f} breaths/min ({duration:.0f}s)"
+            self.notice = f"베이스라인 저장 완료 · 평균 {rr:.2f}회/분 ({duration:.0f}초)"
 
     def set_manual_baseline(self, rr: float) -> None:
         """Set a clearly-labelled temporary RR for motor/UI testing only."""
@@ -589,10 +722,11 @@ class ExperimentController:
                 raise RuntimeError("BioSync session is not available")
             if self.config.condition in {"Motion", "Light+Motion"} and not self.motor.connected:
                 raise RuntimeError("Connect the Dynamixel or start the server with --simulate")
-            stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
             label = safe_name(self.config.session_name)
-            self.test_dir = self.results_root / f"{stamp}_{label}"
-            self.test_dir.mkdir(parents=True, exist_ok=True)
+            self.seconds, self.signal_lost = [], False
+            self.test_dir = self.output_parent / f"{stamp}_{label}"
+            self.test_dir.mkdir(parents=True, exist_ok=False)
             self.log_handle = (self.test_dir / "test_log.csv").open("w", newline="", encoding="utf-8-sig")
             self.log_writer = csv.DictWriter(self.log_handle, fieldnames=self.LOG_FIELDS)
             self.log_writer.writeheader()
@@ -600,9 +734,9 @@ class ExperimentController:
             self.cycle = 0
             self.phase = "inspiration" if self.config.condition in {"Motion", "Light+Motion"} else "static"
             self.mode = "test"
-            self.notice = "TEST running"
+            self.notice = "과제 구간 기록을 시작했습니다"
 
-    def stop_test(self) -> None:
+    def stop_test(self, extra: dict[str, Any] | None = None) -> None:
         with self.lock:
             if self.mode != "test":
                 raise RuntimeError("TEST is not running")
@@ -612,7 +746,9 @@ class ExperimentController:
             self.motor.return_home()
             if self.log_handle:
                 self.log_handle.flush()
+                os.fsync(self.log_handle.fileno())
                 self.log_handle.close()
+            self.last_seconds, self.last_summary = self.seconds, self._summarize()
             metadata = {
                 "start_time": datetime.fromtimestamp(self.started_at).astimezone().isoformat(),
                 "end_time": iso_now(), "duration_s": duration,
@@ -623,14 +759,19 @@ class ExperimentController:
                 "blender_trajectory": "Fourier coefficients copied from supplied TILO source",
                 "inspiration_fraction": INSPIRATION_FRACTION,
                 "biosync_session": str(self.monitor.session_dir or ""),
-                "light_control": "condition logged only; no light hardware/control code was supplied",
+                "light": {"connected": self.light.connected, "base_pct": self.settings.get("light_base"),
+                          "min_pct": self.settings.get("light_min"), "max_pct": self.settings.get("light_max"),
+                          "simulation": self.light.simulation},
+                "quality": self.last_summary,
+                "simulated_sensors": isinstance(self.monitor, SimulatedSensors),
+                **(extra or {}),
             }
             (self.test_dir / "metadata.json").write_text(
                 json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
             )
             self.last_saved_path = str(self.test_dir)
             self.log_handle = self.log_writer = None
-            self.notice = f"TEST saved ({duration:.1f}s); TILO returning to initial position"
+            self.notice = f"기록 저장 완료 ({duration:.0f}초) · TILO가 초기 위치로 돌아갑니다"
 
     def start_tilo_control(
         self,
@@ -639,13 +780,26 @@ class ExperimentController:
         min_angle: float,
         max_angle: float,
         cycle_duration: float | None = None,
+        motion: bool = True,
+        light: bool = False,
+        light_min: float | None = None,
+        light_max: float | None = None,
     ) -> None:
         """Run the existing TILO trajectory without BioSync or experiment logging."""
         with self.lock:
             if self.mode != "idle":
                 raise RuntimeError("Finish the current baseline/test/control first")
-            if not self.motor.connected:
+            if not motion and not light:
+                raise ValueError("Motion 또는 Lighting 중 하나는 켜야 합니다")
+            if motion and not self.motor.connected:
                 raise RuntimeError("Connect the Dynamixel or start the server with --simulate")
+            if light and not self.light.connected:
+                raise RuntimeError("조명(Arduino)을 먼저 연결하세요")
+            self.control_motion, self.control_light = bool(motion), bool(light)
+            self.control_light_min = float(self.settings.get("light_min") if light_min is None else light_min)
+            self.control_light_max = float(self.settings.get("light_max") if light_max is None else light_max)
+            if not (0 <= self.control_light_min <= self.control_light_max <= 100):
+                raise ValueError("조명 밝기는 0 ≤ 최소 ≤ 최대 ≤ 100 이어야 합니다")
             baseline_rr = float(baseline_rr)
             ratio_percent = float(ratio_percent)
             min_angle = float(min_angle)
@@ -695,13 +849,19 @@ class ExperimentController:
             "tilo_goal_position": self.motor.goal_position,
             "tilo_present_position": self.motor.present_position,
             "biosync_session": str(self.monitor.session_dir or ""),
+            "light_level_pct": f"{self.light.level:.1f}", "sensor_valid": self._sensors_ok(),
+            "participant": self.config.participant,
         }
 
     def _update_motion(self, now: float) -> None:
-        experiment_motion = self.mode == "test" and self.config.condition in {"Motion", "Light+Motion"}
-        control_motion = self.mode == "control"
-        if not experiment_motion and not control_motion:
+        testing, control_motion = self.mode == "test", self.mode == "control"
+        motion_on = (testing and self.config.condition in {"Motion", "Light+Motion"}) or (
+            control_motion and self.control_motion)
+        light_on = (testing and self.config.condition in {"Light", "Light+Motion"}) or (
+            control_motion and self.control_light)
+        if not motion_on and not light_on:
             self.angle_deg = 0.0
+            self.light.set_level(self.settings.get("light_base"))
             return
         cycle_duration = self.control_cycle_duration if control_motion else self.cycle_duration
         min_angle = self.control_min_angle if control_motion else self.config.min_angle
@@ -722,9 +882,18 @@ class ExperimentController:
             ) * (1.0 - INSPIRATION_FRACTION)
         else:
             trajectory_position = cycle_position
-        norm = blender_waveform_normalized(trajectory_position)
-        self.angle_deg = min_angle + (max_angle - min_angle) * norm
-        self.motor.set_angle(self.angle_deg)
+        norm = blender_waveform_normalized(trajectory_position)  # 1 = contracted, 0 = fully expanded
+        if motion_on:
+            self.angle_deg = min_angle + (max_angle - min_angle) * norm
+            self.motor.set_angle(self.angle_deg)
+        else:
+            self.angle_deg = 0.0
+        if light_on:  # brightest at full expansion, in phase with the motion
+            low = self.control_light_min if control_motion else self.settings.get("light_min")
+            high = self.control_light_max if control_motion else self.settings.get("light_max")
+            self.light.set_level(low + (high - low) * (1.0 - norm))
+        else:
+            self.light.set_level(self.settings.get("light_base"))
 
     def _loop(self) -> None:
         last_poll = last_log = 0.0
@@ -745,6 +914,23 @@ class ExperimentController:
                                 if t is not None and v is not None:
                                     self.baseline_wave.append((t, v))
                         last_poll = now
+                        self.session.tick(now)
+                        if self.mode in {"baseline", "test"}:
+                            start = self.baseline_started_at if self.mode == "baseline" else self.started_at
+                            second = int(now - start)
+                            ok = self._sensors_ok()
+                            if not ok and not self.signal_lost and second >= 3:
+                                self.signal_lost = True
+                                self.last_error = "센서 신호가 끊겼습니다. BioSync와 센서 착용 상태를 확인하세요"
+                            if second >= len(self.seconds):
+                                latest = self.monitor.latest
+                                self.seconds.append({
+                                    "elapsed_s": second, "timestamp_iso": iso_now(),
+                                    "respiration_rate_bpm": latest["respiration_rate"],
+                                    "heart_rate_bpm": latest["hr"], "eda_us": latest["eda"],
+                                    "tilo_angle_deg": round(self.angle_deg, 2),
+                                    "light_level_pct": round(self.light.level, 1), "sensor_valid": ok,
+                                })
                     self._update_motion(now)
                     self.motor.update_present()
                     if now - last_log >= 0.1:
@@ -768,7 +954,17 @@ class ExperimentController:
                 elapsed = time.time() - self.started_at
             elif self.mode == "control" and self.started_at:
                 elapsed = time.time() - self.started_at
+            if time.time() - self._ports_at > 3.0:
+                self._ports, self._ports_at = list_serial_ports(), time.time()
+            fresh = self.monitor.fresh()
             return {
+                "session": self.session.admin_view(), "cloud": self.cloud.status(),
+                "settings": dict(self.settings.data), "ports": self._ports,
+                "checks": {**fresh, "sensors_ok": self._sensors_ok()},
+                "signal_lost": self.signal_lost, "simulated": self.simulated,
+                "simulated_sensors": isinstance(self.monitor, SimulatedSensors),
+                "light": {"connected": self.light.connected, "status": self.light.status,
+                          "level": self.light.level, "simulation": self.light.simulation},
                 "mode": self.mode, "elapsed_s": elapsed, "config": asdict(self.config),
                 "baseline_rr": self.baseline_rr, "target_rr": self.target_rr,
                 "baseline_source": self.baseline_source,
@@ -784,6 +980,8 @@ class ExperimentController:
                 "last_saved_path": self.last_saved_path,
                 "control": {
                     "running": self.mode == "control",
+                    "motion": self.control_motion, "light": self.control_light,
+                    "light_min": self.control_light_min, "light_max": self.control_light_max,
                     "baseline_rr": self.control_baseline_rr,
                     "ratio_percent": self.control_ratio_percent,
                     "target_rr": self.control_target_rr,
@@ -804,11 +1002,17 @@ class ExperimentController:
     def close(self) -> None:
         self._running = False
         if self.mode == "test":
-            self.stop_test()
+            if self.session.active:
+                self.session.end_block("aborted")
+            else:
+                self.stop_test()
         elif self.mode == "control":
             self.stop_tilo_control()
         self.motor.return_home()
         self.motor.disconnect()
+        self.light.set_level(0)
+        self.light.disconnect()
+        self.cloud.close()
 
 
 async def handle_command(controller: ExperimentController, message: str) -> None:
@@ -823,12 +1027,14 @@ async def handle_command(controller: ExperimentController, message: str) -> None
     elif command == "choose_biosync_root":
         selected = await asyncio.to_thread(choose_directory, str(controller.monitor.recordings_root))
         if selected:
+            controller.settings.update({"biosync_root": selected})
             controller.monitor.set_root(selected)
             controller.monitor.attach_latest()
             controller.notice = "BioSync recordings 폴더가 선택되었습니다."
     elif command == "choose_biosync_exe":
         selected = await asyncio.to_thread(choose_executable, controller.biosync_exe)
         if selected:
+            controller.settings.update({"biosync_exe": selected})
             controller.biosync_exe = selected
             controller.notice = "BioSync 실행 파일이 선택되었습니다."
     elif command == "attach_biosync":
@@ -844,6 +1050,7 @@ async def handle_command(controller: ExperimentController, message: str) -> None
     elif command == "connect_motor":
         requested = payload.get("id")
         requested_id = None if requested in (None, "", "auto") else int(requested)
+        controller.settings.update({"motor_port": str(payload.get("port", "")), "motor_id": str(requested or "auto")})
         await asyncio.to_thread(
             controller.motor.connect,
             str(payload.get("port", "COM9")), requested_id, controller.config.motor_velocity,
@@ -852,10 +1059,42 @@ async def handle_command(controller: ExperimentController, message: str) -> None
         controller.motor.disconnect()
     elif command == "return_home":
         controller.motor.return_home()
+    elif command == "connect_light":
+        controller.settings.update({"light_port": str(payload.get("port", ""))})
+        await asyncio.to_thread(controller.light.connect, str(payload.get("port", "")))
+    elif command == "disconnect_light":
+        controller.light.disconnect()
+    elif command == "set_settings":
+        controller.update_settings(dict(payload.get("values") or {}))
+    elif command == "cloud_test":
+        await asyncio.to_thread(controller.cloud.ping)
+        controller.notice = "Google Sheets 연결 확인 완료"
+    elif command == "session_start":
+        with controller.lock:
+            controller.session.start(str(payload.get("participant", "")), payload.get("order") or None)
+    elif command == "session_end":
+        with controller.lock:
+            controller.session.end(str(payload.get("reason", "completed")))
+    elif command == "session_goto":
+        with controller.lock:
+            controller.session.goto(str(payload.get("stage")))
+    elif command == "block_start":
+        with controller.lock:
+            controller.session.begin_block()
+    elif command == "block_abort":
+        with controller.lock:
+            controller.session.end_block("aborted")
     elif command == "baseline_start":
-        controller.start_baseline()
+        with controller.lock:
+            controller.session.begin_baseline() if controller.session.active else controller.start_baseline()
     elif command == "baseline_stop":
-        controller.stop_baseline()
+        with controller.lock:
+            controller.session.finish_baseline() if controller.session.active else controller.stop_baseline()
+    elif command == "baseline_cancel":
+        with controller.lock:
+            controller.cancel_baseline()
+            if controller.session.active:
+                controller.session.goto("setup")
     elif command == "manual_baseline":
         controller.set_manual_baseline(float(payload["rr"]))
     elif command == "test_start":
@@ -872,6 +1111,10 @@ async def handle_command(controller: ExperimentController, message: str) -> None
                 None if payload.get("cycle_duration") in (None, "")
                 else float(payload["cycle_duration"])
             ),
+            motion=bool(payload.get("motion", True)),
+            light=bool(payload.get("light", False)),
+            light_min=payload.get("light_min"),
+            light_max=payload.get("light_max"),
         )
     elif command == "tilo_control_stop":
         controller.stop_tilo_control()
@@ -905,32 +1148,27 @@ async def websocket_main(controller: ExperimentController, host: str, port: int)
         await broadcaster()
 
 
-def start_static_server(directory: Path, host: str, port: int) -> ThreadingHTTPServer:
-    handler = lambda *args, **kwargs: SimpleHTTPRequestHandler(*args, directory=str(directory), **kwargs)
-    server = ThreadingHTTPServer((host, port), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server
-
-
 def main() -> None:
     base = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser()
     parser.add_argument("--biosync-dir", default=str(base / "BioSync" / "recordings"))
     parser.add_argument("--results-dir", default=str(base / "results"))
-    parser.add_argument("--simulate", action="store_true", help="simulate motor; still reads real BioSync CSVs")
+    parser.add_argument("--simulate", action="store_true", help="simulate motor and light; still reads real BioSync CSVs")
+    parser.add_argument("--simulate-sensors", action="store_true", help="also generate fake sensor values (rehearsal only)")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--web-port", type=int, default=5173)
     parser.add_argument("--ws-port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
 
-    web_dir = base / "web" / "dist"
-    if not web_dir.exists():
-        raise SystemExit("web/dist is missing. Run the frontend build first.")
-    controller = ExperimentController(Path(args.biosync_dir), Path(args.results_dir), args.simulate)
-    server = start_static_server(web_dir, args.host, args.web_port)
+    web_dir = base / "ui"
+    controller = ExperimentController(
+        Path(args.biosync_dir), Path(args.results_dir), args.simulate,
+        simulate_sensors=args.simulate_sensors, config_path=base / "tilo_config.json")
+    server = make_http_server(web_dir, args.host, args.web_port, controller)
     url = f"http://{args.host}:{args.web_port}"
-    print(f"Dashboard: {url}")
+    print(f"관리자 화면:  {url}")
+    print(f"참가자 화면:  {url}/p")
     if not args.no_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:

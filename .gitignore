@@ -12,3 +12,8 @@ results/
 BioSync/
 BioSync.zip
 *.lnk
+
+# participant data and local settings never go to GitHub
+results/
+results_simulation/
+tilo_config.json

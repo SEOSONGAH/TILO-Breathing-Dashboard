@@ -1,0 +1,8 @@
+/* Fonts bundled locally so the screens look the same without internet (all SIL Open Font License). */
+@font-face { font-family: "Lilita One"; src: url(LilitaOne.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Londrina Shadow"; src: url(LondrinaShadow.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Matemasie"; src: url(Matemasie.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url(Pretendard-Regular.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url(Pretendard-Medium.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url(Pretendard-SemiBold.woff2) format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url(Pretendard-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }

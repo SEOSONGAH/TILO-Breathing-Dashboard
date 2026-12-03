@@ -1,99 +1,87 @@
-# TILO 호흡유도 실험 대시보드
+# TILO 호흡유도 실험 시스템
 
-제공된 `BioSync.zip`과 `HCI_CA_TILO.zip`을 기준으로 만든 통합 실험용 수정본입니다. BioSync 실행 파일은 수정하지 않습니다. BioSync가 E4/Zephyr 원본 CSV를 기록하고, 이 대시보드는 그 CSV를 실시간으로 읽으면서 baseline/TEST 구간을 표시하고 TILO를 제어하며 통합 로그를 저장합니다.
+mini PC 한 대에서 **관리자 화면**(실험 진행·장치 조작)과 **참가자 화면**(설문·독해 과제)을 함께 돌리는 로컬 시스템입니다. BioSync가 E4/Zephyr 원본을 기록하고, 이 서버가 그 값을 읽으면서 TILO(모터·조명)를 제어하고 구간별 기록과 설문 응답을 저장합니다.
 
-## 확인된 원본 기능
+| 화면 | 주소 | 모니터 |
+| --- | --- | --- |
+| 관리자 | `http://127.0.0.1:5173` | 연구자 모니터 |
+| 참가자 | `http://127.0.0.1:5173/p` | 참가자 모니터 (F11 전체 화면) |
 
-### BioSync
-
-- 제공물: `BioSync.exe`, `biosync.ini`, `README.txt` (원본 Python 소스는 없음)
-- 버튼: `Start`, `Stop`
-- 실시간 표시: E4 EDA, E4 PPG 기반 HR, Zephyr HR, Zephyr 호흡수/호흡 파형, Zephyr ECG
-- 저장:
-  - E4: `raw.sqlite`, `hr_estimated.csv`, `csv/ppg.csv`, `gsr.csv`, `acc.csv`, `temp.csv`
-  - Zephyr: `breathing.csv`, `hr.csv`, `rtor.csv`, `ecg.csv`
-  - 선택적 USB slider: `slider.csv`
-- `Start` 시 `recordings/<날짜_시각>` 세션을 만들고, `Stop` 시 센서를 중지하고 E4 raw를 CSV로 디코딩합니다.
-- Zephyr `hr.csv`에는 `heart_rate`, `respiration_rate`가 있고, `breathing.csv`에는 `wall_time`, `lsl_time`, `breathing`이 있습니다.
-
-### HCI_CA_TILO
-
-- Dynamixel: XM540-W270, Protocol 2.0, 1,000,000 baud, Extended Position Control
-- 원본 고정 ID는 1이지만 최신 `exhibit_tilo.py`는 ID 0–9를 ping하고 선택합니다.
-- U2D2 연결 시 현재 position을 `home_position`으로 저장합니다.
-- Blender 동작은 별도 파일이 아니라 Python/React에 같은 Fourier 계수 함수로 들어 있습니다. 한 cycle의 45.8%를 inspiration, 54.2%를 expiration으로 재생합니다.
-- 각도→position 변환은 `11.378 pulse/degree`이며 기존 범위는 상대각 `-theta ... 0°`입니다.
-- 기존 Python은 ESP32 PPG에서 HR을 구하고 HR에 따라 주기와 진폭을 계속 바꾸는 폐루프 방식입니다. `exhibit_tilo.py`는 저장 기능이 없고, `ver5.1...py`는 ESP32 PPG와 motor CSV만 저장합니다.
-
-## 이 수정본의 동작
-
-1. BioSync 원본 창에서 `Start`를 눌러 센서 원본 녹화를 시작합니다.
-2. 대시보드에서 BioSync `recordings` 폴더를 지정하고 최신 세션을 연결합니다.
-3. `BASELINE START` → 3~5분 → `BASELINE END`를 누릅니다.
-4. 평균 호흡수는 먼저 Zephyr의 `respiration_rate` 평균으로 계산합니다. 해당 필드가 없으면 호흡 파형 peak 간격으로 계산합니다.
-5. 느리게/빠르게 할 비율을 breaths/min에 적용합니다. 예: 14.2에서 30% 느리게 → 9.94 breaths/min → 6.04초/cycle.
-6. U2D2를 연결하면 현재 위치를 초기 위치로 저장합니다.
-7. `TEST START` 시 선택 조건을 기록하고 Motion 계열 조건이면 기존 Blender trajectory를 target cycle에 맞춰 반복합니다.
-8. `TEST END` 시 통합 CSV를 닫고 TILO를 초기 위치로 복귀시킵니다.
-
-`results`에는 baseline/test CSV와 JSON metadata가 저장됩니다. TEST CSV에는 timestamp, respiration, respiration rate, EDA, HR, TILO phase/cycle/angle/goal/present position, condition, BioSync session 경로가 포함됩니다. BioSync의 고주파 ECG/PPG 원본은 BioSync 세션에 그대로 유지됩니다.
+참가자 화면은 1초마다 서버 상태를 확인해 관리자 조작에 맞춰 자동으로 바뀝니다. 참가자에게는 조건 이름과 남은 과제 시간을 보여 주지 않습니다.
 
 ## 실행
 
-GitHub에서 받은 경우 압축을 모두 푼 뒤 아래 Python 설치 명령을 이 폴더에서 처음 한 번 실행합니다. 빌드된 화면(`web/dist/`)을 포함하므로 실행에 Node.js는 필요하지 않습니다.
-
-Windows 10/11과 Python 3.10 이상을 사용합니다.
+Windows 10/11, Python 3.10 이상. 처음 한 번만:
 
 ```powershell
 python -m pip install -r requirements.txt
-python dashboard_server.py
 ```
 
-하드웨어 없이 UI와 모션/로그를 확인하려면:
+- 실험: `run_dashboard.bat` 더블클릭
+- 연습(장비 없이, 가짜 센서 값): `run_simulation.bat` — 결과는 `results_simulation/`에 따로 저장됩니다. 화면 오른쪽 위에 SIMULATION 표시가 뜹니다.
 
-```powershell
-python dashboard_server.py --simulate
+화면은 빌드가 필요 없는 HTML/JS(`ui/`)입니다. 수정 후 새로고침하면 반영됩니다.
+
+## 실험 진행 순서 (User Eval)
+
+1. **참가자 정보 입력** — ID(P01…)를 넣고 세션 시작. 조건 순서는 무작위 배정(기본) 또는 직접 지정. 참가자 화면에 사전 설문(연령·성별·PSS-10)이 뜹니다.
+2. **장치 연결 및 테스트** — U2D2(모터)·Arduino(조명) 포트를 골라 연결하고 10초 테스트. BioSync를 열어 ● Start를 누르면 호흡 파형·호흡수·심박수·EDA가 들어오는지 항목별로 표시됩니다.
+3. **베이스라인 측정** — Start를 누르면 5:00 뒤 자동 종료. 평균 호흡수(MBR)와 목표 호흡수(MBR × 70%)를 계산합니다.
+4. **본실험 진행** — 조건마다 `과제 시작`만 누르면 됩니다. 5:00에 자동 종료 → 참가자 화면에 설문(스트레스 NRS + NASA-TLX) → 제출하면 1:00 휴식 → 다음 조건. 네 조건이 끝나면 사후 설문이 자동으로 뜹니다. 마지막에 `세션 종료`.
+
+| 조건 | 모터 | 조명 |
+| --- | --- | --- |
+| Static | 정지 | 기본 밝기로 고정 |
+| Lighting | 정지 | 목표 리듬으로 밝기 변화 |
+| Motion | 목표 리듬으로 팽창·수축 | 기본 밝기로 고정 |
+| Lighting+Motion | 목표 리듬 | 같은 위상으로 밝기 변화(최대 팽창 = 최대 밝기) |
+
+## Tilo Control (센서·기록 없이 장치만)
+
+- **Parameter Change** — 목표 비율(기본 70%), 최대 팽창 각도, 조명 밝기, 베이스라인/과제/휴식 시간. 저장하면 본실험에 그대로 적용됩니다(`tilo_config.json`).
+- **Motion / Lighting / Motion+Lighting** — 임의의 베이스라인 호흡수와 목표 비율로 바로 움직여 봅니다.
+
+## 저장과 백업
+
+모든 기록은 **먼저 이 PC에** 저장되고, 그다음 Google Sheets로 올라갑니다.
+
+```
+results/P01/
+  session.json            조건 순서, 단계, 블록별 요약 (단계가 바뀔 때마다 덮어쓰기)
+  events.jsonl            단계 전환 시각
+  surveys.jsonl           사전·조건별·사후 설문 응답 (제출 즉시 디스크에 기록 후 참가자에게 완료 표시)
+  <시각>_P01_baseline/    baseline_log.csv, baseline_metadata.json
+  <시각>_P01_b1_<조건>/   test_log.csv(약 10 Hz), metadata.json, task_answers.jsonl
+results/_cloud/outbox/    아직 시트에 못 올린 묶음 (인터넷이 돌아오면 자동 재전송)
+results/_cloud/sent/      올라간 묶음
 ```
 
-Baseline 없이 모터 동작만 확인하려면 실험 설정 아래의 `Baseline 없이 장비만 테스트`에서 임시 RR(예: 12)을 입력하고 `임시 RR 적용`을 누릅니다. 변화율까지 적용되므로 12 breaths/min 그대로 시험하려면 변화율을 0%로 설정하세요. 이 값은 `manual_test_value`로 기록되며 정식 참가자 baseline으로 사용하면 안 됩니다.
+- 서버가 꺼졌다 켜져도 **같은 ID로 세션 시작**을 누르면 이어서 진행합니다. 중단된 블록은 "aborted"로 남고 같은 조건을 다시 시작합니다.
+- 측정 중 센서 값이 5초 넘게 끊기면 화면에 "신호 끊김"이 뜨고 로그의 `sensor_valid`가 False로 남습니다.
+- 고주파 원본(ECG, PPG, E4 raw.sqlite)은 BioSync `recordings/`에 그대로 있습니다. 실험 끝에 BioSync에서 ■ Stop을 눌러야 저장이 끝납니다.
 
-또는 `run_dashboard.bat`, `run_simulation.bat`을 더블클릭합니다. 브라우저가 자동으로 열리지 않으면 `http://127.0.0.1:5173`에 접속합니다.
+### Google Sheets 연결
 
-## 코드 수정 후 화면 다시 빌드
+1. 새 Google 스프레드시트 → 확장 프로그램 → Apps Script → `cloud/Code.gs` 내용을 붙여넣고 저장.
+2. 배포 → 새 배포 → 유형 **웹 앱**, 실행 **나**, 액세스 **모든 사용자** → `/exec` 주소 복사.
+3. 관리자 화면 1단계 아래 "Google Sheets" 설정에 붙여넣고 `연결 테스트`.
 
-Python 제어 로직은 `dashboard_server.py`에서, 화면은 `web/src/`에서 수정합니다. 화면을 수정했다면 Node.js를 설치하고 `web/`에서 처음 한 번 `npm ci`를 실행한 뒤 `npm run build`로 `web/dist/`를 갱신합니다. 받은 PC에서 바로 실행할 수 있도록 수정된 소스와 빌드 결과를 함께 커밋합니다.
+시트 탭: `pre_survey`, `block_survey`, `post_survey`, `baseline`, `blocks`(조건별 생리·과제 요약), `physio_1hz`(초당 호흡수·심박수·EDA), `task_answers`, `sessions`. 식별코드(P01…)만 올라가며 이름·연락처는 다루지 않습니다.
 
-BioSync 센서 측정을 함께 쓰려면 별도로 받은 BioSync 패키지를 풀고 대시보드에서 해당 `recordings` 폴더를 선택합니다. 참가자 기록은 연구 데이터 저장소에 별도로 보관합니다.
+`results/`와 `tilo_config.json`은 `.gitignore`에 들어 있어 GitHub에 올라가지 않습니다. 참가자 데이터는 공개 저장소에 올리지 마세요.
 
-## 센서 없이 TILO만 제어
+## 실험 전에 교체·확인할 것
 
-상단의 `TILO 제어` 탭은 BioSync 측정과 실험 로그 기록을 시작하지 않고 모터만 움직입니다.
+- `tasks/reading_sets.json` — 지금은 **동작 확인용 샘플 지문**입니다. 실제 독해 세트 4개로 교체하세요. 5분 안에 다 풀 수 없을 만큼 넣어야 합니다.
+- `firmware/tilo_light/tilo_light.ino` — 조명 직렬 프로토콜(`L<0-255>\n`, 115200 baud) 예시입니다. 실제 LED 구성에 맞게 `applyLevel()`을 고쳐 올리세요.
+- 화면은 Figma 시안(992×719)을 기준으로 만들었고 창 크기에 맞춰 통째로 확대됩니다. 글꼴(Matemasie, Londrina Shadow, Lilita One, Pretendard — 모두 OFL)은 `ui/fonts/`에, 카드 사진과 화살표는 `ui/assets/`에 들어 있어 인터넷 없이도 같은 모습으로 보입니다.
+- 모터 각도: 음수 = 팽창, 0° = 연결 순간의 위치. 새 기구에서는 −10°부터 확인하세요.
+- **EDA**: BioSync는 E4 `gsr.csv`를 ■ Stop 때 만들기 때문에, 이 배포본에서는 측정 중 실시간 EDA가 비어 있을 수 있습니다. 그래서 "EDA가 들어와야만 측정 시작 허용"은 기본으로 꺼져 있습니다. BioSync 화면도 EDA를 "rough µS"로 표기하며, 파일럿 기록의 EDA는 약 0.025 µS 단위로만 변합니다(E4 원래 해상도보다 훨씬 거칩니다). EDA를 분석에 쓰려면 `raw.sqlite`를 보관해 두고 재디코딩을 검토하세요.
 
-1. U2D2의 COM 포트와 motor ID를 입력하고 `모터 연결`을 누릅니다.
-2. 1분 기준 Baseline 호흡수(breaths/min)를 직접 입력합니다.
-3. 목표 비율 `70%`, `100%`, `120%` 중 하나를 선택합니다.
-4. 자동 계산된 목표 호흡수와 cycle을 확인합니다. 필요하면 실행 주기를 직접 수정할 수 있습니다.
-5. 최대 팽창 각도와 초기 각도를 입력합니다. 현재 조립 방향은 음수일수록 더 크게 팽창하며 첫 시험은 `-10° ~ 0°`를 권장합니다.
-6. `설정대로 움직이기`를 누르면 기존 Fourier trajectory와 원본의 들숨:날숨 `1:1.2` 시간 비율로 계속 반복합니다.
-7. `TILO 정지 · 초기 위치 복귀`를 누르면 움직임을 멈추고 연결 시 저장한 위치로 돌아갑니다.
+## 구성
 
-예: Baseline 12회/분에서 70%를 선택하면 목표는 8.4회/분, 한 cycle은 약 7.14초입니다. 직접 주기를 수정하면 실제 목표 호흡수는 `60 / 수정한 주기`로 바뀝니다.
-
-## 실험 순서
-
-1. E4와 Zephyr를 착용하고 BioSync를 실행합니다.
-2. BioSync에서 `Start`를 누르고 모든 센서가 streaming인지 확인합니다.
-3. 대시보드의 `BioSync recordings 폴더`에 BioSync 옆 `recordings` 경로를 넣고 `적용·연결`을 누릅니다.
-4. 호흡 파형/호흡수/EDA/HR 값이 갱신되는지 확인합니다.
-5. U2D2 COM 포트와 motor ID(auto 가능)를 입력하고 `모터 연결`을 누릅니다.
-6. 참가자, 조건, 변화율, 상대 최소/최대각을 입력합니다.
-7. baseline과 TEST를 진행합니다.
-8. TEST 종료 후 TILO가 초기 위치로 돌아오는지 확인합니다.
-9. 마지막으로 BioSync 원본 창에서 `Stop`을 눌러 원본 저장과 E4 CSV 디코딩을 끝냅니다.
-
-## 현재 한계와 안전 메모
-
-- BioSync의 원본 `.py`가 제공되지 않았고 외부 제어 API/CLI도 없습니다. 따라서 대시보드가 BioSync 창의 Start/Stop 버튼을 대신 누르지는 않습니다. 대시보드의 baseline/TEST 버튼은 이미 실행 중인 BioSync 스트림 안에서 실험 구간을 기록합니다.
-- Light/Light+Motion은 조건과 로그 구조만 구현했습니다. 제공 파일에 조명 하드웨어/프로토콜이 없어 실제 조명 출력은 연결하지 않았습니다.
-- 실제 모터 시험 전 `--simulate`로 계산과 UI를 먼저 확인하세요. 각도는 절대축이 아니라 연결 시 저장한 초기 위치 기준 상대각입니다.
-- 정식 실험 전에 교수님이 말한 “30% slower”가 호흡수 30% 감소인지 주기 30% 증가인지 원 논문으로 확정해야 합니다. 현재 구현은 호흡수(breaths/min) 30% 감소입니다.
+- `dashboard_server.py` — 장치 루프(BioSync CSV 읽기, Dynamixel, 조명), WebSocket(관리자)
+- `tilo_hub.py` — 세션 흐름, 참가자 API, 로컬 저장, Sheets 업로드 대기열
+- `ui/` — 관리자(`admin.*`)·참가자(`participant.html`) 화면
+- `web/` — 이전 React 화면(더 이상 쓰지 않음)
+- `tests/` — `python -m unittest discover -s tests`

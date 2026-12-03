@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>TILO</title>
+<style>
+  :root { --ink:#000d1f; --muted:#6b7280; --soft:#f6f5f8; --blue:#40b0e0; --line:#d5d8de; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--soft); color: #111; font-family: "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  #app { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 48px 24px 72px; }
+  .center { margin: auto; text-align: center; max-width: 640px; }
+  .center h1 { font-size: 34px; letter-spacing: -.02em; margin: 0 0 16px; }
+  .center p { font-size: 19px; line-height: 1.7; color: #444; margin: 0; }
+  .cross { font-size: 64px; font-weight: 300; color: #9aa0aa; margin-bottom: 36px; line-height: 1; }
+  .big-clock { font-size: 72px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 28px 0 0; letter-spacing: .04em; }
+  .form { width: 100%; max-width: 820px; }
+  .form > h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+  .form > .lead { color: #444; font-size: 16px; line-height: 1.6; margin: 0 0 28px; }
+  .card { background: #fff; border-radius: 20px; padding: 24px 26px; margin-bottom: 16px; }
+  .card.missing { box-shadow: 0 0 0 2px #e5484d; }
+  .q { font-size: 17px; line-height: 1.55; font-weight: 500; margin: 0 0 16px; }
+  .q small { display: block; color: var(--muted); font-weight: 400; font-size: 14px; margin-top: 4px; }
+  .scale { display: flex; align-items: center; gap: 10px; }
+  .scale .end { font-size: 13px; color: var(--muted); width: 92px; flex: none; }
+  .scale .end:last-child { text-align: right; }
+  .opts { display: flex; gap: 8px; flex: 1; justify-content: space-between; }
+  .opt { position: relative; flex: 1; }
+  .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .opt span { display: grid; place-items: center; height: 46px; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 600; background: #fff; transition: all .12s; }
+  .opt input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .opt input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .choices .opts { justify-content: flex-start; } .choices .opt { flex: none; } .choices .opt span { padding: 0 20px; }
+  .sub-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; margin-top: 10px; }
+  .sub-row > b { font-size: 14px; font-weight: 600; }
+  input[type=number] { height: 46px; width: 120px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; font-size: 17px; }
+  .primary { display: block; width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .primary:disabled { opacity: .4; cursor: not-allowed; }
+  .msg { text-align: center; color: #b3261e; font-size: 15px; min-height: 22px; margin: 14px 0 0; }
+  .task { width: 100%; max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .passage { background: #fff; border-radius: 20px; padding: 32px 34px; font-size: 19px; line-height: 1.9; }
+  .passage h2 { font-size: 16px; color: var(--muted); font-weight: 500; margin: 0 0 14px; }
+  .mcq label { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; margin-top: 8px; cursor: pointer; font-size: 16px; line-height: 1.5; }
+  .mcq input { margin-top: 4px; accent-color: var(--ink); }
+  .mcq label:has(input:checked) { border-color: var(--ink); background: #f1f3f7; }
+  .net { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #b3261e; background: #fff; padding: 6px 12px; border-radius: 999px; }
+  @media (max-width: 900px) { .task { grid-template-columns: 1fr; } .scale .end { width: 64px; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><p>연결 중입니다…</p></div></div>
+<div class="net" id="net" hidden>연구 PC와 연결을 확인하는 중입니다. 응답은 이 화면에 보관되어 있습니다.</div>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+
+/* ───── survey content (IRB 설문지와 동일한 문항) ───── */
+const PSS = [
+  '예상치 못한 일이 생겨서 기분 나빠진 적이 얼마나 있었나요?', '중요한 일들을 통제할 수 없다고 느낀 적은 얼마나 있었나요?',
+  '초조하거나 스트레스가 쌓인다고 느낀 적은 얼마나 있었나요?', '짜증나고 성가신 일들을 성공적으로 처리한 적이 얼마나 있었나요?',
+  '생활 속에서 일어난 중요한 변화들을 효과적으로 대처한 적이 얼마나 있었나요?', '개인적인 문제를 처리하는 능력에 대해 자신감을 느낀 적이 얼마나 있었나요?',
+  '자신의 뜻대로 일이 진행된다고 느낀 적은 얼마나 있었나요?', '매사를 잘 컨트롤하고 있다고 느낀 적이 얼마나 있었나요?',
+  '당신이 통제할 수 없는 범위에서 발생한 일 때문에 화가 난 적이 얼마나 있었나요?', '어려운 일이 너무 많이 쌓여서 극복할 수 없다고 느낀 적이 얼마나 있었나요?'];
+const TLX = [
+  ['tlx_mental', '정신적 요구', '독해 과제 수행에 얼마나 많은 정신적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
+  ['tlx_physical', '신체적 요구', '독해 과제 수행에 얼마나 많은 신체적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
+  ['tlx_temporal', '시간적 요구', '과제를 수행하는 동안 시간적 압박을 얼마나 느꼈습니까?', '전혀 없음', '매우 심함'],
+  ['tlx_performance', '수행도', '독해 과제를 얼마나 성공적으로 수행했다고 생각합니까?', '전혀 성공적이지 않음', '매우 성공적임'],
+  ['tlx_effort', '노력', '독해 과제를 수행하기 위해 얼마나 노력해야 했습니까?', '매우 적음', '매우 많음'],
+  ['tlx_frustration', '좌절감', '과제 수행 중 얼마나 불안하거나 짜증스럽고 불편했습니까?', '전혀 없음', '매우 심함']];
+const POST = [
+  ['u1', '독해 과제 중 TILO의 빛이나 움직임 변화를 알아차렸다.'], ['u2', 'TILO를 경험하는 동안 내 호흡을 의식하게 되었다.'],
+  ['u3', '독해 과제 중 TILO의 리듬에 맞춰 호흡하려고 의식적으로 시도했다.'], ['u4', 'TILO의 리듬에 호흡을 맞추는 데 많은 노력이 필요했다.', true],
+  ['u5', '독해 과제 중 TILO 쪽으로 시선이 갔다.'], ['u6', 'TILO의 빛이나 움직임 변화가 독해 과제 수행에 방해가 되었다.']];
+const GUIDES = [['light', '빛'], ['motion', '움직임'], ['both', '빛+움직임']];
+
+const radios = (name, values, labels) => `<div class="opts">${values.map((v, i) =>
+  `<label class="opt"><input type="radio" name="${name}" value="${v}"><span>${labels ? labels[i] : v}</span></label>`).join('')}</div>`;
+const scale7 = (name, lo, hi, na) => `<div class="scale"><span class="end">${lo}</span>${radios(name, na ? [1,2,3,4,5,6,7,'NA'] : [1,2,3,4,5,6,7], na ? ['1','2','3','4','5','6','7','해당 없음'] : null)}<span class="end">${hi}</span></div>`;
+
+const FORMS = {
+  pre: () => `<div class="form"><h1>사전 설문</h1><p class="lead">실험을 시작하기 전에 몇 가지를 여쭙겠습니다. 정답은 없으니 편하게 응답해 주세요.</p>
+    <div class="card" data-q="age"><p class="q">연령 <small>만 나이로 적어 주세요.</small></p><input type="number" name="age" min="19" max="39" inputmode="numeric"> 세</div>
+    <div class="card" data-q="gender"><p class="q">성별</p><div class="choices">${radios('gender', ['female', 'male'], ['여성', '남성'])}</div></div>
+    <p class="lead" style="margin-top:28px"><b>지난 한 달 동안</b> 각 경험이 얼마나 자주 있었는지 표시해 주세요.<br>0 전혀 아니다 · 1 거의 아니다 · 2 가끔 · 3 꽤 자주 · 4 매우 자주</p>
+    ${PSS.map((t, i) => `<div class="card" data-q="pss${i + 1}"><p class="q">${i + 1}. 지난 한 달 동안, ${t}</p><div class="scale"><span class="end">전혀 아니다</span>${radios(`pss${i + 1}`, [0,1,2,3,4])}<span class="end">매우 자주</span></div></div>`).join('')}
+    <button class="primary">제출</button><p class="msg"></p></div>`,
+  block: () => `<div class="form"><h1>방금 과제에 대한 설문</h1><p class="lead">방금 수행한 독해 과제를 기준으로 응답해 주세요.</p>
+    <div class="card" data-q="stress"><p class="q">독해 과제를 수행하는 동안 전반적으로 얼마나 스트레스를 느꼈습니까?</p>${scale7('stress', '전혀 느끼지 않음', '매우 심하게 느낌')}</div>
+    ${TLX.map(([k, name, text, lo, hi]) => `<div class="card" data-q="${k}"><p class="q">${name}<small>${text}</small></p>${scale7(k, lo, hi)}</div>`).join('')}
+    <button class="primary">제출</button><p class="msg"></p></div>`,
+  post: () => `<div class="form"><h1>사후 설문</h1><p class="lead">TILO가 빛이나 움직임으로 호흡 리듬을 보여 주었던 세 가지 조건을 각각 떠올리며 응답해 주세요.<br>1 전혀 그렇지 않다 — 7 매우 그렇다</p>
+    ${POST.map(([k, text, na]) => `<div class="card" data-q="${GUIDES.map(g => `${k}_${g[0]}`).join(' ')}"><p class="q">${text}</p>
+      ${GUIDES.map(([g, label]) => `<div class="sub-row"><b>${label}</b>${scale7(`${k}_${g}`, '', '', na).replace(/<span class="end"><\/span>/g, '')}</div>`).join('')}</div>`).join('')}
+    <div class="card" data-q="e1"><p class="q">TILO 호흡 가이드를 경험하는 동안 전반적으로 편안함을 느꼈다.</p>${scale7('e1', '전혀 그렇지 않다', '매우 그렇다')}</div>
+    <div class="card" data-q="rank_light rank_motion rank_both"><p class="q">세 가지 조건의 선호 순위를 정해 주세요. <small>1~3위, 중복 없이</small></p>
+      ${GUIDES.map(([g, label]) => `<div class="sub-row"><b>${label}</b><div class="choices">${radios(`rank_${g}`, [1, 2, 3], ['1위', '2위', '3위'])}</div></div>`).join('')}</div>
+    <button class="primary">제출</button><p class="msg"></p></div>`,
+};
+
+/* ───── networking ───── */
+async function post(path, body) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const out = await res.json().catch(() => ({ ok: false, error: '응답을 읽지 못했습니다' }));
+  if (!out.ok) throw new Error(out.error || '저장 실패');
+}
+let view = null, shownId = '', failures = 0;
+async function poll() {
+  try {
+    const res = await fetch('/api/p/state', { cache: 'no-store' });
+    view = await res.json(); failures = 0; $('#net').hidden = true;
+    flushAnswers(); paint();
+  } catch { if (++failures >= 3) $('#net').hidden = false; }
+  setTimeout(poll, 1000);
+}
+
+/* ───── screens ───── */
+const clock = s => { s = Math.max(0, Math.ceil(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const message = (title, text, extra = '') => `<div class="center">${extra}<h1>${title}</h1><p>${text}</p></div>`;
+
+function paint() {
+  const stage = view.stage, id = view.stage_id || stage;
+
+  if (shownId === id) return;                       // keep the participant's inputs untouched
+  shownId = id; window.scrollTo(0, 0); app.oninput = app.onchange = null;
+  if (stage === 'pre_survey') return form('pre', id);
+  if (stage === 'block_survey') return form('block', id);
+  if (stage === 'post_survey') return form('post', id);
+  if (stage === 'task') return startTask(id);
+  const html = {
+    waiting: message('잠시 기다려 주세요', '연구자가 준비를 마치면 화면이 자동으로 바뀝니다.'),
+    setup: message('응답해 주셔서 감사합니다', '이제 연구자가 센서 착용을 도와드립니다.<br>잠시 기다려 주세요.'),
+    baseline: message('편안하게 호흡해 주세요', '몇 분 동안 편안히 앉아 평소처럼 자연스럽게 호흡해 주세요.<br>말하거나 크게 움직이지 않도록 부탁드립니다.', '<div class="cross">+</div>'),
+    baseline_done: message('잠시 기다려 주세요', '곧 독해 과제가 시작됩니다.<br>지문을 읽고 문항에 답하는 과제이며, 과제에 집중해 주시면 됩니다.'),
+    block_ready: message('잠시 편하게 휴식해 주세요', '연구자가 과제를 시작하면 화면이 자동으로 바뀝니다.'),
+    rest: message('잠시 편하게 휴식해 주세요', '불편한 점이 있으면 연구자에게 말씀해 주세요.'),
+    finished: message('모든 과제가 끝났습니다', '참여해 주셔서 감사합니다.<br>연구자의 안내를 기다려 주세요.'),
+    done: message('참여해 주셔서 감사합니다', '실험이 종료되었습니다.'),
+  }[stage] || message('잠시 기다려 주세요', '');
+  app.innerHTML = html;
+}
+
+/* ───── surveys ───── */
+function form(kind, id) {
+  app.innerHTML = FORMS[kind]();
+  const key = `tilo.draft.${id}`, draft = store.get(key) || { submission_id: uid(), answers: {} };
+  Object.entries(draft.answers).forEach(([name, value]) => {
+    const num = $(`input[type=number][name="${name}"]`); if (num) { num.value = value; return; }
+    const r = $(`input[name="${name}"][value="${value}"]`); if (r) r.checked = true;
+  });
+  const collect = () => {
+    const answers = {};
+    $$('input[type=radio]:checked').forEach(r => { answers[r.name] = r.value === 'NA' ? 'NA' : isNaN(r.value) ? r.value : Number(r.value); });
+    $$('input[type=number]').forEach(n => { if (n.value !== '') answers[n.name] = Number(n.value); });
+    return answers;
+  };
+  app.oninput = () => { draft.answers = collect(); store.set(key, draft); };
+  const btn = $('.primary'), msg = $('.msg');
+  btn.addEventListener('click', async () => {
+    const answers = collect(); let first = null;
+    $$('.card[data-q]').forEach(card => {
+      const miss = card.dataset.q.split(' ').some(n => answers[n] === undefined);
+      card.classList.toggle('missing', miss); if (miss && !first) first = card;
+    });
+    if (first) { msg.textContent = '아직 응답하지 않은 문항이 있습니다.'; first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (kind === 'pre' && !(answers.age >= 19 && answers.age <= 39)) { msg.textContent = '연령을 다시 확인해 주세요.'; return; }
+    if (kind === 'post' && new Set(GUIDES.map(g => answers[`rank_${g[0]}`])).size !== 3) { msg.textContent = '선호 순위는 1~3위를 중복 없이 골라 주세요.'; return; }
+    btn.disabled = true; msg.style.color = '#6b7280';
+    for (let attempt = 1; ; attempt++) {            // never drop a response: keep trying, keep the draft
+      try {
+        msg.textContent = attempt === 1 ? '저장하는 중입니다…' : `저장을 다시 시도하는 중입니다… (${attempt}번째)`;
+        await post('/api/p/survey', { kind, submission_id: draft.submission_id, answers, client_iso: new Date().toISOString() });
+        store.del(key); msg.textContent = '저장되었습니다.'; return;
+      } catch (e) {
+        if (/단계가 아닙니다|먼저 참가자/.test(e.message)) { msg.style.color = '#b3261e'; msg.textContent = '연구자에게 알려 주세요: ' + e.message; btn.disabled = false; return; }
+        await new Promise(r => setTimeout(r, Math.min(1500 * attempt, 6000)));
+      }
+    }
+  });
+}
+
+/* ───── reading task ───── */
+const PENDING = 'tilo.pendingAnswers';
+let flushing = false;
+async function flushAnswers() {
+  if (flushing) return; flushing = true;
+  try {
+    let queue = store.get(PENDING) || [];
+    while (queue.length) {
+      try { await post('/api/p/answer', queue[0]); }
+      catch (e) { if (!/종료|알 수 없는/.test(e.message)) break; }   // stale answers after time-up are dropped by design
+      queue = (store.get(PENDING) || []).slice(1); store.set(PENDING, queue);
+    }
+  } finally { flushing = false; }
+}
+function startTask(id) {
+  const passages = view.task?.passages || [], answered = new Set(view.task?.answered || []);
+  let index = passages.findIndex(p => p.questions.some(q => !answered.has(q.id)));
+  const show = () => {
+    if (index < 0 || index >= passages.length) {
+      app.innerHTML = message('준비된 문항을 모두 마쳤습니다', '남은 시간 동안 편안히 기다려 주세요.'); return;
+    }
+    const p = passages[index], shownAt = performance.now();
+    app.innerHTML = `<div class="task"><article class="passage">${p.title ? `<h2>${esc(p.title)}</h2>` : ''}${esc(p.text).replace(/\n/g, '<br>')}</article>
+      <div>${p.questions.map((q, qi) => `<div class="card mcq" data-q="${esc(q.id)}"><p class="q">${qi + 1}. ${esc(q.q)}</p>
+        ${q.options.map((o, oi) => `<label><input type="radio" name="${esc(q.id)}" value="${oi + 1}"><span>${esc(o)}</span></label>`).join('')}</div>`).join('')}
+        <button class="primary" disabled>다음</button></div></div>`;
+    window.scrollTo(0, 0);
+    const btn = $('.primary');
+    app.onchange = () => { btn.disabled = !p.questions.every(q => $(`input[name="${q.id}"]:checked`)); };
+    btn.addEventListener('click', () => {
+      const rt = Math.round(performance.now() - shownAt), queue = store.get(PENDING) || [];
+      p.questions.forEach(q => queue.push({ question_id: q.id, passage_id: p.id, choice: Number($(`input[name="${q.id}"]:checked`).value), rt_ms: rt, client_iso: new Date().toISOString() }));
+      store.set(PENDING, queue); flushAnswers(); index++; show();
+    });
+  };
+  show();
+}
+poll();
+</script>
+</body>
+</html>

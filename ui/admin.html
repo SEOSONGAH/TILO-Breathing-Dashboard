@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>TILO · 관리자</title>
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="task-monitor.css"></head>
+<body class="home">
+<div id="stage">
+<header class="topbar">
+  <button class="logo" data-go="home" aria-label="처음 화면">TILO</button>
+  <div class="top-right">
+    <span class="sim-badge" id="simBadge" hidden>SIMULATION</span>
+    <span class="conn"><i class="dot" id="serverDot"></i><span id="serverText">서버 연결 중</span></span>
+    <button class="pill" data-go="home">mode</button>
+  </div>
+</header>
+
+<!-- ───────────── HOME ───────────── -->
+<main class="view" id="view-home">
+  <h1 class="outline-title">Choose the mode</h1>
+  <div class="mode-grid">
+    <button class="mode-card eval" data-go="eval"><img src="assets/mode-eval.png" alt=""><b>User Eval</b></button>
+    <button class="mode-card control" data-go="control"><img src="assets/mode-control.png" alt=""><b>Tilo Control</b></button>
+  </div>
+</main>
+
+<!-- ───────────── USER EVAL ───────────── -->
+<main class="view" id="view-eval" hidden>
+  <button class="arrow left" id="prevStep" aria-label="이전 단계"><img src="assets/arrow-left.svg" alt="" width="44" height="44"></button>
+  <button class="arrow right" id="nextStep" aria-label="다음 단계"><img src="assets/arrow-left.svg" alt="" width="44" height="44"></button>
+
+  <section id="taskMonitor" aria-label="본실험 측정 모니터" hidden>
+  <div class="tm-metrics">
+    <div title="회/분"><span>호흡수<em>회/분</em></span><strong id="tmRR"></strong></div>
+    <div title="bpm"><span>심박수<em>bpm</em></span><strong id="tmHR"></strong></div>
+    <div title="µS"><span>EDA<em>µS</em></span><strong id="tmEDA"></strong></div>
+    <div id="tmQualityCard"><span>신호 품질</span><strong id="tmQuality"></strong></div>
+  </div>
+  <div class="tm-left">
+    <h2 id="tmTitle" hidden>Baseline</h2>
+    <ol id="tmOrder" aria-label="조건 진행 순서"></ol>
+    <div class="tm-dial">
+      <svg class="tm-arc" viewBox="0 0 273 273" aria-hidden="true"><circle cx="136.5" cy="136.5" r="134" pathLength="100"/></svg>
+      <span id="tmTaskLabel">과제</span><strong id="tmTime" role="timer" aria-label="남은 시간"></strong><small id="tmSub"></small>
+    </div>
+    <button id="tmStop" type="button" aria-label="현재 블록 중단">STOP</button>
+  </div>
+  <div class="tm-panel"><div class="tm-heading"><label for="tmFilter">Monitoring</label><span id="tmStage" role="status"></span></div>
+    <select id="tmFilter" aria-label="표시할 신호">
+      <option value="all">ALL</option>
+      <optgroup label="두 개 보기">
+        <option value="respiration_rate,hr">호흡수 + 심박수</option>
+        <option value="respiration_rate,eda">호흡수 + EDA</option>
+        <option value="hr,eda">심박수 + EDA</option>
+      </optgroup>
+      <optgroup label="하나 보기">
+        <option value="respiration_rate">호흡수</option>
+        <option value="hr">심박수</option>
+        <option value="eda">EDA</option>
+      </optgroup>
+    </select>
+    <div class="tm-chart-wrap"><canvas id="tmChart" width="732" height="348" aria-label="현재 단계의 센서 추이"></canvas><div id="tmTip" hidden></div></div>
+    <div class="tm-axis"><span>0:00</span><span id="tmMid"></span><span id="tmEnd"></span></div>
+    <div id="tmLegend"></div>
+  </div>
+</section>
+<div class="wizard" id="wizard">
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+
+    <!-- STEP 1 -->
+    <section class="step" data-step="0">
+      <h1>참가자 정보 입력</h1>
+      <div class="sheet">
+        <div id="sessionNew">
+          <label class="field"><span>참가자 ID</span>
+            <input id="pid" placeholder="P01" autocomplete="off" maxlength="12"></label>
+          <div class="field"><span>조건 순서</span>
+            <div class="seg" id="orderMode"><button class="on" data-v="random">무작위 배정</button><button data-v="manual">직접 지정</button></div>
+            <div class="order-pick" id="orderPick" hidden>
+              <div class="chips" id="orderPool"></div>
+              <div class="order-result"><span id="orderResult">순서대로 눌러 주세요</span><button class="link" id="orderReset">다시</button></div>
+            </div>
+          </div>
+          <button class="btn primary wide" id="sessionStart">세션 시작 · 사전 설문 띄우기</button>
+        </div>
+        <div id="sessionLive" hidden>
+          <div class="kv"><span>참가자</span><b id="livePid">–</b></div>
+          <div class="kv"><span>조건 순서</span><div class="chips" id="liveOrder"></div></div>
+          <div class="kv"><span>사전 설문</span><span class="status" id="preStatus">대기</span></div>
+          <div class="kv"><span>참가자 화면</span>
+            <span class="url"><code id="pUrl"></code><button class="link" id="copyUrl">복사</button><button class="link" id="openP">새 창으로 열기</button></span></div>
+          <p class="hint">참가자 모니터에서 위 주소를 열고 F11로 전체 화면을 켜 두세요. 화면은 관리자 조작에 맞춰 자동으로 바뀝니다.</p>
+          <div class="row">
+            <button class="btn ghost" id="rePre">사전 설문 다시 띄우기</button>
+            <button class="btn ghost danger" id="sessionEnd">세션 종료</button>
+          </div>
+        </div>
+        <details class="cloud" id="cloudBox">
+          <summary><i class="dot" id="cloudDot"></i><span id="cloudText">Google Sheets 미설정 · 로컬에만 저장 중</span></summary>
+          <label class="field"><span>Apps Script 웹 앱 주소 (/exec)</span>
+            <input id="sheetsUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <div class="row"><button class="btn ghost" id="saveSheets">저장</button><button class="btn ghost" id="testSheets">연결 테스트</button></div>
+          <p class="hint" id="cloudDetail"></p>
+        </details>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" data-step="1" hidden>
+      <h1>장치 연결 및 테스트</h1>
+      <div>
+        <div class="device-card u2d2">
+          <h2>U2D2</h2>
+          <div class="dev-block">
+            <div class="dev-head"><b>모터 (Dynamixel)</b><span class="status" data-bind="motorStatus">연결 필요</span></div>
+            <div class="row"><select class="js-motor-port" aria-label="모터 포트"></select><input class="js-motor-id short" value="1" aria-label="Motor ID" title="Motor ID (auto 가능)">
+              <button class="btn dark js-motor-connect">연결</button></div>
+            <div class="row"><button class="btn ghost js-motor-test">10초 동작 테스트</button><button class="btn ghost js-motor-home">초기 위치</button><button class="link js-motor-off">해제</button></div>
+            <p class="hint" data-bind="motorDetail"></p>
+          </div>
+          <div class="dev-block">
+            <div class="dev-head"><b>조명 (Arduino)</b><span class="status" data-bind="lightStatus">연결 필요</span></div>
+            <div class="row"><select class="js-light-port" aria-label="조명 포트"></select><button class="btn dark js-light-connect">연결</button></div>
+            <div class="row"><button class="btn ghost js-light-test">10초 밝기 테스트</button><button class="link js-light-off">해제</button></div>
+            <p class="hint" data-bind="lightDetail"></p>
+          </div>
+        </div>
+        <div class="device-card bio">
+          <h2>Bio</h2>
+          <div class="dev-block">
+            <div class="dev-head"><b>BioSync</b><span class="status" data-bind="bioStatus">세션 대기</span></div>
+            <div class="row"><button class="btn dark" id="bioLaunch">BioSync 열기</button><button class="btn ghost" id="bioFolder">recordings 폴더</button><button class="link" id="bioExe">앱 위치 지정</button></div>
+            <p class="hint" id="bioHint">BioSync 창에서 ● Start를 누르면 아래 값이 들어오기 시작합니다.</p>
+          </div>
+          <ul class="checks" id="checks">
+            <li data-k="respiration"><i class="dot"></i><span>호흡 파형</span><b>–</b></li>
+            <li data-k="respiration_rate"><i class="dot"></i><span>호흡수</span><b>–</b></li>
+            <li data-k="hr"><i class="dot"></i><span>심박수</span><b>–</b></li>
+            <li data-k="eda"><i class="dot"></i><span>EDA</span><b>–</b></li>
+          </ul>
+          <label class="check"><input type="checkbox" id="requireEda"> EDA가 들어와야만 측정 시작 허용</label>
+        </div>
+      </div>
+      <p class="ready-line" id="readyLine"></p>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" data-step="2" hidden>
+      <h1>베이스라인 측정</h1>
+      <div class="ring" id="ringBase"><span></span></div>
+      <button class="btn start" id="baseStart">Start</button>
+      <p class="under" id="baseHint"></p>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step" data-step="3" hidden>
+      <h1>본실험 진행</h1>
+      <div class="pre-block">
+        <div class="track" data-track style="width:374px"></div>
+        <p class="big">베이스라인 호흡수<b id="s4Base">–</b></p>
+        <p class="big">목표 호흡수<b id="s4Target">–</b></p>
+      </div>
+      <button class="btn start" id="blockStartFirst">Start</button>
+      <p class="under" id="s4Hint"></p>
+    </section>
+  </div>
+
+  <!-- split layout while measuring -->
+  <div class="split" id="split" hidden>
+    <aside class="measure-card">
+      <div class="measure-state"><i class="dot" id="mDot"></i><span id="mLabel">측정중</span></div>
+      <div class="ring" id="ringLive"><span></span></div>
+      <div class="monitor">
+        <canvas id="chart" width="711" height="426"></canvas>
+        <div class="legend"><span class="rr">호흡수 <b id="vRR">–</b></span><span class="hr">심박수 <b id="vHR">–</b></span><span class="eda">EDA <b id="vEDA">–</b></span></div>
+      </div>
+      <div class="dots small" id="dotsSmall"><i></i><i></i><i></i><i></i></div>
+    </aside>
+    <section class="live-panel">
+      <div class="track" data-track></div>
+      <div class="panel" id="livePanel">
+        <h2 id="lpTitle">–</h2>
+        <p class="lp-sub" id="lpSub"></p>
+        <div class="tiles" id="lpTiles"></div>
+        <div class="row" id="lpActions"></div>
+        <p class="hint" id="lpHint"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ───────────── CONTROL ───────────── -->
+<main class="view" id="view-control" hidden>
+  <button class="arrow left" id="ctrlBack" aria-label="뒤로"><img src="assets/arrow-left.svg" alt="" width="44" height="44"></button>
+  <section id="ctrl-menu">
+    <h1 class="outline-title">Test and Setup</h1>
+    <div>
+      <button class="menu-btn dark" data-ctrl="params">Parameter Change</button>
+      <button class="menu-btn" data-ctrl="motion">Motion</button>
+      <button class="menu-btn" data-ctrl="light">Lighting</button>
+      <button class="menu-btn" data-ctrl="both">Motion+Lighting</button>
+    </div>
+  </section>
+
+  <section id="ctrl-params" hidden>
+    <h1 class="outline-title">Parameter Change</h1>
+    <div class="sheet">
+      <p class="hint">여기서 저장한 값이 본실험(User Eval)에 그대로 적용됩니다. 측정 중에는 바꿀 수 없습니다.</p>
+      <div class="form-grid">
+        <div class="field span2"><span>목표 호흡수 = 베이스라인의 <b id="pRatioLabel">70</b>%</span>
+          <div class="seg" id="pRatioSeg"><button data-v="60">60%</button><button data-v="70">70%</button><button data-v="80">80%</button><button data-v="90">90%</button><button data-v="100">100%</button></div>
+          <input type="range" id="p_target_ratio_percent" min="30" max="150" step="1"></div>
+        <label class="field"><span>최대 팽창 각도 (°) · 음수일수록 크게</span><input type="number" id="p_min_angle" step="1"></label>
+        <label class="field"><span>초기(수축) 각도 (°)</span><input type="number" id="p_max_angle" step="1"></label>
+        <label class="field"><span>조명 기본 밝기 (%) · Static/Motion</span><input type="number" id="p_light_base" min="0" max="100"></label>
+        <div class="field"><span>조명 가이드 밝기 범위 (%)</span><div class="row"><input type="number" id="p_light_min" min="0" max="100"><em>~</em><input type="number" id="p_light_max" min="0" max="100"></div></div>
+        <label class="field"><span>베이스라인 (초)</span><input type="number" id="p_baseline_seconds" min="10"></label>
+        <label class="field"><span>과제 (초)</span><input type="number" id="p_task_seconds" min="10"></label>
+        <label class="field"><span>조건 사이 휴식 (초)</span><input type="number" id="p_rest_seconds" min="0"></label>
+      </div>
+      <div class="row end"><span class="hint" id="pWarn"></span><button class="btn ghost" id="pIrb">IRB 기준값으로</button><button class="btn primary" id="pSave">저장</button></div>
+    </div>
+  </section>
+
+  <section id="ctrl-run" hidden>
+    <h1 class="outline-title" id="runTitle">Motion</h1>
+    <div>
+      <div class="sheet">
+        <div class="dev-block" id="runMotorDev">
+          <div class="dev-head"><b>모터</b><span class="status" data-bind="motorStatus">연결 필요</span></div>
+          <div class="row"><select class="js-motor-port"></select><input class="js-motor-id short" value="1" title="Motor ID"><button class="btn dark js-motor-connect">연결</button><button class="btn ghost js-motor-home">초기 위치</button></div>
+        </div>
+        <div class="dev-block" id="runLightDev">
+          <div class="dev-head"><b>조명</b><span class="status" data-bind="lightStatus">연결 필요</span></div>
+          <div class="row"><select class="js-light-port"></select><button class="btn dark js-light-connect">연결</button></div>
+        </div>
+        <div class="form-grid">
+          <label class="field"><span>임의 베이스라인 호흡수 (회/분)</span><input type="number" id="cBase" min="4" max="30" step="0.1"></label>
+          <div class="field"><span>목표 비율</span><div class="seg" id="cRatioSeg"><button data-v="70">70%</button><button data-v="80">80%</button><button data-v="100">100%</button><button data-v="120">120%</button></div></div>
+          <label class="field" data-for="motion"><span>최대 팽창 각도 (°)</span><input type="number" id="cMin" step="1"></label>
+          <label class="field" data-for="motion"><span>초기 각도 (°)</span><input type="number" id="cMax" step="1"></label>
+          <label class="field" data-for="light"><span>최소 밝기 (%)</span><input type="number" id="cLmin" min="0" max="100"></label>
+          <label class="field" data-for="light"><span>최대 밝기 (%)</span><input type="number" id="cLmax" min="0" max="100"></label>
+        </div>
+        <div class="calc"><span>목표 <b id="cTarget">–</b> 회/분</span><span>한 주기 <b id="cCycle">–</b> 초</span></div>
+        <button class="btn start" id="cToggle">Start</button>
+        <p class="hint" style="text-align:center">센서 측정과 실험 기록은 시작되지 않습니다. 정지하면 초기 위치로 돌아갑니다.</p>
+      </div>
+      <div class="sheet preview">
+        <div class="orb-stage"><div class="orb" id="orb"></div></div>
+        <b id="cPhase">대기</b>
+        <div class="tiles"><div><small>각도</small><b id="cAngle">0°</b></div><div><small>밝기</small><b id="cLevel">–</b></div><div><small>주기</small><b id="cCount">0</b></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="task-monitor.js"></script><script src="admin.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,100 @@
+@font-face{font-family:Jersey;src:url(monitor-assets/Jersey10.ttf)}
+body.task-live{background:#ededed}
+.task-live .logo{left:50%;top:21px;transform:translateX(-50%);font-size:29px;letter-spacing:4px}
+.task-live #split,.task-live #view-eval>.arrow{display:none}
+.task-live .top-right{font-size:10px;gap:9px}
+#taskMonitor{position:absolute;inset:0;color:#26332e}
+.tm-metrics{position:absolute;left:6.7%;right:8.2%;top:94px;display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.tm-metrics>div{background:#f5f6f3;border-radius:17px;height:103px;padding:15px 18px}
+.tm-metrics span{display:block;color:#626f68;font-size:12px}
+.tm-metrics strong,.tm-dial strong{font:45px/1.2 Jersey,monospace}
+#tmQuality{font-size:38px;line-height:1.4}
+.tm-left{position:absolute;top:234px;left:6.7%;width:40.2%;text-align:center}
+#tmOrder{margin:0 auto;width:82%;display:flex;list-style:none;padding:0;position:relative}
+#tmOrder:before{content:"";position:absolute;left:12.5%;right:12.5%;bottom:7px;height:3px;background:linear-gradient(to right,#8cb8cb var(--progress,0%),#d3dad8 var(--progress,0%))}
+#tmOrder li{flex:1;position:relative;font:16px var(--logo);color:#788780}
+#tmOrder li:after{content:"";display:block;width:16px;height:16px;margin:2px auto 0;background:url(monitor-assets/Ellipse28.svg) center/11px no-repeat}
+#tmOrder li.complete:after{background:radial-gradient(circle,#89b4c7 0 5px,transparent 5.5px)}
+#tmOrder li[aria-current]:after{background:url(monitor-assets/Ellipse31.svg) center/contain no-repeat}
+#tmOrder li[aria-current]:before{content:"";position:absolute;width:7px;height:7px;bottom:4.5px;left:calc(50% - 3.5px);background:url(monitor-assets/Ellipse32.svg) center/contain}
+#tmOrder li[aria-current]{color:#50859d}
+.tm-dial{width:273px;height:273px;margin:35px auto 18px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:url(monitor-assets/TimerFineOuterRing.svg) center/100% no-repeat,url(monitor-assets/TimerSageRadialSurface.svg) center 36%/313px 313px no-repeat;color:white;font-size:17px}
+.tm-dial strong{font-size:61px;line-height:1}
+#tmStop{width:126px;height:39px;border-radius:30px;background:#222b26;color:white;letter-spacing:1px;font-weight:600}
+
+body.task-live .logo{display:block}
+
+.tm-panel{position:absolute;left:54.1%;right:4%;top:240px;height:439px;padding:23px 24px;border-radius:24px;color:#26332e;background:linear-gradient(#a0c3d4,#d4e5e9)}
+.tm-panel label{display:block;font-size:17px;font-weight:500}
+#tmFilter{display:block;margin-top:20px;width:100%;height:42px;border:0;border-radius:21px;padding:0 18px;appearance:none;background:#f7f8f3 url(monitor-assets/Vector11.svg) right 18px center/12px no-repeat}
+#tmChart{display:block;width:calc(100% - 12px);height:237px;margin:18px auto 0}
+.tm-axis,#tmLegend{font-size:11px;color:#455c54}
+.tm-axis{display:flex;justify-content:space-between;margin:5px 6px 14px;font-variant-numeric:tabular-nums}
+#tmLegend{display:flex;justify-content:space-between;background:url(monitor-assets/ChartFooterDivider.svg) left top/100% 1px no-repeat;padding-top:13px}
+#tmLegend:after{content:"단계 경과 시간"}
+
+.task-live #wizard{display:none}
+.tm-heading{display:flex;align-items:center;gap:9px}
+#tmStage{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#324e60}
+#tmStage:before{content:'';width:8px;height:8px;border-radius:50%;background:#788a91}
+#tmStage[data-state=task]:before{background:#46769c}
+#tmStage[data-state=survey]:before{background:#637797}
+#tmOrder li.upcoming:after{border:1.5px dashed #739ab0;border-radius:50%;background:none}
+.tm-dial.inactive{opacity:.75}
+#tmTaskLabel{font-size:14px}
+
+/* ── baseline: same monitor, title instead of condition track (Figma "베이스라인 측정중") ── */
+#tmTitle{margin:0;height:38px;font:600 20px/38px Pretendard,sans-serif;color:#9fc3d3;letter-spacing:.2px}
+#taskMonitor.is-baseline .tm-dial{margin-top:15px}
+
+/* ── metric cards ── */
+.tm-metrics>div{transition:background .3s,box-shadow .3s}
+.tm-metrics span em{font-style:normal;font-size:10px;color:#9aa49f;margin-left:5px}
+.tm-metrics strong{display:inline-block;transform-origin:left bottom}
+.tm-metrics strong.tick{animation:tm-tick .45s ease-out}
+@keyframes tm-tick{0%{opacity:.45;transform:translateY(3px)}100%{opacity:1;transform:none}}
+#tmQualityCard[data-q=lost]{background:#f6e9e6}
+#tmQualityCard[data-q=lost] strong{color:#a5544a;animation:tm-blink 1.2s steps(2) infinite}
+#tmQualityCard[data-q=wait] strong{color:#8e9893}
+@keyframes tm-blink{50%{opacity:.35}}
+
+/* ── dial: remaining-time arc on the fine outer ring + slow breathing glow while running ── */
+.tm-dial{position:relative;transition:opacity .4s}
+.tm-arc{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+.tm-arc circle{fill:none;stroke:#8cb8cb;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:var(--left,0) 100;transition:stroke-dasharray 1s linear,opacity .4s}
+.tm-dial.inactive .tm-arc circle{opacity:0}
+.tm-dial.running{animation:tm-breathe 6s ease-in-out infinite}
+@keyframes tm-breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06) saturate(1.08)}}
+.tm-dial strong{font-variant-numeric:tabular-nums}
+#tmSub{font-size:11px;opacity:.85;margin-top:6px;min-height:14px;letter-spacing:.2px}
+@media (prefers-reduced-motion:reduce){.tm-dial.running,.tm-metrics strong.tick,#tmQualityCard[data-q=lost] strong{animation:none}}
+
+/* ── START / STOP ── */
+#tmStop{transition:background .2s,transform .12s,box-shadow .2s,opacity .2s}
+#tmStop:hover:not(:disabled){background:#000;box-shadow:0 6px 16px #222b2633}
+#tmStop:active:not(:disabled){transform:scale(.96)}
+#tmStop:focus-visible{outline:2px solid #8cb8cb;outline-offset:3px}
+#tmStop.go{background:#46769c}
+#tmStop.go:hover{background:#3a6688;box-shadow:0 6px 16px #46769c44}
+
+/* ── status pill: live pulse while measuring ── */
+#tmStage[data-state=task]:before{animation:tm-pulse 1.6s ease-out infinite}
+@keyframes tm-pulse{0%{box-shadow:0 0 0 0 #46769c88}100%{box-shadow:0 0 0 7px #46769c00}}
+
+/* ── filter ── */
+#tmFilter{cursor:pointer;transition:box-shadow .2s}
+#tmFilter:hover{box-shadow:0 0 0 1px #ffffffcc}
+#tmFilter:focus-visible{outline:none;box-shadow:0 0 0 2px #46769c88}
+
+/* ── chart hover readout ── */
+.tm-chart-wrap{position:relative}
+#tmChart{cursor:crosshair}
+#tmTip{position:absolute;top:22px;width:130px;padding:8px 10px;border-radius:12px;background:#f7f8f3f2;box-shadow:0 6px 18px #26332e1f;font-size:11px;color:#26332e;pointer-events:none;backdrop-filter:blur(6px)}
+#tmTip time{display:block;font-size:10px;color:#6b7873;margin-bottom:4px;font-variant-numeric:tabular-nums}
+#tmTip span{display:flex;align-items:center;gap:6px;line-height:1.7}
+#tmTip i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1px #26332e55}
+#tmTip b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── condition track: smooth fill between steps ── */
+#tmOrder:before{transition:background .6s}
+#tmOrder li{transition:color .3s}
