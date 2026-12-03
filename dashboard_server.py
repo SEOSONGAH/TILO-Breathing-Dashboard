@@ -237,13 +237,30 @@ class TailCSV:
         return rows
 
 
+SESSION_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}")
+
+
 class BioSyncMonitor:
+    """Tails a BioSync recording session.
+
+    Zephyr CSVs (breathing/hr/ecg) are written while recording. E4 CSVs are only
+    decoded on Stop, so live EDA comes from e4/live_status.json, which the
+    modified BioSync build (release biosync-e4live) writes every 0.25 s.
+    """
+
     def __init__(self, recordings_root: Path):
         self.recordings_root = recordings_root
         self.session_dir: Path | None = None
         self.readers: dict[str, TailCSV] = {}
-        self.latest = {"respiration": None, "respiration_rate": None, "eda": None, "hr": None}
+        self.latest = {"respiration": None, "respiration_rate": None, "eda": None, "hr": None, "ecg": None}
         self.seen: dict[str, float | None] = {k: None for k in self.latest}
+        # Sample timestamps as written by BioSync (wall_time / observed_at), not read time.
+        self.source_times: dict[str, float | None] = {k: None for k in ("breathing", "hr", "ecg", "eda")}
+        self.hr_low_quality: float | None = None
+        self.e4_live: dict[str, Any] = {}
+        self.e4_source = "none"  # live_status | gsr_csv | none
+        self.auto_discover = True
+        self._next_discovery = 0.0
         self.last_seen = None
         self.status = "BioSync session not attached"
 
@@ -257,7 +274,10 @@ class BioSyncMonitor:
         if not self.recordings_root.exists():
             return None
         candidates = [p for p in self.recordings_root.iterdir() if p.is_dir()]
-        candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+        # Prefer BioSync's timestamped folder name: an older session's mtime changes
+        # when BioSync decodes E4 CSVs on Stop, which must not pull us back to it.
+        candidates.sort(key=lambda p: (p.name if SESSION_NAME.match(p.name) else "", p.stat().st_mtime),
+                        reverse=True)
         for candidate in candidates:
             if (candidate / "zephyr").exists() or (candidate / "e4").exists():
                 return candidate
@@ -273,20 +293,48 @@ class BioSyncMonitor:
             paths = {
                 "breathing": session / "zephyr" / "breathing.csv",
                 "hr": session / "zephyr" / "hr.csv",
+                "ecg": session / "zephyr" / "ecg.csv",
                 "eda": session / "e4" / "csv" / "gsr.csv",
             }
             self.readers = {name: TailCSV(path) for name, path in paths.items()}
+            self.latest = dict.fromkeys(self.latest)
+            self.seen = dict.fromkeys(self.seen)
+            self.source_times = dict.fromkeys(self.source_times)
+            self.hr_low_quality = None
+            self.e4_live, self.e4_source = {}, "none"
             self.status = f"Attached: {session.name}"
         return True
 
+    def _read_e4_live(self) -> None:
+        if self.session_dir is None:
+            return
+        try:
+            snapshot = json.loads((self.session_dir / "e4" / "live_status.json").read_text(encoding="utf-8"))
+            if isinstance(snapshot, dict):
+                self.e4_live = snapshot
+        except (OSError, ValueError):
+            return  # file absent (original BioSync) or mid-replace; keep last snapshot
+        now = time.time()
+        gsr_seen = (self.e4_live.get("seen") or {}).get("gsr") or 0
+        eda = self.e4_live.get("eda_us")
+        if isinstance(eda, (int, float)) and math.isfinite(eda) and eda > 0 and 0 <= now - gsr_seen < 3.0:
+            self.latest["eda"] = float(eda)
+            self.seen["eda"] = now
+            self.source_times["eda"] = self.e4_live.get("observed_at")
+            self.e4_source = "live_status"
+
     def poll(self) -> dict[str, list[dict[str, str]]]:
+        if self.auto_discover and time.monotonic() >= self._next_discovery:
+            self._next_discovery = time.monotonic() + 1.0
+            self.attach_latest()  # follows a new BioSync Start automatically
         if self.session_dir is None:
             self.attach_latest()
         if self.session_dir is None:
-            return {"breathing": [], "hr": [], "eda": []}
+            return {"breathing": [], "hr": [], "eda": [], "ecg": []}
         result = {name: reader.read_new() for name, reader in self.readers.items()}
         for row in result["breathing"]:
             self.latest["respiration"] = first_number(row, ("breathing",))
+            self.source_times["breathing"] = first_number(row, ("wall_time",))
             self.last_seen = self.seen["respiration"] = time.time()
         for row in result["hr"]:
             hr = first_number(row, ("heart_rate", "hr", "hr_bpm"))
@@ -297,14 +345,27 @@ class BioSyncMonitor:
             if rr is not None:
                 self.latest["respiration_rate"] = rr
                 self.seen["respiration_rate"] = time.time()
+            quality = row.get("hr_low_quality")
+            try:
+                self.hr_low_quality = float(quality) if quality not in (None, "") else None
+            except ValueError:
+                self.hr_low_quality = None
+            self.source_times["hr"] = first_number(row, ("wall_time",))
             self.last_seen = time.time()
-        for row in result["eda"]:
+        for row in result["ecg"]:
+            self.latest["ecg"] = first_number(row, ("ecg_mv", "ecg"), ("wall_time", "lsl_time"))
+            self.source_times["ecg"] = first_number(row, ("wall_time",))
+            self.last_seen = self.seen["ecg"] = time.time()
+        for row in result["eda"]:  # only after BioSync Stop; live values below take over while recording
             self.latest["eda"] = first_number(
                 row,
                 ("eda_us", "gsr_us", "eda", "gsr", "conductance_us", "value"),
                 ("wall_time", "lsl_time"),
             )
+            self.source_times["eda"] = first_number(row, ("wall_time",))
+            self.e4_source = "gsr_csv"
             self.last_seen = self.seen["eda"] = time.time()
+        self._read_e4_live()
         return result
 
     def fresh(self, max_age: float = 5.0) -> dict[str, bool]:
@@ -342,12 +403,17 @@ class SimulatedSensors(BioSyncMonitor):
         self.seen["respiration"] = self.last_seen = now
         batches: dict[str, list[dict[str, str]]] = {
             "breathing": [{"lsl_time": f"{t:.3f}", "breathing": f"{wave:.2f}"}], "hr": [], "eda": []}
+        self.latest["ecg"] = 0.5 * math.sin(2 * math.pi * 1.2 * t)
+        self.seen["ecg"] = now
+        self.source_times.update(breathing=now, ecg=now)
         if now - self._last_rate >= 1.0:
             self._last_rate = now
             self._rr = 13.0 + 1.2 * math.sin(t / 37.0) + float(np.random.normal(0, 0.15))
             hr = 72.0 + 4.0 * math.sin(t / 23.0) + float(np.random.normal(0, 0.8))
             self.latest.update(respiration_rate=self._rr, hr=hr, eda=1.2 + 0.1 * math.sin(t / 51.0))
             self.seen.update(respiration_rate=now, hr=now, eda=now)
+            self.source_times.update(hr=now, eda=now)
+            self.hr_low_quality, self.e4_source = 0.0, "simulated"
             batches["hr"].append({"heart_rate": f"{hr:.1f}", "respiration_rate": f"{self._rr:.2f}"})
         return batches
 
@@ -486,6 +552,8 @@ class ExperimentController:
         "cycle_duration_s", "respiration_raw", "respiration_rate_bpm", "eda_us", "heart_rate_bpm",
         "tilo_phase", "tilo_cycle", "tilo_angle_deg", "tilo_goal_position", "tilo_present_position",
         "biosync_session", "light_level_pct", "sensor_valid", "participant",
+        "hr_low_quality", "eda_source", "breathing_source_time", "hr_source_time",
+        "ecg_source_time", "eda_source_time",
     ]
 
     def __init__(self, biosync_root: Path, results_root: Path, simulation: bool = False,
@@ -534,6 +602,7 @@ class ExperimentController:
         self.last_error = ""
         self.notice = ""
         self.test_dir: Path | None = None
+        self.segment_source: Path | None = None
         self.last_saved_path: str = ""
         self.log_handle = None
         self.log_writer = None
@@ -596,8 +665,66 @@ class ExperimentController:
 
     def _sensors_ok(self) -> bool:
         fresh = self.monitor.fresh()
-        ok = fresh["respiration"] and fresh["respiration_rate"] and fresh["hr"]
+        ok = fresh["respiration"] and fresh["respiration_rate"] and fresh["hr"] and fresh["ecg"]
         return bool(ok and (fresh["eda"] or not self.settings.get("require_eda")))
+
+    def _export_segments(self, destination: Path, start: float, end: float, source: Path | None) -> None:
+        """Copy this interval's raw BioSync rows next to the dashboard log (background)."""
+        if source is None or not source.is_dir():
+            return
+
+        def run() -> None:
+            time.sleep(2.0)  # let BioSync flush the last rows of the interval
+            folder = destination / "sensor_segments"
+            manifest: dict[str, Any] = {
+                "start_epoch": start, "end_epoch": end, "source_session": str(source), "files": {},
+                "note": "BioSync 원본에서 이 구간(wall_time 기준)만 잘라 복사했습니다. 원본은 BioSync 세션에 그대로 있습니다.",
+            }
+            try:
+                folder.mkdir(exist_ok=True)
+                for name in ("hr.csv", "ecg.csv", "breathing.csv"):
+                    path = source / "zephyr" / name
+                    if not path.exists():
+                        continue
+                    count = 0
+                    with path.open(encoding="utf-8-sig", newline="") as src, \
+                            (folder / name).open("w", encoding="utf-8-sig", newline="") as dst:
+                        reader = csv.DictReader(src)
+                        writer = csv.DictWriter(dst, fieldnames=reader.fieldnames or [])
+                        writer.writeheader()
+                        for row in reader:
+                            stamp = first_number(row, ("wall_time",))
+                            if stamp is not None and start <= stamp <= end:
+                                writer.writerow(row)
+                                count += 1
+                    manifest["files"][name] = count
+                live = source / "e4" / "live_samples.jsonl"
+                if live.exists():
+                    count = 0
+                    with live.open(encoding="utf-8") as src, \
+                            (folder / "e4_observations.jsonl").open("w", encoding="utf-8") as dst:
+                        for line in src:
+                            try:
+                                record = json.loads(line)
+                            except ValueError:
+                                continue
+                            if start <= (record.get("observed_at") or 0) <= end:
+                                dst.write(line)
+                                count += 1
+                    manifest["files"]["e4_observations.jsonl"] = count
+                    manifest["e4_note"] = ("E4 수신 시각과 최근 PPG·EDA 버퍼입니다. 버퍼가 겹칠 수 있어 원시 표본열로 "
+                                           "해석하면 안 됩니다. E4 원시 패킷은 BioSync 세션의 raw.sqlite에 있습니다.")
+                else:
+                    manifest["e4_note"] = "live_samples.jsonl 없음: 수정 BioSync(biosync-e4live)가 아닙니다."
+            except Exception as exc:  # never break the experiment over a copy
+                manifest["error"] = str(exc)
+            try:
+                (folder / "interval.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
+                                                      encoding="utf-8")
+            except OSError:
+                pass  # results folder removed meanwhile (e.g. test cleanup)
+
+        threading.Thread(target=run, daemon=True).start()
 
     def _summarize(self) -> dict[str, Any]:
         def mean(key: str) -> float | None:
@@ -644,6 +771,7 @@ class ExperimentController:
                 raise RuntimeError("No BioSync session found. Start recording in BioSync first.")
             self.mode = "baseline"
             self.baseline_started_at = time.time()
+            self.segment_source = self.monitor.session_dir
             self.baseline_rows.clear()
             self.baseline_rates.clear()
             self.baseline_wave.clear()
@@ -690,6 +818,8 @@ class ExperimentController:
             (out_dir / "baseline_metadata.json").write_text(
                 json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
             )
+            if isinstance(self.monitor, BioSyncMonitor) and not isinstance(self.monitor, SimulatedSensors):
+                self._export_segments(out_dir, self.baseline_started_at, time.time(), self.segment_source)
             self.last_saved_path = str(out_dir)
             self.mode = "idle"
             self.notice = f"베이스라인 저장 완료 · 평균 {rr:.2f}회/분 ({duration:.0f}초)"
@@ -731,6 +861,7 @@ class ExperimentController:
             self.log_writer = csv.DictWriter(self.log_handle, fieldnames=self.LOG_FIELDS)
             self.log_writer.writeheader()
             self.started_at = time.time()
+            self.segment_source = self.monitor.session_dir
             self.cycle = 0
             self.phase = "inspiration" if self.config.condition in {"Motion", "Light+Motion"} else "static"
             self.mode = "test"
@@ -769,6 +900,8 @@ class ExperimentController:
             (self.test_dir / "metadata.json").write_text(
                 json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
             )
+            if not isinstance(self.monitor, SimulatedSensors):
+                self._export_segments(self.test_dir, self.started_at, time.time(), self.segment_source)
             self.last_saved_path = str(self.test_dir)
             self.log_handle = self.log_writer = None
             self.notice = f"기록 저장 완료 ({duration:.0f}초) · TILO가 초기 위치로 돌아갑니다"
@@ -851,6 +984,8 @@ class ExperimentController:
             "biosync_session": str(self.monitor.session_dir or ""),
             "light_level_pct": f"{self.light.level:.1f}", "sensor_valid": self._sensors_ok(),
             "participant": self.config.participant,
+            "hr_low_quality": self.monitor.hr_low_quality, "eda_source": self.monitor.e4_source,
+            **{f"{k}_source_time": v for k, v in self.monitor.source_times.items()},
         }
 
     def _update_motion(self, now: float) -> None:
@@ -971,6 +1106,9 @@ class ExperimentController:
                 "cycle_duration": self.cycle_duration, "phase": self.phase,
                 "cycle": self.cycle, "angle_deg": self.angle_deg,
                 "sensor": self.monitor.latest, "biosync_alive": self.monitor.alive,
+                "e4": {"source": self.monitor.e4_source, "status": self.monitor.e4_live.get("status"),
+                       "live_file": bool(self.monitor.e4_live)},
+                "sensor_source_times": self.monitor.source_times,
                 "biosync_status": self.monitor.status,
                 "biosync_root": str(self.monitor.recordings_root),
                 "biosync_exe": self.biosync_exe,

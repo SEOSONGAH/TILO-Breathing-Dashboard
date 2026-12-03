@@ -195,6 +195,79 @@ class CoreTests(unittest.TestCase):
             finally:
                 c.close()
 
+    def test_live_biosync_session(self):
+        """Fake a recording by the modified BioSync: Zephyr CSVs + e4/live_status.json."""
+        import csv
+        import json
+        import time
+        from dashboard_server import BioSyncMonitor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = root / "2026-10-09_16-13-36"
+            (old / "zephyr").mkdir(parents=True)
+            session = root / "2026-10-09_16-39-14"
+            (session / "zephyr").mkdir(parents=True)
+            (session / "e4").mkdir()
+            now = time.time()
+
+            def write(name, header, rows):
+                with (session / "zephyr" / name).open("w", newline="", encoding="utf-8") as f:
+                    w = csv.writer(f)
+                    w.writerow(header)
+                    w.writerows(rows)
+
+            write("breathing.csv", ["wall_time", "lsl_time", "breathing"],
+                  [[now - 1 + i * 0.1, i, 100 + i] for i in range(11)])
+            write("hr.csv", ["wall_time", "lsl_time", "heart_rate", "respiration_rate", "hr_low_quality"],
+                  [[now - 0.5, 1, 71, 13.5, 0]])
+            write("ecg.csv", ["wall_time", "lsl_time", "ecg_mV"], [[now - 0.2, 1, 0.42]])
+            live = [{"observed_at": now - 0.3 + i * 0.1, "status": "streaming", "seen": {"gsr": now, "ppg": now},
+                     "eda_us": 0.81 + i / 100} for i in range(3)]
+            (session / "e4" / "live_status.json").write_text(json.dumps(live[-1]), encoding="utf-8")
+            (session / "e4" / "live_samples.jsonl").write_text(
+                "".join(json.dumps(x) + "\n" for x in live), encoding="utf-8")
+            # an older session touched later must not win over the newer folder name
+            (old / "zephyr" / "hr.csv").write_text("wall_time\n", encoding="utf-8")
+
+            m = BioSyncMonitor(root)
+            m.poll()
+            self.assertEqual(m.session_dir, session)
+            self.assertAlmostEqual(m.latest["eda"], 0.83)
+            self.assertEqual(m.e4_source, "live_status")
+            self.assertEqual(m.latest["hr"], 71)
+            self.assertAlmostEqual(m.latest["ecg"], 0.42)
+            self.assertAlmostEqual(m.source_times["ecg"], now - 0.2, places=3)
+            self.assertEqual(m.hr_low_quality, 0)
+            self.assertTrue(all(m.fresh().values()))
+
+            c = ExperimentController(root, root / "results", simulation=True)
+            try:
+                c.monitor = m
+                with c.lock:
+                    c.set_manual_baseline(12)
+                    c.config.condition = "Static"
+                    c.start_test()
+                    c.started_at = now - 0.6
+                time.sleep(0.4)
+                with c.lock:
+                    c.stop_test()
+                    out = c.test_dir
+                time.sleep(2.6)
+                seg = out / "sensor_segments"
+                manifest = json.loads((seg / "interval.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["files"]["hr.csv"], 1)
+                self.assertEqual(manifest["files"]["ecg.csv"], 1)
+                self.assertGreaterEqual(manifest["files"]["breathing.csv"], 5)
+                self.assertEqual(manifest["files"]["e4_observations.jsonl"], 3)
+                with (out / "test_log.csv").open(encoding="utf-8-sig") as f:
+                    row = next(csv.DictReader(f))
+                self.assertEqual(row["eda_source"], "live_status")
+                self.assertNotEqual(row["eda_us"], "")
+                self.assertNotEqual(row["ecg_source_time"], "")
+            finally:
+                c.close()
+
 
 if __name__ == "__main__":
     unittest.main()

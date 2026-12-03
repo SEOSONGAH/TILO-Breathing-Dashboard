@@ -76,7 +76,9 @@ results/_cloud/sent/      올라간 묶음
 - `firmware/tilo_light/tilo_light.ino` — 조명 직렬 프로토콜(`L<0-255>\n`, 115200 baud) 예시입니다. 실제 LED 구성에 맞게 `applyLevel()`을 고쳐 올리세요.
 - 화면은 Figma 시안(992×719)을 기준으로 만들었고 창 크기에 맞춰 통째로 확대됩니다. 글꼴(Matemasie, Londrina Shadow, Lilita One, Pretendard — 모두 OFL)은 `ui/fonts/`에, 카드 사진과 화살표는 `ui/assets/`에 들어 있어 인터넷 없이도 같은 모습으로 보입니다.
 - 모터 각도: 음수 = 팽창, 0° = 연결 순간의 위치. 새 기구에서는 −10°부터 확인하세요.
-- **EDA**: BioSync는 E4 `gsr.csv`를 ■ Stop 때 만들기 때문에, 이 배포본에서는 측정 중 실시간 EDA가 비어 있을 수 있습니다. 그래서 "EDA가 들어와야만 측정 시작 허용"은 기본으로 꺼져 있습니다. BioSync 화면도 EDA를 "rough µS"로 표기하며, 파일럿 기록의 EDA는 약 0.025 µS 단위로만 변합니다(E4 원래 해상도보다 훨씬 거칩니다). EDA를 분석에 쓰려면 `raw.sqlite`를 보관해 두고 재디코딩을 검토하세요.
+- **EDA**: 원본 BioSync는 E4 `gsr.csv`를 ■ Stop 때에야 만들기 때문에 측정 중 EDA가 비어 있습니다. **수정 BioSync**(GitHub Release `biosync-e4live`의 `BioSync_E4live.zip`, 파일럿 때 쓴 버전)를 쓰면 측정 중 `e4/live_status.json`을 쓰고, 이 서버가 그 값을 읽어 화면과 로그(`eda_us`, `eda_source=live_status`)에 기록합니다. 원본 BioSync에서는 지금처럼 비어 있으므로 "EDA가 들어와야만 측정 시작 허용"은 기본으로 꺼 두었습니다. BioSync 화면도 EDA를 "rough µS"로 표기하며, 파일럿 기록의 EDA는 약 0.025 µS 단위로만 변합니다. EDA를 분석에 쓰려면 `raw.sqlite`를 보관해 두고 재디코딩을 검토하세요.
+- **구간별 원본 복사**: 베이스라인·과제가 끝나면 그 구간의 BioSync 원본(`hr.csv`, `ecg.csv`, `breathing.csv`, E4 `live_samples.jsonl`)을 `wall_time` 기준으로 잘라 해당 결과 폴더의 `sensor_segments/`에 복사합니다(`interval.json`에 행 수 기록). 로그에는 각 센서 샘플의 원래 시각(`*_source_time`)도 함께 남습니다.
+- **센서 확인**: 측정 시작 조건에 Zephyr ECG 수신도 포함됩니다. BioSync에서 새로 ● Start하면 최신 세션에 자동으로 연결됩니다.
 
 ## 구성
 
