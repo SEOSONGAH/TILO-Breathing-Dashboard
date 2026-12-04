@@ -157,7 +157,17 @@
 
     <!-- STEP 4 -->
     <section class="step" data-step="3" hidden>
-      <h1>본실험 진행</h1>
+      <h1 id="s4Title">본실험 진행</h1>
+      <div class="finish" id="finishBox" hidden>
+        <div class="track" data-track style="width:374px"></div>
+        <p class="finish-sub" id="finishSub"></p>
+        <div class="finish-info">
+          <p class="big">저장 위치<b id="finishDir">–</b><button class="link" id="openResults">폴더 열기</button></p>
+          <p class="big">Google Sheets<b id="finishCloud">–</b></p>
+        </div>
+        <div class="finish-actions" id="finishActions"></div>
+        <p class="hint" id="finishHint"></p>
+      </div>
       <div class="pre-block">
         <div class="track" data-track style="width:374px"></div>
         <p class="big">베이스라인 호흡수<b id="s4Base">–</b></p>

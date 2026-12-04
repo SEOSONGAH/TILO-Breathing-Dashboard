@@ -286,9 +286,9 @@ function render() {
 
 function renderEval(st, sess, stage, ck) {
   const baselineLive = S.mode === 'baseline';
-  const blockLive = sess.active && ['task', 'block_survey', 'rest', 'block_ready', 'post_survey', 'finished'].includes(stage);
-  // the baseline now runs inside the measurement monitor, so only blocks/finish use the split card
-  const split = !baselineLive && step === 3 && (blockLive || (!sess.active && sess.ended));
+  const blockLive = sess.active && ['task', 'block_survey', 'rest', 'block_ready', 'post_survey'].includes(stage);
+  // the baseline and blocks run inside the measurement monitor; the finish screen lives in step 4
+  const split = !baselineLive && step === 3 && blockLive;
   $('#wizard').hidden = split; $('#split').hidden = !split;
   $$('.step').forEach(s => { s.hidden = Number(s.dataset.step) !== step; });
   const done = [sess.surveys?.pre, ck.sensors_ok && S.motor.connected && S.light.connected, sess.baseline_rr != null,
@@ -344,6 +344,7 @@ function renderEval(st, sess, stage, ck) {
   $('#blockStartFirst').disabled = !(sess.active && stage === 'baseline_done' && !need.length && S.mode === 'idle');
   $('#s4Hint').textContent = !sess.active ? '진행 중인 세션이 없습니다.' : sess.baseline_rr == null ? '베이스라인 측정을 먼저 마치세요.'
     : need.length ? `첫 조건(${SHORT[cond]})에 필요: ${need.join(' · ')}` : `첫 조건은 ${KO[cond]}입니다. Start를 누르면 참가자 화면에 과제가 시작됩니다.`;
+  renderFinish(sess, stage);
   $$('[data-track]').forEach(el => {
     el.hidden = !sess.order || (step === 2);
     if (!sess.order) return;
@@ -353,6 +354,37 @@ function renderEval(st, sess, stage, ck) {
   });
   if (split) renderSplit(st, sess, stage, cond);
 }
+
+/* step 4 after the last block: "모든 절차 완료" → (세션 종료) → "세션 저장 완료" */
+function renderFinish(sess, stage) {
+  const finished = sess.active && stage === 'finished', ended = !sess.active && Boolean(sess.ended);
+  const show = finished || ended;
+  $('#finishBox').hidden = !show;
+  $('.pre-block').hidden = show; $('#blockStartFirst').hidden = show; $('#s4Hint').hidden = show;
+  setText('#s4Title', finished ? '모든 절차 완료' : ended ? '세션 저장 완료' : '본실험 진행');
+  if (!show) return;
+  const c = S.cloud, dir = String(sess.dir || '');
+  setText('#finishSub', finished ? '네 조건과 사후 설문이 모두 저장되었습니다. 인터뷰를 마친 뒤 세션을 종료하세요.'
+    : `${sess.participant || ''} 참가자의 기록이 모두 저장되었습니다.`);
+  setText('#finishDir', dir.split(/[\\/]/).slice(-2).join('\\') || '–');
+  $('#finishDir').title = dir;
+  setText('#finishCloud', !c.configured ? '미설정 · 이 PC에만 저장' : c.pending ? `업로드 대기 ${c.pending}건` : `업로드 완료 ${c.uploaded}건`);
+  const actions = finished ? '<button class="btn primary" data-act="session_end">세션 종료</button>'
+    : '<button class="btn primary" data-act="new">다음 참가자</button><button class="btn ghost" data-act="shutdown">프로그램 종료</button>';
+  once($('#finishActions'), actions, actions);
+  setText('#finishHint', finished ? 'BioSync 창에서 ■ Stop을 눌러 센서 원본 저장도 끝내 주세요.'
+    : c.configured && c.pending ? '업로드가 남아 있어도 기록은 이 PC에 있습니다. 다음에 프로그램을 켜면 이어서 전송합니다.' : '');
+}
+$('#openResults').addEventListener('click', () => send('open_results'));
+$('#finishActions').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.act; if (!a) return;
+  if (a === 'session_end') { if (confirm('세션을 종료할까요?\n종료하면 같은 ID로 이어서 진행할 수 없습니다.')) send('session_end', { reason: 'completed' }); }
+  else if (a === 'new') { step = 0; render(); }
+  else if (a === 'shutdown' && confirm('프로그램을 종료할까요?\n참가자 화면도 함께 닫힙니다.')) {
+    send('shutdown');
+    setTimeout(() => { document.body.innerHTML = '<p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;font:600 20px var(--body)">프로그램이 종료되었습니다. 이 창을 닫아도 됩니다.</p>'; }, 800);
+  }
+});
 
 function renderSplit(st, sess, stage, cond) {
   const measuring = S.mode === 'baseline' || S.mode === 'test';

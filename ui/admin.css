@@ -133,6 +133,17 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; letter
 .pre-block .big { font-size: 12.7px; color: var(--muted); margin: 0 0 10px; }
 .pre-block .big b { display: block; color: #000; font-size: 22px; font-weight: 600; margin-top: 2px; }
 
+/* step 4 after the last block: finish / session saved */
+.finish { position: absolute; top: 250px; left: 0; right: 0; text-align: center; }
+.finish .track { position: relative; left: auto; top: auto; margin: 0 auto 30px; }
+.finish-sub { margin: 0 0 26px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.finish-info { display: flex; justify-content: center; gap: 64px; margin-bottom: 30px; }
+.finish-info .big { font-size: 12.7px; color: var(--muted); margin: 0; }
+.finish-info .big b { display: block; color: #000; font-size: 18px; font-weight: 600; margin: 3px 0 2px; }
+.finish-actions { display: flex; justify-content: center; gap: 10px; }
+.finish-actions .btn { height: 44px; padding: 0 26px; font-size: 14px; border-radius: 12px; }
+.finish .hint { margin-top: 14px; }
+
 /* measuring layout */
 .measure-card { position: absolute; left: 30px; top: 25px; width: 354px; height: 666px; background: #fff; border-radius: 18px; }
 .measure-state { position: absolute; top: 28px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 7px; font-size: 18.61px; letter-spacing: -.37px; line-height: 22px; }

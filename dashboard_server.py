@@ -1213,6 +1213,18 @@ async def handle_command(controller: ExperimentController, message: str) -> None
     elif command == "session_end":
         with controller.lock:
             controller.session.end(str(payload.get("reason", "completed")))
+    elif command == "open_results":
+        folder = controller.session.dir if controller.session.d else controller.results_root
+        if hasattr(os, "startfile") and folder.exists():
+            os.startfile(folder)  # type: ignore[attr-defined]
+    elif command == "shutdown":
+        if controller.session.active:
+            raise RuntimeError("진행 중인 세션을 먼저 종료하세요")
+        controller.notice = "프로그램을 종료합니다"
+        from participant_screen import close_participant_screen
+        await asyncio.to_thread(close_participant_screen)
+        loop = asyncio.get_running_loop()
+        loop.call_later(0.6, lambda: [task.cancel() for task in asyncio.all_tasks(loop)])
     elif command == "session_goto":
         with controller.lock:
             controller.session.goto(str(payload.get("stage")))
@@ -1297,6 +1309,8 @@ def main() -> None:
     parser.add_argument("--web-port", type=int, default=5173)
     parser.add_argument("--ws-port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--participant-screen", action="store_true",
+                        help="also open /p full screen (kiosk) on the second monitor")
     args = parser.parse_args()
 
     web_dir = base / "ui"
@@ -1309,9 +1323,12 @@ def main() -> None:
     print(f"참가자 화면:  {url}/p")
     if not args.no_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    if args.participant_screen:
+        from participant_screen import open_participant_screen
+        threading.Timer(1.5, open_participant_screen, (f"{url}/p", base / ".participant_profile")).start()
     try:
         asyncio.run(websocket_main(controller, args.host, args.ws_port))
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, asyncio.CancelledError):
         pass
     finally:
         controller.close()

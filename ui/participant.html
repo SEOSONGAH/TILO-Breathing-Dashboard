@@ -136,7 +136,7 @@ function paint() {
   if (stage === 'post_survey') return form('post', id);
   if (stage === 'task') return startTask(id);
   const html = {
-    waiting: message('잠시 기다려 주세요', '연구자가 준비를 마치면 화면이 자동으로 바뀝니다.'),
+    waiting: message('곧 사용자 평가가 시작됩니다', '연구자가 준비를 마치면 화면이 자동으로 바뀝니다.<br>잠시만 기다려 주세요.'),
     setup: message('응답해 주셔서 감사합니다', '이제 연구자가 센서 착용을 도와드립니다.<br>잠시 기다려 주세요.'),
     baseline: message('편안하게 호흡해 주세요', '몇 분 동안 편안히 앉아 평소처럼 자연스럽게 호흡해 주세요.<br>말하거나 크게 움직이지 않도록 부탁드립니다.', '<div class="cross">+</div>'),
     baseline_done: message('잠시 기다려 주세요', '곧 독해 과제가 시작됩니다.<br>지문을 읽고 문항에 답하는 과제이며, 과제에 집중해 주시면 됩니다.'),
