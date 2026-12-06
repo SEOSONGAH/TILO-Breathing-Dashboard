@@ -28,7 +28,7 @@ import numpy as np
 from scipy.signal import butter, filtfilt, find_peaks
 import websockets
 
-from tilo_hub import CloudSync, Config, LightController, Session, list_serial_ports, make_http_server
+from tilo_hub import CloudSync, Config, LightController, Session, list_serial_ports, make_http_server, safe_id
 
 try:
     from dynamixel_sdk import COMM_SUCCESS, PacketHandler, PortHandler
@@ -50,6 +50,7 @@ TORQUE_ENABLE = 1
 TORQUE_DISABLE = 0
 PULSES_PER_DEGREE = 11.378
 INSPIRATION_FRACTION = 0.458  # split used in the supplied Blender trajectory
+PILOT_MIN_ANGLE = -60.0  # TILO mechanism limit: 0° (contracted) to -60° (fully expanded)
 CONTROL_INSPIRATION_FRACTION = 1.0 / 2.2  # original controller timing: inspiration : expiration = 1 : 1.2
 VALID_CONDITIONS = {"Static", "Light", "Motion", "Light+Motion"}
 
@@ -612,6 +613,11 @@ class ExperimentController:
         self.control_cycle_duration: float | None = None
         self.control_min_angle: float = -10.0
         self.control_max_angle: float = 0.0
+        # pilot: play one candidate setting (motion angle / light range) at a time and log it
+        self.pilot: dict[str, Any] = {"participant": "", "dir": "", "trial": None, "done": []}
+        self.pilot_handle = None
+        self.pilot_writer = None
+        self.pilot_rates: list[float] = []
         self._running = True
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._thread.start()
@@ -969,6 +975,115 @@ class ExperimentController:
             self.motor.return_home()
             self.notice = "TILO control stopped; returning to the stored initial position"
 
+    # ---- pilot (parameter comparison)
+    def pilot_begin(self, participant: str) -> None:
+        with self.lock:
+            if self.mode != "idle":
+                raise RuntimeError("진행 중인 측정/재생을 먼저 끝내세요")
+            if self.session.active:
+                raise RuntimeError("User Eval 세션이 진행 중입니다. 먼저 종료하세요")
+            pid = safe_id(participant)
+            if not pid:
+                raise ValueError("파일럿 참가자 ID를 입력하세요 (예: PL01)")
+            folder = self.results_root / "pilot" / pid
+            folder.mkdir(parents=True, exist_ok=True)
+            done = []
+            summary = folder / "trials.jsonl"
+            if summary.exists():
+                done = [json.loads(line) for line in summary.read_text(encoding="utf-8").splitlines() if line.strip()]
+            self.pilot = {"participant": pid, "dir": str(folder), "trial": None, "done": done}
+            self.config.participant = pid
+            self.output_parent = folder  # the pilot baseline is saved here too
+            self.notice = f"{pid} 파일럿 시작 · 저장 위치 results/pilot/{pid}"
+
+    def pilot_trial_start(self, p: dict[str, Any]) -> None:
+        with self.lock:
+            if not self.pilot["participant"]:
+                raise RuntimeError("먼저 파일럿 참가자 ID로 시작하세요")
+            if self.mode != "idle":
+                raise RuntimeError("재생 중인 설정을 먼저 멈추세요")
+            kind = str(p.get("kind", "motion"))
+            motion, light = kind in {"motion", "both"}, kind in {"light", "both"}
+            if motion and not PILOT_MIN_ANGLE <= float(p.get("min_angle", 0)) < 0:
+                raise ValueError(f"팽창 각도는 {PILOT_MIN_ANGLE:g}° ~ 0° 사이(음수)로 정하세요")
+            seconds = float(p.get("seconds") or 60)
+            if not 5 <= seconds <= 1800:
+                raise ValueError("재생 시간은 5~1800초로 정하세요")
+            self.start_tilo_control(
+                baseline_rr=float(p["baseline_rr"]), ratio_percent=float(p.get("ratio_percent", 70)),
+                min_angle=float(p.get("min_angle", self.settings.get("min_angle"))),
+                max_angle=float(p.get("max_angle", self.settings.get("max_angle"))),
+                motion=motion, light=light,
+                light_min=float(p.get("light_min", self.settings.get("light_min"))),
+                light_max=float(p.get("light_max", self.settings.get("light_max"))))
+            trial = {
+                "participant": self.pilot["participant"], "trial_id": safe_id(str(p.get("trial_id") or "trial")),
+                "label": str(p.get("label") or ""), "kind": kind, "viewing": str(p.get("viewing") or "direct"),
+                "tone": str(p.get("tone") or ""),
+                "min_angle": self.control_min_angle if motion else None,
+                "max_angle": self.control_max_angle if motion else None,
+                "light_min": self.control_light_min if light else None,
+                "light_max": self.control_light_max if light else None,
+                "baseline_rr": self.control_baseline_rr, "ratio_percent": self.control_ratio_percent,
+                "target_rr": self.control_target_rr, "cycle_duration_s": self.control_cycle_duration,
+                "seconds": seconds, "started_at": iso_now(), "simulated": self.simulated,
+            }
+            if not self.monitor.alive:
+                self.monitor.attach_latest()
+            stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            path = Path(self.pilot["dir"]) / f"{stamp}_{trial['trial_id']}.csv"
+            self.pilot_handle = path.open("w", newline="", encoding="utf-8-sig")
+            self.pilot_writer = csv.DictWriter(self.pilot_handle, fieldnames=list(self._row(0).keys()) + ["pilot_trial"],
+                                               extrasaction="ignore")
+            self.pilot_writer.writeheader()
+            self.pilot_rates = []
+            trial["log_file"] = path.name
+            self.pilot["trial"] = trial
+            self.notice = f"재생 중: {trial['label'] or trial['trial_id']} ({seconds:.0f}초)"
+
+    def pilot_finish(self, reason: str = "stopped") -> None:
+        with self.lock:
+            trial = self.pilot["trial"]
+            if not trial:
+                raise RuntimeError("재생 중인 설정이 없습니다")
+            if self.mode == "control":
+                self.stop_tilo_control()
+            if self.pilot_handle:
+                self.pilot_handle.close()
+            self.pilot_handle = self.pilot_writer = None
+            rates = self.pilot_rates
+            trial.update(ended_at=iso_now(), end_reason=reason,
+                         mean_rr_bpm=round(float(np.mean(rates)), 3) if rates else None,
+                         rr_samples=len(rates), rating=None)
+            self.pilot["trial"] = None
+            self.pilot["done"].append(trial)
+            self._pilot_save()
+            self.notice = f"{trial['label'] or trial['trial_id']} 끝 · 평가를 입력하세요"
+
+    def pilot_rate(self, index: int, rating: dict[str, Any]) -> None:
+        with self.lock:
+            done = self.pilot["done"]
+            if not 0 <= index < len(done):
+                raise ValueError("평가할 재생 기록을 찾지 못했습니다")
+            done[index]["rating"] = {**rating, "rated_at": iso_now()}
+            self._pilot_save()
+            self.notice = "평가 저장 완료"
+
+    def _pilot_save(self) -> None:
+        folder = Path(self.pilot["dir"])
+        lines = "".join(json.dumps(t, ensure_ascii=False) + "\n" for t in self.pilot["done"])
+        (folder / "trials.jsonl").write_text(lines, encoding="utf-8")
+        keys = ["participant", "trial_id", "label", "kind", "viewing", "tone", "min_angle", "max_angle",
+                "light_min", "light_max", "baseline_rr", "ratio_percent", "target_rr", "cycle_duration_s",
+                "seconds", "started_at", "ended_at", "end_reason", "mean_rr_bpm", "rr_samples", "log_file", "simulated"]
+        rating_keys = sorted({k for t in self.pilot["done"] for k in (t.get("rating") or {})})
+        with (folder / "trials.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(keys + [f"rating_{k}" for k in rating_keys])
+            for t in self.pilot["done"]:
+                r = t.get("rating") or {}
+                writer.writerow([t.get(k) for k in keys] + [r.get(k) for k in rating_keys])
+
     def _row(self, elapsed: float) -> dict[str, Any]:
         latest = self.monitor.latest
         return {
@@ -1007,11 +1122,12 @@ class ExperimentController:
         elapsed = now - self.started_at
         cycle_position = (elapsed % cycle_duration) / cycle_duration
         self.cycle = int(elapsed / cycle_duration) + 1
-        phase_split = CONTROL_INSPIRATION_FRACTION if control_motion else INSPIRATION_FRACTION
+        legacy_timing = control_motion and not self.pilot["trial"]
+        phase_split = CONTROL_INSPIRATION_FRACTION if legacy_timing else INSPIRATION_FRACTION
         self.phase = "inspiration" if cycle_position < phase_split else "expiration"
-        if control_motion and cycle_position < phase_split:
+        if legacy_timing and cycle_position < phase_split:
             trajectory_position = (cycle_position / phase_split) * INSPIRATION_FRACTION
-        elif control_motion:
+        elif legacy_timing:
             trajectory_position = INSPIRATION_FRACTION + (
                 (cycle_position - phase_split) / (1.0 - phase_split)
             ) * (1.0 - INSPIRATION_FRACTION)
@@ -1075,7 +1191,18 @@ class ExperimentController:
                         elif self.mode == "test" and self.log_writer:
                             self.log_writer.writerow(self._row(now - self.started_at))
                             self.log_handle.flush()
+                        elif self.mode == "control" and self.pilot_writer:
+                            row = self._row(now - self.started_at)
+                            row["pilot_trial"] = self.pilot["trial"]["trial_id"] if self.pilot["trial"] else ""
+                            self.pilot_writer.writerow(row)
+                            self.pilot_handle.flush()
+                            rr = row.get("respiration_rate_bpm")
+                            if isinstance(rr, (int, float)) and 3.0 <= rr <= 40.0:
+                                self.pilot_rates.append(float(rr))
                         last_log = now
+                    trial = self.pilot["trial"]
+                    if trial and self.mode == "control" and now - self.started_at >= trial["seconds"]:
+                        self.pilot_finish("completed")
             except Exception as exc:
                 self.last_error = str(exc)
             time.sleep(0.01)
@@ -1134,6 +1261,9 @@ class ExperimentController:
                           "id": self.motor.motor_id, "home": self.motor.home_position,
                           "goal": self.motor.goal_position, "present": self.motor.present_position,
                           "simulation": self.motor.simulation},
+                "pilot": {**self.pilot, "remaining_s": (
+                    max(0.0, self.pilot["trial"]["seconds"] - (time.time() - self.started_at))
+                    if self.pilot["trial"] and self.mode == "control" else None)},
                 "notice": self.notice, "error": self.last_error,
             }
 
@@ -1267,7 +1397,18 @@ async def handle_command(controller: ExperimentController, message: str) -> None
             light_max=payload.get("light_max"),
         )
     elif command == "tilo_control_stop":
-        controller.stop_tilo_control()
+        if controller.pilot["trial"]:
+            controller.pilot_finish("stopped")
+        else:
+            controller.stop_tilo_control()
+    elif command == "pilot_begin":
+        controller.pilot_begin(str(payload.get("participant", "")))
+    elif command == "pilot_trial_start":
+        controller.pilot_trial_start(payload)
+    elif command == "pilot_trial_stop":
+        controller.pilot_finish("stopped")
+    elif command == "pilot_rate":
+        controller.pilot_rate(int(payload.get("index", -1)), dict(payload.get("rating") or {}))
     else:
         raise ValueError(f"Unknown command: {command}")
 

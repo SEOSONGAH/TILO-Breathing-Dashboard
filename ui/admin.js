@@ -67,7 +67,7 @@ function showCtrl(page, kind) {
 }
 $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 $$('[data-ctrl]').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.ctrl; k === 'params' ? showCtrl('params') : showCtrl('run', k);
+  const k = b.dataset.ctrl; k === 'params' ? showCtrl('params') : k === 'pilot' ? showCtrl('pilot') : showCtrl('run', k);
 }));
 $('#ctrlBack').addEventListener('click', () => {
   if (S?.mode === 'control') send('tilo_control_stop');
@@ -441,6 +441,8 @@ function blockTiles(b) {
 
 function renderControl() {
   $('#ctrl-menu').hidden = ctrlPage !== 'menu'; $('#ctrl-params').hidden = ctrlPage !== 'params'; $('#ctrl-run').hidden = ctrlPage !== 'run';
+  $('#ctrl-pilot').hidden = ctrlPage !== 'pilot';
+  if (ctrlPage === 'pilot') return renderPilot();
   if (ctrlPage !== 'run') return;
   const running = S.mode === 'control', btn = $('#cToggle');
   btn.textContent = running ? 'Stop' : 'Start'; btn.classList.toggle('stop', running);
@@ -452,6 +454,87 @@ function renderControl() {
   orb.style.opacity = 0.25 + 0.75 * level; orb.style.boxShadow = `0 0 ${60 * level}px ${18 * level}px rgba(190,225,255,${0.7 * level})`;
   $('#cPhase').textContent = running ? (S.phase === 'inspiration' ? '팽창 · 들숨' : '수축 · 날숨') : '대기';
   $('#cAngle').textContent = `${fmt(S.angle_deg, 1)}°`; $('#cLevel').textContent = `${fmt(S.light.level, 0)}%`; $('#cCount').textContent = running ? S.cycle : 0;
+}
+
+/* ---------- pilot: play candidate settings one at a time, rate each ---------- */
+const PL_DEFAULT = [
+  { id: 'M1', label: '움직임 작게', kind: 'motion', a: -20, lo: 10, hi: 100, sec: 60 },
+  { id: 'M2', label: '움직임 중간', kind: 'motion', a: -40, lo: 10, hi: 100, sec: 60 },
+  { id: 'M3', label: '움직임 크게', kind: 'motion', a: -60, lo: 10, hi: 100, sec: 60 },
+  { id: 'L1', label: '빛 약하게', kind: 'light', a: -10, lo: 10, hi: 40, sec: 60 },
+  { id: 'L2', label: '빛 중간', kind: 'light', a: -10, lo: 10, hi: 70, sec: 60 },
+  { id: 'L3', label: '빛 강하게', kind: 'light', a: -10, lo: 10, hi: 100, sec: 60 },
+];
+let plRows = JSON.parse(localStorage.getItem('tilo.pilot.rows') || 'null') || PL_DEFAULT.map(r => ({ ...r }));
+let plView = 'direct', plRating = {}, plRateIndex = -1, plRowsKey = '', plBaseSeen = null;
+const plSaveRows = () => localStorage.setItem('tilo.pilot.rows', JSON.stringify(plRows));
+const KIND_KO = { motion: '움직임', light: '빛', both: '빛+움직임' };
+const plEsc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function plPaintRows(doneIds) {
+  const key = JSON.stringify(plRows) + doneIds.join() + (S?.mode || '');
+  if (key === plRowsKey) return; plRowsKey = key;
+  const busy = S?.mode !== 'idle';
+  $('#plRows').innerHTML = plRows.map((r, i) => `<tr class="${doneIds.includes(r.id) ? 'done' : ''}">
+    <td><input data-i="${i}" data-f="label" value="${plEsc(r.label)}" style="width:86px"></td>
+    <td><select data-i="${i}" data-f="kind">${Object.entries(KIND_KO).map(([k, v]) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+    <td class="val">${r.kind !== 'light' ? `<input type="number" data-i="${i}" data-f="a" value="${r.a}" title="최대 팽창 각도(°)">°` : ''}
+      ${r.kind !== 'motion' ? `<input type="number" data-i="${i}" data-f="lo" value="${r.lo}" title="최소 밝기 %">~<input type="number" data-i="${i}" data-f="hi" value="${r.hi}" title="최대 밝기 %">%` : ''}</td>
+    <td><input type="number" data-i="${i}" data-f="sec" value="${r.sec}" style="width:44px"></td>
+    <td><button class="btn dark" data-play="${i}" ${busy ? 'disabled' : ''}>▶</button></td></tr>`).join('');
+}
+$('#plRows').addEventListener('change', e => {
+  const el = e.target, i = Number(el.dataset.i), f = el.dataset.f; if (!f) return;
+  plRows[i][f] = ['a', 'lo', 'hi', 'sec'].includes(f) ? Number(el.value) : el.value; plSaveRows(); plRowsKey = ''; renderPilot();
+});
+$('#plRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-play]'); if (!b) return;
+  const r = plRows[Number(b.dataset.play)], base = Number($('#plBase').value);
+  if (!(base >= 4 && base <= 30)) { toast('베이스라인 호흡수를 먼저 측정하거나 입력하세요', true); return; }
+  send('pilot_trial_start', { trial_id: r.id, label: r.label, kind: r.kind, viewing: plView, tone: $('#plTone').value.trim(),
+    baseline_rr: base, ratio_percent: Number($('#plRatio').value) || 70, min_angle: r.a, max_angle: S.settings.max_angle,
+    light_min: r.lo, light_max: r.hi, seconds: r.sec });
+});
+$('#plShuffle').addEventListener('click', () => { plRows.sort(() => Math.random() - .5); plSaveRows(); plRowsKey = ''; renderPilot(); });
+$('#plReset').addEventListener('click', () => { if (confirm('후보 설정을 기본값으로 되돌릴까요?')) { plRows = PL_DEFAULT.map(r => ({ ...r })); plSaveRows(); plRowsKey = ''; renderPilot(); } });
+$('#plBegin').addEventListener('click', () => send('pilot_begin', { participant: $('#plPid').value.trim().toUpperCase() }));
+$('#plBaseStart').addEventListener('click', () => send('baseline_start'));
+$('#plBaseStop').addEventListener('click', () => send('baseline_stop'));
+$('#plStop').addEventListener('click', () => send('pilot_trial_stop'));
+$$('#plView button').forEach(b => b.addEventListener('click', () => { plView = b.dataset.v; $$('#plView button').forEach(x => x.classList.toggle('on', x === b)); }));
+$$('.pl-scale').forEach(row => {
+  row.insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5, 6, 7].map(v => `<button data-v="${v}">${v}</button>`).join(''));
+  row.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; plRating[row.dataset.k] = Number(b.dataset.v);
+    $$('button', row).forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+$('#plSaveRate').addEventListener('click', () => {
+  send('pilot_rate', { index: plRateIndex, rating: { ...plRating, memo: $('#plMemo').value.trim() } });
+  plRating = {}; $('#plMemo').value = ''; $$('.pl-scale button').forEach(x => x.classList.remove('on'));
+});
+function renderPilot() {
+  const pl = S.pilot || {}, done = pl.done || [], trial = pl.trial;
+  $('#plStatus').textContent = pl.participant ? `${pl.participant} 진행 중` : '시작 전';
+  $('#plStatus').className = `status ${pl.participant ? 'ok' : ''}`;
+  if (pl.participant && !$('#plPid').value) $('#plPid').value = pl.participant;
+  setText('#plDir', pl.participant ? `저장 위치: ${pl.dir}` : '결과는 results/pilot/참가자ID/ 에 저장됩니다.');
+  setText('#plLiveRR', S.checks.respiration_rate ? `${fmt(S.sensor.respiration_rate)} 회/분` : '신호 없음');
+  const measuring = S.mode === 'baseline';
+  $('#plBaseStart').disabled = !pl.participant || S.mode !== 'idle'; $('#plBaseStop').disabled = !measuring;
+  setText('#plBaseState', measuring ? `측정 중 ${clock(S.elapsed_s)} (3분 이상 권장)` : S.baseline_rr != null ? `측정값 ${fmt(S.baseline_rr, 2)}회/분` : '');
+  if (S.baseline_rr != null && S.baseline_rr !== plBaseSeen) { plBaseSeen = S.baseline_rr; $('#plBase').value = Number(S.baseline_rr).toFixed(2); }
+  const base = Number($('#plBase').value), ratio = Number($('#plRatio').value) || 70;
+  setText('#plTarget', base ? `목표 ${(base * ratio / 100).toFixed(2)}회/분 · 한 주기 ${(60 / (base * ratio / 100)).toFixed(2)}초 (본실험과 같은 파형)` : '베이스라인을 측정하거나 직접 입력하세요.');
+  plPaintRows(done.map(t => t.trial_id));
+  $('#plLive').hidden = !trial;
+  if (trial) { setText('#plLiveLabel', `${trial.label} · ${trial.viewing === 'reading' ? '독해 중' : '직접 보기'}`); setText('#plLiveTime', clock(pl.remaining_s)); }
+  const last = done.length - 1, unrated = !trial && last >= 0 && !done[last].rating;
+  $('#plRate').hidden = !unrated;
+  if (unrated && plRateIndex !== last) { plRateIndex = last; plRating = {}; $('#plMemo').value = ''; $$('.pl-scale button').forEach(x => x.classList.remove('on')); }
+  if (unrated) setText('#plRateLabel', `방금 재생: ${done[last].label} — 평가 입력`);
+  const doneKey = JSON.stringify(done.map(t => [t.trial_id, t.mean_rr_bpm, Boolean(t.rating)]));
+  once($('#plDone'), doneKey, done.length
+    ? '<b>완료</b><br>' + done.map(t => `${plEsc(t.label)} · ${t.viewing === 'reading' ? '독해 중' : '직접'} · 평균 호흡수 ${t.mean_rr_bpm ?? '–'} · ${t.rating ? '평가 ✓' : '평가 전'}`).join('<br>') : '');
 }
 
 paintOrderPick(); paintConn(); connect(); render();

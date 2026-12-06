@@ -212,6 +212,55 @@
       <button class="menu-btn" data-ctrl="motion">Motion</button>
       <button class="menu-btn" data-ctrl="light">Lighting</button>
       <button class="menu-btn" data-ctrl="both">Motion+Lighting</button>
+      <button class="menu-btn" data-ctrl="pilot">Pilot</button>
+    </div>
+  </section>
+
+  <section id="ctrl-pilot" hidden>
+    <h1 class="outline-title">Pilot</h1>
+    <div class="sheet pl-left">
+      <div class="dev-block">
+        <div class="dev-head"><b>1. 참가자</b><span class="status" id="plStatus">시작 전</span></div>
+        <div class="row"><input id="plPid" placeholder="PL01" autocomplete="off" maxlength="12"><button class="btn dark" id="plBegin">시작</button></div>
+        <p class="hint" id="plDir">결과는 results/pilot/참가자ID/ 에 저장됩니다.</p>
+      </div>
+      <div class="dev-block">
+        <div class="dev-head"><b>2. 장치</b></div>
+        <div class="dev-block">
+          <div class="dev-head"><span>모터</span><span class="status" data-bind="motorStatus">연결 필요</span></div>
+          <div class="row"><select class="js-motor-port"></select><input class="js-motor-id short" value="1" title="Motor ID"><button class="btn dark js-motor-connect">연결</button><button class="btn ghost js-motor-home">초기 위치</button></div>
+        </div>
+        <div class="dev-block">
+          <div class="dev-head"><span>조명</span><span class="status" data-bind="lightStatus">연결 필요</span></div>
+          <div class="row"><select class="js-light-port"></select><button class="btn dark js-light-connect">연결</button></div>
+        </div>
+        <div class="dev-head"><span>BioSync 호흡수</span><b id="plLiveRR">–</b></div>
+      </div>
+      <div class="dev-block">
+        <div class="dev-head"><b>3. 베이스라인 · 목표 리듬</b></div>
+        <div class="row"><button class="btn ghost" id="plBaseStart">측정 시작</button><button class="btn ghost" id="plBaseStop">측정 끝 · 저장</button><span class="hint" id="plBaseState" style="margin:0"></span></div>
+        <div class="row"><label class="pl-inline">베이스라인<input type="number" id="plBase" step="0.1" min="4" max="30"></label><label class="pl-inline">목표 %<input type="number" id="plRatio" value="70" min="30" max="150"></label></div>
+        <p class="hint" id="plTarget"></p>
+      </div>
+      <div class="dev-block">
+        <div class="dev-head"><b>4. 보는 방식 · 조명 톤</b></div>
+        <div class="row"><div class="seg" id="plView"><button class="on" data-v="direct">직접 보기</button><button data-v="reading">독해 중 (주변시)</button></div>
+          <input id="plTone" placeholder="조명 톤 (예: 화이트)" style="flex:1"></div>
+      </div>
+    </div>
+    <div class="sheet pl-right">
+      <div class="dev-head"><b>후보 설정</b><span><button class="link" id="plShuffle">순서 섞기</button> · <button class="link" id="plReset">기본값</button></span></div>
+      <table class="pl-table"><thead><tr><th>이름</th><th>종류</th><th>값</th><th>초</th><th></th></tr></thead><tbody id="plRows"></tbody></table>
+      <div id="plLive" class="pl-box" hidden><b id="plLiveLabel"></b><span class="pl-time" id="plLiveTime"></span><button class="btn ghost danger" id="plStop">정지</button></div>
+      <div id="plRate" class="pl-box" hidden>
+        <b id="plRateLabel"></b>
+        <div class="pl-scale" data-k="noticeable"><span>눈에 띔</span></div>
+        <div class="pl-scale" data-k="comfort"><span>편안함</span></div>
+        <div class="pl-scale" data-k="distraction"><span>방해감</span></div>
+        <textarea id="plMemo" rows="2" placeholder="참가자 말 · 관찰 메모"></textarea>
+        <button class="btn primary" id="plSaveRate">평가 저장</button>
+      </div>
+      <div class="pl-done" id="plDone"></div>
     </div>
   </section>
 
