@@ -1,3 +1,4 @@
 # Windows batch files must keep CRLF, also in GitHub "Download ZIP" (cmd misreads LF-only .bat files)
 *.bat text eol=crlf
 *.cmd text eol=crlf
+desktop.ini -text
