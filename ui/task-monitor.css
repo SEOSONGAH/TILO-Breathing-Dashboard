@@ -75,6 +75,7 @@ body.task-live .logo{display:block}
 #tmStop:active:not(:disabled){transform:scale(.96)}
 #tmStop:focus-visible{outline:2px solid #8cb8cb;outline-offset:3px}
 #tmStop.go{background:#46769c}
+#tmStop.wide{letter-spacing:0}
 #tmStop.go:hover{background:#3a6688;box-shadow:0 6px 16px #46769c44}
 
 /* ── status pill: live pulse while measuring ── */

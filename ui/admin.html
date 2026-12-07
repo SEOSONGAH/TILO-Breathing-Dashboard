@@ -13,10 +13,12 @@
   <button class="logo" data-go="home" aria-label="처음 화면">TILO</button>
   <div class="top-right">
     <span class="sim-badge" id="simBadge" hidden>SIMULATION</span>
+    <span class="sim-badge test-badge" id="testBadge" hidden title="테스트 ID 세션: 임의 데이터로 측정하고 results/_test/, 시트 test_ 탭에 저장">TEST · 임의 데이터</span>
     <span class="conn"><i class="dot" id="serverDot"></i><span id="serverText">서버 연결 중</span></span>
     <button class="pill" data-go="home">mode</button>
   </div>
 </header>
+<button class="test-skip" id="testSkip" type="button" hidden></button>
 
 <!-- ───────────── HOME ───────────── -->
 <main class="view" id="view-home">

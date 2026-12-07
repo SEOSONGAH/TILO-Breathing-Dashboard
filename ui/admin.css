@@ -214,6 +214,9 @@ input[type=range] { width: 100%; accent-color: #000; margin: 2px 0 0; }
 .preview .tiles { width: 100%; margin: 0; }
 .preview .tiles > div { padding: 8px 6px; } .preview .tiles b { font-size: 14px; }
 
+.test-badge { color: #fff; background: #c8323c; }
+.test-skip { position: absolute; left: 22px; bottom: 14px; z-index: 40; border: 0; border-radius: 999px; padding: 10px 18px; background: #c8323c; color: #fff; font: 600 13px var(--body, inherit); cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.test-skip:hover { filter: brightness(1.08); }
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #000; color: #fff; padding: 11px 18px; border-radius: 13px; font-size: 14px; max-width: min(720px, 90vw); z-index: 50; }
 .toast.error { background: var(--red); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

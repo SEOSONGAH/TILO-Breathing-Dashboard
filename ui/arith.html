@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>계산 과제</title>
+<style>
+  body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #faf8f4; color: #222; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  main { text-align: center; }
+  .lead { font-size: 22px; line-height: 1.8; margin-bottom: 36px; }
+  .time { font-size: 18px; color: #777; margin-bottom: 28px; }
+  .prob { font-size: 72px; font-weight: 700; letter-spacing: 2px; margin-bottom: 30px; }
+  input { font-size: 48px; width: 220px; text-align: center; padding: 8px; border: 2px solid #bbb; border-radius: 12px; }
+  .fb { height: 40px; font-size: 26px; margin-top: 18px; }
+  .ok { color: #2a7a3a; } .ng { color: #b03030; }
+  button { font-size: 22px; padding: 14px 40px; border: 0; border-radius: 12px; background: #222; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* Two-digit mental arithmetic (pilot stressor). Addition or subtraction is chosen at random per item;
+   operands 10-99, subtraction never goes below zero. 5 minutes, as many items as possible, with
+   no correct/incorrect feedback. Each response is posted to
+   the server the moment it is entered and kept in a local queue until the server confirms it. */
+const DURATION_S = 300, QUEUE = 'tilo.arith.queue', app = document.getElementById('app');
+const runId = new Date().toISOString().replace(/[:.]/g, '-');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+let endAt = 0, n = 0, correct = 0, item = null, shownAt = 0, timer = null, flushing = false;
+
+async function flush() {
+  if (flushing) return; flushing = true;
+  try {
+    let q = JSON.parse(localStorage.getItem(QUEUE) || '[]');
+    while (q.length) {
+      const r = await fetch('/api/p/arith', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q[0]) });
+      if (!r.ok) break;
+      q = JSON.parse(localStorage.getItem(QUEUE) || '[]').slice(1); localStorage.setItem(QUEUE, JSON.stringify(q));
+    }
+  } catch (e) { /* retried on the next response and every 3 s */ } finally { flushing = false; }
+}
+setInterval(flush, 3000);
+function send(rec) {
+  const q = JSON.parse(localStorage.getItem(QUEUE) || '[]'); q.push(rec);
+  localStorage.setItem(QUEUE, JSON.stringify(q)); flush();
+}
+
+function intro() {
+  app.innerHTML = `<p class="lead">두 자리 수의 덧셈 또는 뺄셈 문제가 하나씩 나옵니다.<br>
+    암산으로 답을 입력하고 <b>Enter</b>를 누르세요.<br>5분 동안 <b>최대한 빠르고 정확하게</b> 풀어 주세요.</p>
+    <button id="go">시작</button>`;
+  document.getElementById('go').onclick = start;
+}
+function start() {
+  endAt = Date.now() + DURATION_S * 1000;
+  send({ event: 'start', run_id: runId, client_iso: new Date().toISOString(), duration_s: DURATION_S });
+  timer = setInterval(tick, 250); next();
+}
+/* Difficulty is held constant: every item needs a carry (addition) or a borrow (subtraction), which is
+   what makes two-digit mental arithmetic load working memory; round numbers (units digit 0) and
+   repeated operands are excluded, so "10 + 20" / "50 + 10" style items never appear. */
+let prevKey = '';
+function makeItem() {
+  const op = Math.random() < 0.5 ? '+' : '-';   // chosen once, so + and − stay 50:50
+  for (;;) {
+    const a = rnd(10, 99), b = rnd(10, 99), ua = a % 10, ub = b % 10;
+    if (ua === 0 || ub === 0 || a === b) continue;
+    if (op === '+' && ua + ub < 10) continue;                 // needs a carry
+    if (op === '-' && (a <= b || ua >= ub)) continue;          // positive result, needs a borrow
+    if (op === '-' && a - b < 10) continue;                    // keep the answer two-digit
+    const key = `${a}${op}${b}`; if (key === prevKey) continue; prevKey = key;
+    return { a, b, op, answer: op === '+' ? a + b : a - b };
+  }
+}
+function next() {
+  item = makeItem();
+  const { a, b, op } = item;
+  shownAt = performance.now();
+  app.innerHTML = `<div class="time" id="t"></div><div class="prob">${a} ${op === '+' ? '+' : '−'} ${b} =</div>
+    <input id="ans" inputmode="numeric" autocomplete="off"><div class="fb" id="fb"></div>`;
+  tick();
+  const box = document.getElementById('ans'); box.focus();
+  box.onkeydown = e => {
+    if (e.key !== 'Enter' || box.value.trim() === '') return;
+    const resp = Number(box.value.trim()), ok = resp === item.answer;
+    n++; if (ok) correct++;
+    send({ event: 'response', run_id: runId, index: n, a: item.a, op: item.op, b: item.b, answer: item.answer,
+           response: resp, correct: ok, rt_ms: Math.round(performance.now() - shownAt),
+           elapsed_s: Math.round((DURATION_S * 1000 - (endAt - Date.now())) / 100) / 10, client_iso: new Date().toISOString() });
+    // no correct/incorrect feedback is shown; the next item follows right away
+    box.disabled = true; setTimeout(() => { if (Date.now() < endAt) next(); }, 150);
+  };
+}
+function tick() {
+  const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000)), t = document.getElementById('t');
+  if (t) t.textContent = `남은 시간 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (left <= 0) finish();
+}
+function finish() {
+  clearInterval(timer);
+  send({ event: 'end', run_id: runId, items: n, correct, client_iso: new Date().toISOString() });
+  app.innerHTML = `<p class="lead">수고하셨습니다.<br>잠시 그대로 기다려 주세요.</p>`;
+}
+intro(); flush();
+</script>
+</body>
+</html>

@@ -159,13 +159,23 @@ $('#tmStop').onclick = () => {
     if (confirm('베이스라인 측정을 취소할까요? 지금까지의 값은 쓰지 않고, Start로 처음부터 다시 잴 수 있어요.')) send('baseline_cancel');
   } else if (S.session.stage === 'task') {
     if (confirm('현재 과제를 중단할까요? 시도 기록을 저장하고 같은 조건을 처음부터 다시 시작할 수 있어요.')) send('block_abort');
+  } else if (S.session.stage === 'rest') {
+    endRest();
+  } else if (S.session.stage === 'task_ready') {
+    if (confirm('참가자 시작 대기를 취소할까요? 다시 START를 누르면 참가자 화면에 과제 시작 버튼이 다시 나옵니다.')) send('block_cancel_ready');
   } else if (['baseline_done','block_ready'].includes(S.session.stage)) send('block_start');
 };
+function endRest() {
+  const short = (S.session.remaining_s || 0) > 0;
+  if (!short || confirm('기본 휴식 1분이 아직 지나지 않았어요. 그래도 대기를 끝낼까요?')) send('rest_end');
+}
 $('#lpActions').addEventListener('click', e => {
   const a = e.target.closest('button')?.dataset.act; if (!a) return;
   if (a === 'block_abort') { if (confirm('진행 중인 블록을 중단할까요?\n이 블록의 기록은 "중단"으로 남고, 같은 조건을 다시 시작할 수 있습니다.')) send('block_abort'); }
   else if (a === 'session_end') { if (confirm('세션을 종료하고 저장을 마무리할까요?')) send('session_end', { reason: 'completed' }); }
   else if (a === 'post') send('session_goto', { stage: 'post_survey' });
+  else if (a === 'rest_end') endRest();
+  else if (a === 'block_cancel_ready') { if (confirm('참가자 시작 대기를 취소할까요?')) send('block_cancel_ready'); }
   else if (a === 'new') { step = 0; render(); }
   else send(a);
 });
@@ -240,12 +250,27 @@ function sample() {
 /* ---------- main paint ---------- */
 function stageStep(stage) { return stage === 'pre_survey' ? 0 : stage === 'setup' ? 1 : ['baseline', 'baseline_done'].includes(stage) ? 2 : 3; }
 function blockNeeds(cond) {
+  if (S.test_mode) return [];  // test ID: devices and sensors are not required
   const miss = [];
   if (!S.checks.sensors_ok) miss.push('센서 신호');
   if (cond?.includes('Motion') && !S.motor.connected) miss.push('모터');
   if (cond?.includes('Light') && !S.light.connected) miss.push('조명');
   return miss;
 }
+/* test participant ID: one button walks the session forward, the view follows the stage */
+const SKIP_LABEL = { pre_survey: '사전 설문 임의 응답', setup: '베이스라인 시작', baseline: '베이스라인 끝내기',
+  baseline_done: '과제 준비', block_ready: '과제 준비', task_ready: '참가자 대신 과제 시작', task: '과제 끝내기',
+  block_survey: '조건 설문 임의 응답', rest: '대기 종료', post_survey: '사후 설문 임의 응답', finished: '세션 종료' };
+let lastTestStage = '';
+function paintTestSkip() {
+  const ts = S.test_mode && S.session.active ? S.session.stage : '';
+  $('#testBadge').hidden = !S.test_mode;
+  $('#testSkip').hidden = !SKIP_LABEL[ts];
+  if (SKIP_LABEL[ts]) setText('#testSkip', `테스트 · ${SKIP_LABEL[ts]} ▶`);
+  if (ts && ts !== lastTestStage) { view = 'eval'; step = stageStep(ts); }
+  lastTestStage = ts;
+}
+$('#testSkip').addEventListener('click', () => send('test_skip'));
 function tile(label, value) { return `<div><small>${label}</small><b>${value}</b></div>`; }
 
 function update() {
@@ -258,6 +283,7 @@ function update() {
   else if (S.notice && S.notice !== lastNotice && !S.error) toast(S.notice);
   lastError = S.error; lastNotice = S.notice;
   $('#simBadge').hidden = !S.simulated;
+  paintTestSkip();
   taskMonitor.sample(S); sample(); render();
 }
 
@@ -286,7 +312,7 @@ function render() {
 
 function renderEval(st, sess, stage, ck) {
   const baselineLive = S.mode === 'baseline';
-  const blockLive = sess.active && ['task', 'block_survey', 'rest', 'block_ready', 'post_survey'].includes(stage);
+  const blockLive = sess.active && ['task', 'task_ready', 'block_survey', 'rest', 'block_ready', 'post_survey'].includes(stage);
   // the baseline and blocks run inside the measurement monitor; the finish screen lives in step 4
   const split = !baselineLive && step === 3 && blockLive;
   $('#wizard').hidden = split; $('#split').hidden = !split;
@@ -348,7 +374,7 @@ function renderEval(st, sess, stage, ck) {
   $$('[data-track]').forEach(el => {
     el.hidden = !sess.order || (step === 2);
     if (!sess.order) return;
-    const curOn = ['task', 'block_survey', 'rest', 'block_ready', 'baseline_done'].includes(stage);
+    const curOn = ['task', 'task_ready', 'block_survey', 'rest', 'block_ready', 'baseline_done'].includes(stage);
     once(el, sess.order.join() + sess.block_index + stage + sess.blocks.map(b => b.status).join(), sess.order.map((cnd, i) =>
       `<div class="node ${sess.blocks[i].status === 'completed' ? 'done' : ''} ${curOn && i === sess.block_index ? 'cur' : ''}">${SHORT[cnd]}<i></i></div>`).join(''));
   });
@@ -391,7 +417,7 @@ function renderSplit(st, sess, stage, cond) {
   $('#mDot').className = `dot ${measuring ? (S.signal_lost ? 'bad' : 'live') : ''}`;
   $('#mLabel').textContent = measuring ? (S.signal_lost ? '신호 끊김 감지' : '측정중') : stage === 'rest' ? '휴식' : '대기';
   setText('#vRR', fmt(S.sensor.respiration_rate)); setText('#vHR', fmt(S.sensor.hr, 0)); setText('#vEDA', fmt(S.sensor.eda, 2));
-  const total = S.mode === 'baseline' ? st.baseline_seconds : stage === 'rest' ? st.rest_seconds : st.task_seconds;
+  const total = S.mode === 'baseline' ? st.baseline_seconds : stage === 'rest' ? st.rest_seconds : st.task_seconds;  // rest: guide only
   const rem = sess.remaining_s;
   ring($('#ringLive'), rem != null ? rem / total : 1, rem != null ? clock(rem) : clock(st.task_seconds));
 
@@ -410,14 +436,23 @@ function renderSplit(st, sess, stage, cond) {
     actions = '<button class="btn ghost danger" data-act="block_abort">블록 중단</button>';
     hint = t.total_questions && t.answered >= t.total_questions ? '준비된 문항을 모두 풀었습니다. 정식 실험 전 지문을 더 넣어 주세요.' : '';
   } else if (stage === 'block_survey') {
-    title = `${n}번째 조건 설문`; sub = '참가자가 스트레스·작업부하 설문에 응답하고 있습니다. 제출하면 자동으로 휴식으로 넘어갑니다.';
+    title = `${n}번째 조건 설문`; sub = '참가자가 스트레스·작업부하 설문에 응답하고 있습니다. 제출하면 휴식으로 넘어갑니다.';
     tiles = blockTiles(sess.blocks[sess.block_index]);
-  } else if (stage === 'rest' || stage === 'block_ready') {
-    const need = blockNeeds(cond);
-    title = stage === 'rest' ? '휴식 중' : `${n}번째 조건 준비`; sub = `다음 조건: ${KO[cond]} · 참가자의 불편감을 구두로 확인해 주세요.`;
+  } else if (stage === 'rest') {
+    const over = sess.remaining_s === 0;
+    title = '휴식 중'; sub = `다음 조건: ${KO[cond]} · 참가자의 불편감을 구두로 확인해 주세요.`;
     tiles = blockTiles(sess.blocks[sess.block_index - 1]);
-    actions = `<button class="btn primary" data-act="block_start" ${stage === 'rest' || need.length ? 'disabled' : ''}>${n}번째 과제 시작</button>`;
-    hint = need.length ? `시작하려면 필요: ${need.join(' · ')}` : stage === 'rest' ? '최소 휴식 시간이 끝나면 다음 과제를 시작할 수 있습니다.' : '';
+    actions = '<button class="btn primary" data-act="rest_end">대기 종료</button>';
+    hint = over ? '기본 휴식 1분이 지났습니다. 참가자가 안정되면 대기 종료를 누르세요.' : '기본 휴식은 1분입니다. 더 쉬어도 되고, 대기 종료를 누르면 START가 켜집니다.';
+  } else if (stage === 'task_ready') {
+    title = `${n}번째 조건 · 참가자 시작 대기`; sub = '참가자 화면에 과제 시작 버튼이 떠 있습니다. 참가자가 누르면 기록과 TILO가 함께 시작됩니다.';
+    actions = '<button class="btn ghost danger" data-act="block_cancel_ready">취소</button>';
+  } else if (stage === 'block_ready') {
+    const need = blockNeeds(cond);
+    title = `${n}번째 조건 준비`; sub = `다음 조건: ${KO[cond]} · START를 누르면 참가자 화면에 과제 시작 버튼이 나옵니다.`;
+    tiles = blockTiles(sess.blocks[sess.block_index - 1]);
+    actions = `<button class="btn primary" data-act="block_start" ${need.length ? 'disabled' : ''}>${n}번째 과제 START</button>`;
+    hint = need.length ? `시작하려면 필요: ${need.join(' · ')}` : '';
   } else if (stage === 'post_survey') {
     title = '사후 설문'; sub = '참가자가 사후 설문에 응답하고 있습니다.'; tiles = blockTiles(sess.blocks[3]);
   } else if (stage === 'finished') {
@@ -457,18 +492,30 @@ function renderControl() {
 }
 
 /* ---------- pilot: play candidate settings one at a time, rate each ---------- */
+// 4 levels each, evenly spread over the device range; 30 s ≈ 3-4 breaths per candidate
 const PL_DEFAULT = [
-  { id: 'M1', label: '움직임 작게', kind: 'motion', a: -20, lo: 10, hi: 100, sec: 60 },
-  { id: 'M2', label: '움직임 중간', kind: 'motion', a: -40, lo: 10, hi: 100, sec: 60 },
-  { id: 'M3', label: '움직임 크게', kind: 'motion', a: -60, lo: 10, hi: 100, sec: 60 },
-  { id: 'L1', label: '빛 약하게', kind: 'light', a: -10, lo: 10, hi: 40, sec: 60 },
-  { id: 'L2', label: '빛 중간', kind: 'light', a: -10, lo: 10, hi: 70, sec: 60 },
-  { id: 'L3', label: '빛 강하게', kind: 'light', a: -10, lo: 10, hi: 100, sec: 60 },
+  // motion: contracted (0°) fixed, expansion angle varies up to the -60° mechanism limit
+  { id: 'M1', label: '움직임 −15°', kind: 'motion', a: -15, lo: 10, hi: 100, sec: 30 },
+  { id: 'M2', label: '움직임 −30°', kind: 'motion', a: -30, lo: 10, hi: 100, sec: 30 },
+  { id: 'M3', label: '움직임 −45°', kind: 'motion', a: -45, lo: 10, hi: 100, sec: 30 },
+  { id: 'M4', label: '움직임 −60°', kind: 'motion', a: -60, lo: 10, hi: 100, sec: 30 },
+  // light: brightest level fixed at 100 %, only the dim end (depth of the "breath") varies
+  { id: 'L1', label: '빛 100↔60%', kind: 'light', a: -10, lo: 60, hi: 100, sec: 30 },
+  { id: 'L2', label: '빛 100↔40%', kind: 'light', a: -10, lo: 40, hi: 100, sec: 30 },
+  { id: 'L3', label: '빛 100↔20%', kind: 'light', a: -10, lo: 20, hi: 100, sec: 30 },
+  { id: 'L4', label: '빛 100↔0%', kind: 'light', a: -10, lo: 0, hi: 100, sec: 30 },
+  // static: steady light only (no breathing), to find a level that is present but not distracting
+  { id: 'S20', label: '평소 20%', kind: 'static', a: -10, lo: 20, hi: 20, sec: 30 },
+  { id: 'S40', label: '평소 40%', kind: 'static', a: -10, lo: 40, hi: 40, sec: 30 },
+  { id: 'S60', label: '평소 60%', kind: 'static', a: -10, lo: 60, hi: 60, sec: 30 },
+  { id: 'S80', label: '평소 80%', kind: 'static', a: -10, lo: 80, hi: 80, sec: 30 },
+  { id: 'S100', label: '평소 100%', kind: 'static', a: -10, lo: 100, hi: 100, sec: 30 },
 ];
-let plRows = JSON.parse(localStorage.getItem('tilo.pilot.rows') || 'null') || PL_DEFAULT.map(r => ({ ...r }));
+const PL_ROWS_KEY = 'tilo.pilot.rows.v4';  // v4: + 5 steady (Static) light levels
+let plRows = JSON.parse(localStorage.getItem(PL_ROWS_KEY) || 'null') || PL_DEFAULT.map(r => ({ ...r }));
 let plView = 'direct', plRating = {}, plRateIndex = -1, plRowsKey = '', plBaseSeen = null;
-const plSaveRows = () => localStorage.setItem('tilo.pilot.rows', JSON.stringify(plRows));
-const KIND_KO = { motion: '움직임', light: '빛', both: '빛+움직임' };
+const plSaveRows = () => localStorage.setItem(PL_ROWS_KEY, JSON.stringify(plRows));
+const KIND_KO = { motion: '움직임', light: '빛', both: '빛+움직임', static: '평소 밝기' };
 const plEsc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function plPaintRows(doneIds) {
   const key = JSON.stringify(plRows) + doneIds.join() + (S?.mode || '');
@@ -477,8 +524,8 @@ function plPaintRows(doneIds) {
   $('#plRows').innerHTML = plRows.map((r, i) => `<tr class="${doneIds.includes(r.id) ? 'done' : ''}">
     <td><input data-i="${i}" data-f="label" value="${plEsc(r.label)}" style="width:86px"></td>
     <td><select data-i="${i}" data-f="kind">${Object.entries(KIND_KO).map(([k, v]) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-    <td class="val">${r.kind !== 'light' ? `<input type="number" data-i="${i}" data-f="a" value="${r.a}" title="최대 팽창 각도(°)">°` : ''}
-      ${r.kind !== 'motion' ? `<input type="number" data-i="${i}" data-f="lo" value="${r.lo}" title="최소 밝기 %">~<input type="number" data-i="${i}" data-f="hi" value="${r.hi}" title="최대 밝기 %">%` : ''}</td>
+    <td class="val">${r.kind === 'static' ? `<input type="number" data-i="${i}" data-f="hi" value="${r.hi}" title="밝기 %">%` : ''}${r.kind === 'motion' || r.kind === 'both' ? `<input type="number" data-i="${i}" data-f="a" value="${r.a}" title="최대 팽창 각도(°)">°` : ''}
+      ${r.kind === 'light' || r.kind === 'both' ? `<input type="number" data-i="${i}" data-f="lo" value="${r.lo}" title="최소 밝기 %">~<input type="number" data-i="${i}" data-f="hi" value="${r.hi}" title="최대 밝기 %">%` : ''}</td>
     <td><input type="number" data-i="${i}" data-f="sec" value="${r.sec}" style="width:44px"></td>
     <td><button class="btn dark" data-play="${i}" ${busy ? 'disabled' : ''}>▶</button></td></tr>`).join('');
 }
@@ -492,7 +539,7 @@ $('#plRows').addEventListener('click', e => {
   if (!(base >= 4 && base <= 30)) { toast('베이스라인 호흡수를 먼저 측정하거나 입력하세요', true); return; }
   send('pilot_trial_start', { trial_id: r.id, label: r.label, kind: r.kind, viewing: plView, tone: $('#plTone').value.trim(),
     baseline_rr: base, ratio_percent: Number($('#plRatio').value) || 70, min_angle: r.a, max_angle: S.settings.max_angle,
-    light_min: r.lo, light_max: r.hi, seconds: r.sec });
+    light_min: r.kind === 'static' ? r.hi : r.lo, light_max: r.hi, seconds: r.sec });  // static = floor equals max, steady
 });
 $('#plShuffle').addEventListener('click', () => { plRows.sort(() => Math.random() - .5); plSaveRows(); plRowsKey = ''; renderPilot(); });
 $('#plReset').addEventListener('click', () => { if (confirm('후보 설정을 기본값으로 되돌릴까요?')) { plRows = PL_DEFAULT.map(r => ({ ...r })); plSaveRows(); plRowsKey = ''; renderPilot(); } });

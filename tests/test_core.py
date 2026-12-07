@@ -155,6 +155,13 @@ class CoreTests(unittest.TestCase):
                 self.assertAlmostEqual(c.target_rr, c.baseline_rr * 0.7)
                 with c.lock:
                     s.begin_block()
+                    self.assertEqual(s.d["stage"], "task_ready")  # waits for the participant's click
+                    self.assertEqual(c.mode, "idle")
+                    s.cancel_ready()
+                    self.assertEqual(s.d["stage"], "block_ready")
+                    s.begin_block()
+                    s.start_task()
+                    s.start_task()  # a double click is harmless
                     aborted_dir = c.test_dir
                     s.end_block("aborted")
                     self.assertEqual(s.d["stage"], "block_ready")
@@ -162,6 +169,7 @@ class CoreTests(unittest.TestCase):
                 for block in range(4):
                     with c.lock:
                         s.begin_block()
+                        s.start_task()
                         self.assertNotEqual(c.test_dir, aborted_dir)
                         self.assertEqual(c.config.condition, order[block])
                         first = s.participant_view()["task"]["passages"][0]["questions"][0]
@@ -175,7 +183,12 @@ class CoreTests(unittest.TestCase):
                             with self.assertRaises(RuntimeError):
                                 s.begin_block()
                     if block < 3:
-                        wait_for("block_ready")
+                        time.sleep(1.3)  # past rest_seconds: rest still waits for the researcher
+                        with c.lock:
+                            self.assertEqual(s.d["stage"], "rest")
+                            s.end_rest()
+                            self.assertEqual(s.d["stage"], "block_ready")
+                            self.assertGreaterEqual(s.d["blocks"][block]["rest_after_s"], 1.0)
                 with c.lock:
                     self.assertEqual(s.d["stage"], "post_survey")
                     s.submit_survey({"kind": "post", "submission_id": "z", "answers": {"e1": 5}})

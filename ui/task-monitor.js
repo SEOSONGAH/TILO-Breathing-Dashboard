@@ -1,6 +1,6 @@
 /* Measurement monitor for the baseline and the four task blocks. The server owns the timer. */
 const taskMonitor = (() => {
-  const stages = ['baseline','baseline_done','task','block_survey','rest','block_ready','post_survey'];
+  const stages = ['baseline','baseline_done','task_ready','task','block_survey','rest','block_ready','post_survey'];
   const signals = [
     {key:'respiration_rate', label:'호흡수', color:'#ffffff', unit:'회/분', digits:1, span:2},
     {key:'hr', label:'심박수', color:'#496e83', unit:'bpm', digits:0, span:6},
@@ -155,33 +155,39 @@ const taskMonitor = (() => {
     const running = stage === 'task' || baseline;
     const survey = stage === 'block_survey' || stage === 'post_survey';
     const ready = stage === 'baseline_done' || stage === 'block_ready';
+    const rest = stage === 'rest', armed = stage === 'task_ready';
     $('#taskMonitor').classList.toggle('is-baseline', baseline);
     $('#tmTitle').hidden = !baseline; $('#tmOrder').hidden = baseline;
     const status = $('#tmStage');
     status.dataset.state = running ? 'task' : survey ? 'survey' : 'wait';
-    setText('#tmStage', baseline ? '측정 중' : running ? '과제 진행 중' : survey ? '설문 중' : '대기 중');
+    setText('#tmStage', baseline ? '측정 중' : running ? '과제 진행 중' : survey ? '설문 중'
+      : armed ? '참가자 시작 대기' : rest ? '휴식 중' : '대기 중');
     const n = session.block_index + 1;
     const name = KO[session.order[session.block_index]];
     const stopped = session.blocks[session.block_index]?.status === 'aborted';
     setText('#tmTaskLabel', baseline ? 'Time' : stage === 'post_survey' ? '사후 설문' : '과제 '+n+' / 4');
-    setText('#tmSub', baseline ? '자연 호흡 · 말하지 않기' : stage === 'post_survey' ? '' : name || '');
-    const remaining = running ? session.remaining_s : null;   // timer stays off during survey and rest
-    setText('#tmTime', remaining != null ? clock(remaining) : '—');
+    const restOver = rest && session.remaining_s === 0;
+    setText('#tmSub', baseline ? '자연 호흡 · 말하지 않기' : rest ? (restOver ? '안정되면 대기 종료' : '휴식 · 기본 1분')
+      : armed ? '참가자가 과제 시작을 누르면 시작' : stage === 'post_survey' ? '' : name || '');
+    const remaining = running || rest ? session.remaining_s : null;   // timer off during survey
+    setText('#tmTime', remaining != null ? clock(remaining) : armed ? clock(settings.task_seconds) : '—');
     const dial = $('.tm-dial');
     dial.classList.toggle('inactive', !running);
     dial.classList.toggle('running', running);
-    const total = baseline ? settings.baseline_seconds : settings.task_seconds;
+    const total = baseline ? settings.baseline_seconds : rest ? settings.rest_seconds : settings.task_seconds;
     const fraction = remaining != null && total ? Math.max(0, Math.min(1, remaining / total)) : running ? 1 : 0;
     dial.style.setProperty('--left', (fraction * 100).toFixed(2));
 
     const button = $('#tmStop');
     const missing = ready ? blockNeeds(session.order[session.block_index]) : [];
-    button.disabled = !running && (!ready || missing.length > 0);
-    setText('#tmStop', running ? 'STOP' : ready ? 'START' : '대기');
-    button.classList.toggle('go', ready && !missing.length);
-    const action = baseline ? '베이스라인 측정 취소' : running ? '현재 과제 중단' : ready ? (stopped ? '같은 과제 다시 시작' : '과제 시작') : '대기 중';
+    button.disabled = !running && !rest && !armed && (!ready || missing.length > 0);
+    setText('#tmStop', running ? 'STOP' : rest ? '대기 종료' : armed ? '취소' : ready ? 'START' : '대기');
+    button.classList.toggle('go', (ready && !missing.length) || restOver);
+    button.classList.toggle('wide', rest || armed);
+    const action = baseline ? '베이스라인 측정 취소' : running ? '현재 과제 중단' : rest ? '휴식 끝내고 다음 과제 준비'
+      : armed ? '참가자 시작 대기 취소' : ready ? (stopped ? '같은 과제 다시 시작' : '과제 시작') : '대기 중';
     button.setAttribute('aria-label',action);
-    button.title = missing.length ? '연결 확인: '+missing.join(', ') : stage === 'rest' ? '최소 휴식 후 시작 가능' : action;
+    button.title = missing.length ? '연결 확인: '+missing.join(', ') : action;
 
     if (!baseline) {
       const symbols = {Static:'S', Motion:'M', Light:'L', 'Light+Motion':'LM'};

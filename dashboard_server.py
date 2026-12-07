@@ -83,6 +83,51 @@ def choose_directory(initial: str = "") -> str:
         root.destroy()
 
 
+def find_biosync(base: Path) -> Path | None:
+    """BioSync.exe placed with the system: <system>/BioSync/ (install.bat puts it there), or a sibling folder."""
+    candidates = [base / "BioSync" / "BioSync.exe", *sorted((base / "BioSync").glob("*/BioSync.exe")),
+                  base.parent / "BioSync_E4live" / "app" / "BioSync_E4live" / "BioSync.exe",
+                  base.parent / "BioSync_E4live" / "BioSync.exe", base.parent / "BioSync" / "BioSync.exe"]
+    return next((p.resolve() for p in candidates if p.is_file()), None)
+
+
+def biosync_recordings(exe: Path) -> Path:
+    """Where that BioSync writes: output_dir in its biosync.ini, else recordings/ beside the exe."""
+    ini = exe.parent / "biosync.ini"
+    try:
+        for line in ini.read_text(encoding="utf-8", errors="ignore").splitlines():
+            key, _, value = line.partition("=")
+            if key.strip().lower() == "output_dir" and value.strip():
+                out = Path(value.strip()).expanduser()
+                return out if out.is_absolute() else exe.parent / out
+    except OSError:
+        pass
+    return exe.parent / "recordings"
+
+
+def ensure_zephyr_address(exe: Path, address: str) -> bool:
+    """Fill zephyr_address in BioSync's biosync.ini if it is blank. Never overwrites an address already set."""
+    address = (address or "").strip()
+    if not address:
+        return False
+    ini = exe.parent / "biosync.ini"
+    lines = ini.read_text(encoding="utf-8", errors="ignore").splitlines() if ini.exists() else []
+    for i, line in enumerate(lines):
+        key, _, value = line.partition("=")
+        if key.strip().lower() == "zephyr_address":
+            if value.strip():
+                return False
+            lines[i] = f"zephyr_address = {address}"
+            break
+    else:
+        if not any(l.strip().lower() == "[biosync]" for l in lines):
+            lines.insert(0, "[biosync]")
+        idx = next(i for i, l in enumerate(lines) if l.strip().lower() == "[biosync]")
+        lines.insert(idx + 1, f"zephyr_address = {address}")
+    ini.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True
+
+
 def choose_executable(initial: str = "") -> str:
     """Open a native Windows file picker for the optional BioSync executable."""
     import tkinter as tk
@@ -562,8 +607,18 @@ class ExperimentController:
                  tasks_path: Path | None = None):
         self.lock = threading.RLock()
         self.settings = Config(config_path)
+        exe = self.settings.get("biosync_exe")
+        found = Path(exe) if exe and Path(exe).is_file() else find_biosync(Path(__file__).resolve().parent)
+        self.biosync_exe = str(found) if found else ""
+        if found:
+            try:
+                ensure_zephyr_address(found, self.settings.get("zephyr_address"))
+            except OSError:
+                pass
         if self.settings.get("biosync_root") and not simulate_sensors:
             biosync_root = Path(self.settings.get("biosync_root"))
+        elif found and not Path(biosync_root).exists():
+            biosync_root = biosync_recordings(found)  # the folder the BioSync beside us records into
         self.monitor = SimulatedSensors(biosync_root) if simulate_sensors else BioSyncMonitor(biosync_root)
         self.simulated = simulation or simulate_sensors
         self.motor = DynamixelMotor(simulation)
@@ -583,7 +638,6 @@ class ExperimentController:
         self.control_light_max = 100.0
         self._ports: list[dict[str, str]] = []
         self._ports_at = 0.0
-        self.biosync_exe = self.settings.get("biosync_exe")
         self.config = ExperimentConfig(min_angle=self.settings.get("min_angle"),
                                        max_angle=self.settings.get("max_angle"))
         self._apply_ratio()
@@ -618,6 +672,9 @@ class ExperimentController:
         self.pilot_handle = None
         self.pilot_writer = None
         self.pilot_rates: list[float] = []
+        # rehearsal (test participant ID): random sensor data, device checks skipped
+        self.test_mode = False
+        self._real_monitor: BioSyncMonitor | None = None
         self._running = True
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._thread.start()
@@ -651,14 +708,24 @@ class ExperimentController:
             self.target_rr, self.cycle_duration = target_from_baseline(
                 self.baseline_rr, self.config.direction, self.config.percent)
 
+    def set_test_mode(self, on: bool) -> None:
+        """Swap in random sensor data for a rehearsal session and put the real source back after."""
+        with self.lock:
+            if on and not self.test_mode:
+                self._real_monitor, self.monitor = self.monitor, SimulatedSensors(self.results_root)
+            elif not on and self.test_mode and self._real_monitor is not None:
+                self.monitor, self._real_monitor = self._real_monitor, None
+            self.test_mode = on
+
     def release_session(self) -> None:
+        self.set_test_mode(False)
         self.output_parent = self.results_root
         self.baseline_rr = self.target_rr = self.cycle_duration = self.baseline_source = None
 
     def prepare_block(self, condition: str, session_name: str) -> None:
         if condition not in VALID_CONDITIONS:
             raise ValueError("Invalid condition")
-        if condition in {"Light", "Light+Motion"} and not self.light.connected:
+        if condition in {"Light", "Light+Motion"} and not self.light.connected and not self.test_mode:
             raise RuntimeError("조명(Arduino)을 먼저 연결하세요")
         self.config.condition = condition
         self.config.session_name = safe_name(session_name)
@@ -848,7 +915,8 @@ class ExperimentController:
                 "Do not use this as a measured participant baseline."
             )
 
-    def start_test(self) -> None:
+    def check_test_ready(self) -> None:
+        """Everything start_test needs, checked without starting (so START fails on the admin side)."""
         with self.lock:
             if self.mode != "idle":
                 raise RuntimeError("Finish the current baseline/test first")
@@ -856,8 +924,12 @@ class ExperimentController:
                 raise RuntimeError("Complete baseline first")
             if not self.monitor.attach_latest() and self.baseline_source != "manual_test_value":
                 raise RuntimeError("BioSync session is not available")
-            if self.config.condition in {"Motion", "Light+Motion"} and not self.motor.connected:
+            if self.config.condition in {"Motion", "Light+Motion"} and not self.motor.connected and not self.test_mode:
                 raise RuntimeError("Connect the Dynamixel or start the server with --simulate")
+
+    def start_test(self) -> None:
+        with self.lock:
+            self.check_test_ready()
             stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
             label = safe_name(self.config.session_name)
             self.seconds, self.signal_lost = [], False
@@ -1003,7 +1075,7 @@ class ExperimentController:
             if self.mode != "idle":
                 raise RuntimeError("재생 중인 설정을 먼저 멈추세요")
             kind = str(p.get("kind", "motion"))
-            motion, light = kind in {"motion", "both"}, kind in {"light", "both"}
+            motion, light = kind in {"motion", "both"}, kind in {"light", "both", "static"}  # static: floor = max, steady light
             if motion and not PILOT_MIN_ANGLE <= float(p.get("min_angle", 0)) < 0:
                 raise ValueError(f"팽창 각도는 {PILOT_MIN_ANGLE:g}° ~ 0° 사이(음수)로 정하세요")
             seconds = float(p.get("seconds") or 60)
@@ -1111,7 +1183,9 @@ class ExperimentController:
             control_motion and self.control_light)
         if not motion_on and not light_on:
             self.angle_deg = 0.0
-            self.light.set_level(self.settings.get("light_base"))
+            self._light_cycle = None
+            # during a pilot the light rests fully off, so every candidate starts from darkness
+            self.light.set_level(0 if self.pilot["participant"] else self.settings.get("light_base"))
             return
         cycle_duration = self.control_cycle_duration if control_motion else self.cycle_duration
         min_angle = self.control_min_angle if control_motion else self.config.min_angle
@@ -1142,8 +1216,15 @@ class ExperimentController:
         if light_on:  # brightest at full expansion, in phase with the motion
             low = self.control_light_min if control_motion else self.settings.get("light_min")
             high = self.control_light_max if control_motion else self.settings.get("light_max")
-            self.light.set_level(low + (high - low) * (1.0 - norm))
+            # The firmware draws the same waveform itself: send the rhythm once, re-sync each breath.
+            self.light.start_rhythm(cycle_duration, low, high)
+            if self.cycle != getattr(self, "_light_cycle", None):
+                if getattr(self, "_light_cycle", None) is not None:
+                    self.light.sync_cycle()
+                self._light_cycle = self.cycle
+            self.light.note_level(low + (high - low) * (1.0 - norm))
         else:
+            self._light_cycle = None
             self.light.set_level(self.settings.get("light_base"))
 
     def _loop(self) -> None:
@@ -1223,7 +1304,7 @@ class ExperimentController:
                 "session": self.session.admin_view(), "cloud": self.cloud.status(),
                 "settings": dict(self.settings.data), "ports": self._ports,
                 "checks": {**fresh, "sensors_ok": self._sensors_ok()},
-                "signal_lost": self.signal_lost, "simulated": self.simulated,
+                "signal_lost": self.signal_lost, "simulated": self.simulated, "test_mode": self.test_mode,
                 "simulated_sensors": isinstance(self.monitor, SimulatedSensors),
                 "light": {"connected": self.light.connected, "status": self.light.status,
                           "level": self.light.level, "simulation": self.light.simulation},
@@ -1312,6 +1393,10 @@ async def handle_command(controller: ExperimentController, message: str) -> None
         exe = Path(str(payload["path"])).expanduser().resolve()
         if not exe.exists():
             raise FileNotFoundError(exe)
+        try:
+            ensure_zephyr_address(exe, controller.settings.get("zephyr_address"))
+        except OSError:
+            pass  # BioSync still opens; the address can be typed in its window
         subprocess.Popen([str(exe)], cwd=str(exe.parent))
         controller.biosync_exe = str(exe)
         controller.notice = "BioSync opened. Click Start in BioSync, then Attach newest session here."
@@ -1343,6 +1428,9 @@ async def handle_command(controller: ExperimentController, message: str) -> None
     elif command == "session_end":
         with controller.lock:
             controller.session.end(str(payload.get("reason", "completed")))
+    elif command == "test_skip":
+        with controller.lock:
+            controller.notice = controller.session.skip()
     elif command == "open_results":
         folder = controller.session.dir if controller.session.d else controller.results_root
         if hasattr(os, "startfile") and folder.exists():
@@ -1361,6 +1449,12 @@ async def handle_command(controller: ExperimentController, message: str) -> None
     elif command == "block_start":
         with controller.lock:
             controller.session.begin_block()
+    elif command == "block_cancel_ready":
+        with controller.lock:
+            controller.session.cancel_ready()
+    elif command == "rest_end":
+        with controller.lock:
+            controller.session.end_rest()
     elif command == "block_abort":
         with controller.lock:
             controller.session.end_block("aborted")
@@ -1377,6 +1471,19 @@ async def handle_command(controller: ExperimentController, message: str) -> None
                 controller.session.goto("setup")
     elif command == "manual_baseline":
         controller.set_manual_baseline(float(payload["rr"]))
+    elif command == "session_apply_baseline":
+        # Use a baseline measured earlier (e.g. in pilot mode) for the session instead of re-measuring.
+        with controller.lock:
+            d = controller.session._need()
+            if d["stage"] not in {"pre_survey", "setup", "baseline_done"}:
+                raise RuntimeError("본실험이 시작된 뒤에는 베이스라인을 바꿀 수 없습니다")
+            controller.set_manual_baseline(float(payload["rr"]))
+            controller.baseline_source = str(payload.get("source") or "applied_earlier_measurement")
+            d["baseline_rr"], d["target_rr"] = controller.baseline_rr, controller.target_rr
+            d["baseline_source"] = controller.baseline_source
+            d["baseline_dir"] = str(payload.get("source_dir") or "")
+            controller.session._stage("baseline_done")
+            controller.notice = f"베이스라인 {controller.baseline_rr:.2f}회/분 적용 · 목표 {controller.target_rr:.2f}회/분"
     elif command == "test_start":
         controller.start_test()
     elif command == "test_stop":

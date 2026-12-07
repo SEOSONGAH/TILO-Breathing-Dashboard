@@ -40,6 +40,8 @@
   input[type=number] { height: 46px; width: 120px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; font-size: 17px; }
   .primary { display: block; width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 8px; }
   .primary:disabled { opacity: .4; cursor: not-allowed; }
+  .center .start-task { width: 280px; margin: 36px auto 0; font-size: 20px; }
+  .center .msg { min-height: 1.7em; margin-top: 14px; font-size: 16px; }
   .msg { text-align: center; color: #b3261e; font-size: 15px; min-height: 22px; margin: 14px 0 0; }
   .task { width: 100%; max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
   .passage { background: #fff; border-radius: 20px; padding: 32px 34px; font-size: 19px; line-height: 1.9; }
@@ -112,15 +114,17 @@ async function post(path, body) {
   const out = await res.json().catch(() => ({ ok: false, error: '응답을 읽지 못했습니다' }));
   if (!out.ok) throw new Error(out.error || '저장 실패');
 }
-let view = null, shownId = '', failures = 0;
+let view = null, shownId = '', shownStage = '', failures = 0;
+const SURVEY_DELAY_MS = 5000;   // after the task time is up: a short notice, then the survey
 async function poll() {
   try {
     const res = await fetch('/api/p/state', { cache: 'no-store' });
     view = await res.json(); failures = 0; $('#net').hidden = true;
     flushAnswers(); paint();
   } catch { if (++failures >= 3) $('#net').hidden = false; }
-  setTimeout(poll, 1000);
+  pollTimer = setTimeout(poll, 1000);
 }
+let pollTimer = 0;
 
 /* ───── screens ───── */
 const clock = s => { s = Math.max(0, Math.ceil(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -130,9 +134,15 @@ function paint() {
   const stage = view.stage, id = view.stage_id || stage;
 
   if (shownId === id) return;                       // keep the participant's inputs untouched
-  shownId = id; window.scrollTo(0, 0); app.oninput = app.onchange = null;
+  const from = shownStage; shownId = id; shownStage = stage; window.scrollTo(0, 0); app.oninput = app.onchange = null;
   if (stage === 'pre_survey') return form('pre', id);
-  if (stage === 'block_survey') return form('block', id);
+  if (stage === 'block_survey') {
+    if (from !== 'task') return form('block', id);
+    app.innerHTML = message('과제 시간이 끝났습니다', '수고하셨습니다. 잠시 후 방금 과제에 대한 설문이 나옵니다.');
+    setTimeout(() => { if (shownId === id) form('block', id); }, SURVEY_DELAY_MS);
+    return;
+  }
+  if (stage === 'task_ready') return taskReady(id);
   if (stage === 'post_survey') return form('post', id);
   if (stage === 'task') return startTask(id);
   const html = {
@@ -140,12 +150,26 @@ function paint() {
     setup: message('응답해 주셔서 감사합니다', '이제 연구자가 센서 착용을 도와드립니다.<br>잠시 기다려 주세요.'),
     baseline: message('편안하게 호흡해 주세요', '몇 분 동안 편안히 앉아 평소처럼 자연스럽게 호흡해 주세요.<br>말하거나 크게 움직이지 않도록 부탁드립니다.', '<div class="cross">+</div>'),
     baseline_done: message('잠시 기다려 주세요', '곧 독해 과제가 시작됩니다.<br>지문을 읽고 문항에 답하는 과제이며, 과제에 집중해 주시면 됩니다.'),
-    block_ready: message('잠시 편하게 휴식해 주세요', '연구자가 과제를 시작하면 화면이 자동으로 바뀝니다.'),
-    rest: message('잠시 편하게 휴식해 주세요', '불편한 점이 있으면 연구자에게 말씀해 주세요.'),
+    block_ready: message('잠시 기다려 주세요', '곧 다음 과제가 준비됩니다.'),
+    rest: message('잠시 편하게 휴식해 주세요', '연구자가 안내할 때까지 편하게 쉬어 주세요.<br>불편한 점이 있으면 연구자에게 말씀해 주세요.'),
     finished: message('모든 과제가 끝났습니다', '참여해 주셔서 감사합니다.<br>연구자의 안내를 기다려 주세요.'),
     done: message('참여해 주셔서 감사합니다', '실험이 종료되었습니다.'),
   }[stage] || message('잠시 기다려 주세요', '');
   app.innerHTML = html;
+}
+
+/* ───── task start (the participant decides when to begin) ───── */
+function taskReady(id) {
+  app.innerHTML = `<div class="center"><h1>${view.block}번째 과제</h1>
+    <p>준비되면 아래 버튼을 눌러 시작해 주세요.<br>${view.task_minutes}분 동안 지문을 읽고 문항에 답합니다. 시간이 되면 자동으로 끝납니다.</p>
+    <button class="primary start-task">과제 시작</button><p class="msg"></p></div>`;
+  const btn = $('.start-task'), msg = $('.msg');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.style.color = '#6b7280'; msg.textContent = '과제를 불러오는 중입니다…';
+    try { await post('/api/p/start_task', { client_iso: new Date().toISOString() }); }
+    catch (e) { msg.style.color = '#b3261e'; msg.textContent = e.message; btn.disabled = false; return; }
+    shownId = ''; clearTimeout(pollTimer); poll();   // show the task right away
+  });
 }
 
 /* ───── surveys ───── */
@@ -215,12 +239,19 @@ function startTask(id) {
         <button class="primary" disabled>다음</button></div></div>`;
     window.scrollTo(0, 0);
     const btn = $('.primary');
-    app.onchange = () => { btn.disabled = !p.questions.every(q => $(`input[name="${q.id}"]:checked`)); };
-    btn.addEventListener('click', () => {
-      const rt = Math.round(performance.now() - shownAt), queue = store.get(PENDING) || [];
-      p.questions.forEach(q => queue.push({ question_id: q.id, passage_id: p.id, choice: Number($(`input[name="${q.id}"]:checked`).value), rt_ms: rt, client_iso: new Date().toISOString() }));
-      store.set(PENDING, queue); flushAnswers(); index++; show();
-    });
+    // Each choice is sent the moment it is made (the server keeps the latest per question), so
+    // answers are not lost when the time runs out before "다음" is pressed.
+    app.onchange = e => {
+      const r = e.target;
+      if (r && r.type === 'radio') {
+        const queue = store.get(PENDING) || [];
+        queue.push({ question_id: r.name, passage_id: p.id, choice: Number(r.value),
+                     rt_ms: Math.round(performance.now() - shownAt), client_iso: new Date().toISOString() });
+        store.set(PENDING, queue); flushAnswers();
+      }
+      btn.disabled = !p.questions.every(q => $(`input[name="${q.id}"]:checked`));
+    };
+    btn.addEventListener('click', () => { index++; show(); });
   };
   show();
 }
