@@ -1561,6 +1561,22 @@ def main() -> None:
                         help="also open /p full screen (kiosk) on the second monitor")
     args = parser.parse_args()
 
+    # Second launch (e.g. run_dashboard.bat double-clicked twice): don't start another server that
+    # would share the port and the outbox. Show the running one instead.
+    from tilo_hub import port_taken
+    busy = [p for p in (args.web_port, args.ws_port) if port_taken(args.host, p)]
+    if busy:
+        url = f"http://{args.host}:{args.web_port}"
+        print("=" * 60)
+        print(" TILO 대시보드가 이미 실행 중입니다. 새로 켜지 않았습니다.")
+        print(f" 사용 중인 포트: {', '.join(map(str, busy))}")
+        print(f" 관리자 화면: {url}   참가자 화면: {url}/p")
+        print(" 열려 있는 창을 쓰거나, 기존 서버를 '프로그램 종료'로 끈 뒤 다시 실행하세요.")
+        print("=" * 60)
+        if not args.no_browser and args.web_port in busy:
+            webbrowser.open(url)
+        raise SystemExit(1)
+
     web_dir = base / "ui"
     controller = ExperimentController(
         Path(args.biosync_dir), Path(args.results_dir), args.simulate,

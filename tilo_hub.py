@@ -12,6 +12,7 @@ import os
 import random
 import re
 import shutil
+import socket
 import threading
 import time
 import urllib.request
@@ -837,6 +838,30 @@ class Session:
 
 # --------------------------------------------------------------------------- HTTP
 
+class ExclusiveHTTPServer(ThreadingHTTPServer):
+    """Owns its port alone: a second copy of the dashboard fails to bind instead of silently sharing it."""
+    allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):  # Windows
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def port_taken(host: str, port: int) -> bool:
+    """True if anything is already listening on host:port (checked with an exclusive bind)."""
+    probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        probe.bind((host, port))
+        return False
+    except OSError:
+        return True
+    finally:
+        probe.close()
+
+
 def make_http_server(directory: Path, host: str, port: int, controller: Any) -> ThreadingHTTPServer:
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args: Any, **kwargs: Any):
@@ -908,6 +933,6 @@ def make_http_server(directory: Path, host: str, port: int, controller: Any) -> 
             except Exception as exc:
                 self._json({"ok": False, "error": str(exc)}, 400)
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    server = ExclusiveHTTPServer((host, port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
