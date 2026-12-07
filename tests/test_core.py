@@ -172,7 +172,7 @@ class CoreTests(unittest.TestCase):
                         s.start_task()
                         self.assertNotEqual(c.test_dir, aborted_dir)
                         self.assertEqual(c.config.condition, order[block])
-                        first = s.participant_view()["task"]["passages"][0]["questions"][0]
+                        first = s.participant_view()["task"]["items"][0]
                         self.assertNotIn("answer", first)
                         s.answer({"question_id": first["id"], "choice": 2, "rt_ms": 900})
                     wait_for("block_survey")
@@ -220,7 +220,6 @@ class CoreTests(unittest.TestCase):
             try:
                 sets = list(s.test_sets)
                 self.assertIn("ARITH", sets)
-                self.assertIn("WIKI", sets)
                 with c.lock:
                     s.start("t01", kind="tasktest")
                     self.assertEqual(s.d["stage"], "setup")
@@ -241,9 +240,11 @@ class CoreTests(unittest.TestCase):
                         self.assertEqual(view["n_blocks"], len(sets))
                         if set_id == "ARITH":
                             item = view["task"]["items"][0]
-                            s.answer({"question_id": item["id"], "choice": item["answer"], "limit_s": 25})
-                            s.answer({"question_id": view["task"]["items"][1]["id"], "choice": 0, "timeout": True})
-                            self.assertEqual(s.admin_view()["task"]["correct"], 1)
+                            self.assertNotIn("answer", item)
+                            key = s._set(set_id)["items"][0]["answer"]
+                            s.answer({"question_id": item["id"], "choice": key})
+                            s.answer({"question_id": view["task"]["items"][1]["id"], "choice": key % 4 + 1})
+                            self.assertEqual(s.admin_view()["task"]["correct"], 1 + (s._set(set_id)["items"][1]["answer"] == key % 4 + 1))
                         else:
                             q = view["task"]["passages"][0]["questions"][0]
                             s.answer({"question_id": q["id"], "choice": 1})

@@ -1,6 +1,13 @@
-"""Builds tasks/task_test_sets.json, the three tasks compared in 과제 테스트 mode.
+"""Builds the task files.
 
     .venv\\Scripts\\python.exe tasks\\build_task_test_sets.py
+
+tasks/arith_sets.json      main study: four arithmetic sets (A1-A4, 300 problems each), one per condition.
+                           None of them repeats a problem from another set or from 경민's 20.
+tasks/task_test_sets.json  과제 테스트 mode (ACTIVE below).
+
+Arithmetic is untimed and gives no right/wrong feedback (2026-12-07): the participant answers at their own
+pace for task_seconds; answers are scored on the server only.
 
 ARITH  경민's 5-minute arithmetic task (arithmetic_adaptive_25sec.html): his 20 fixed problems first,
        then more of the same form from a fixed seed, so every participant sees the same sequence.
@@ -24,14 +31,14 @@ KYUNGMIN = [[28, 47, 16], [63, -28, -14], [37, 26, 19], [82, -37, -16], [46, 29,
             [26, 59, 34], [67, -24, -18]]
 
 
-def arith_item(i: int, a: int, b: int, c: int) -> dict:
+def arith_item(i: int, a: int, b: int, c: int, prefix: str = "AR") -> dict:
     """Same rendering and options as 경민's file: value a+b-c, options rotated by i % 4."""
     v = a + b - c
     opts = [v - 10, v, v + 10, v + 4]
     shift = i % 4
     opts = opts[shift:] + opts[:shift]
     text = f"{a} {'−' if b < 0 else '+'} {abs(b)} {'+' if c < 0 else '−'} {abs(c)}"
-    return {"id": f"AR{i + 1:03d}", "q": text, "options": [str(o) for o in opts], "answer": opts.index(v) + 1}
+    return {"id": f"{prefix}{i + 1:03d}", "q": text, "options": [str(o) for o in opts], "answer": opts.index(v) + 1}
 
 
 def two_digit(rnd: random.Random, lo: int = 12, hi: int = 98) -> int:
@@ -64,10 +71,19 @@ def more_problems(count: int, seed: int = 20261207) -> list[list[int]]:
 ARITH = {
     "id": "ARITH", "type": "arith", "title": "암산 과제",
     "intro": "화면의 계산 문제의 답을 네 개 중에서 고릅니다. 키보드 1~4 또는 버튼으로 응답하세요.",
-    "time_limit_s": 25, "target_accuracy": 85,
     "source": "경민 arithmetic_adaptive_25sec.html (20 fixed problems) + seeded problems of the same form",
     "items": [arith_item(i, *row) for i, row in enumerate(KYUNGMIN + more_problems(280))],
 }
+
+# Main study: the same generator continued past the 280 used above, cut into four sets of 300.
+MAIN_PER_SET = 300
+_main_rows = more_problems(280 + 4 * MAIN_PER_SET)[280:]
+MAIN_SETS = [{
+    "id": f"A{k + 1}", "type": "arith", "title": f"암산 {k + 1}",
+    "intro": ARITH["intro"],
+    "source": "seeded problems of 경민's form (a+b−c with carry then borrow, a−b+c with borrow then carry)",
+    "items": [arith_item(i, *row, prefix=f"A{k + 1}-") for i, row in enumerate(_main_rows[k * MAIN_PER_SET:(k + 1) * MAIN_PER_SET])],
+} for k in range(4)]
 
 # ----------------------------------------------------------------------------- WIKI (hard)
 WIKI_TEXT = """주계열은 별의 색과 밝기를 나타낸 도표(헤르츠스프룽-러셀 도표) 위에 나타나는 연속적인 별의 띠이다. 이 띠는 도표의 오른쪽 아래에서 왼쪽 위로 길게 가로지르며, 그 위에 놓인 별을 주계열성 또는 왜성이라고 부른다. 주계열은 대부분의 별이 일생에서 가장 오래 머무는 단계로, 이 시기의 별은 중심핵에서 수소를 융합해 헬륨과 에너지를 만든다. 주계열성은 핵융합으로 생긴 바깥쪽 압력과 자체 질량으로 생긴 안쪽 중력이 균형을 이루는 정역학적 평형 상태에 있다. 에너지 생산이 줄면 중심핵이 압축되어 온도와 압력이 오르고 융합이 다시 빨라지며, 반대로 생산이 늘면 별이 팽창해 중심핵의 압력이 줄어든다.
@@ -151,10 +167,15 @@ def check_reading(s: dict) -> None:
             assert len(q["options"]) == 4 and 1 <= q["answer"] <= 4, q["id"]
 
 
+# Sets used in the task test right now. 2026-12-08 pilot: arithmetic only.
+# To bring the others back: ACTIVE = ["ARITH", "EMAIL", "WIKI"] (EMAIL needs tasks/email_set.json).
+ACTIVE = ["ARITH"]
+
+
 def main() -> None:
     sets = [ARITH, WIKI]
     email = HERE / "email_set.json"
-    if email.exists():
+    if email.exists() and "EMAIL" in ACTIVE:
         e = json.loads(email.read_text(encoding="utf-8"))
         e.update(id="EMAIL", type="reading")
         e.setdefault("title", "메일 과제")
@@ -164,8 +185,19 @@ def main() -> None:
     for it in ARITH["items"]:
         v = int(it["options"][it["answer"] - 1])
         assert 10 <= v <= 99 and len(set(it["options"])) == 4, it
+    sets = [s for s in sets if s["id"] in ACTIVE]
     out = {"_note": "과제 테스트용 세트. tasks/build_task_test_sets.py로 만듭니다. 직접 고치지 말고 스크립트를 고친 뒤 다시 실행하세요.",
            "sets": sets}
+    for s in MAIN_SETS:
+        for it in s["items"]:
+            v = int(it["options"][it["answer"] - 1])
+            assert 10 <= v <= 99 and len(set(it["options"])) == 4, it
+    qs = [it["q"] for s in MAIN_SETS for it in s["items"]] + [it["q"] for it in ARITH["items"]]
+    assert len(qs) == len(set(qs)), "a problem repeats across sets"
+    main_out = {"_note": "본실험 과제(조건마다 한 세트). tasks/build_task_test_sets.py로 만듭니다. 직접 고치지 마세요.",
+                "sets": MAIN_SETS}
+    (HERE / "arith_sets.json").write_text(json.dumps(main_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("main:", ", ".join(f"{s['id']}({len(s['items'])})" for s in MAIN_SETS))
     (HERE / "task_test_sets.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("sets:", ", ".join(f"{s['id']}({len(s.get('items') or [q for p in s.get('passages', []) for q in p['questions']])})"
                             for s in sets), "| wiki chars:", len(WIKI_TEXT))

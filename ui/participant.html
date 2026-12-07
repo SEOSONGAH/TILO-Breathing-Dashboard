@@ -49,20 +49,14 @@
   .mcq label { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; margin-top: 8px; cursor: pointer; font-size: 16px; line-height: 1.5; }
   .mcq input { margin-top: 4px; accent-color: var(--ink); }
   .mcq label:has(input:checked) { border-color: var(--ink); background: #f1f3f7; }
-  .arith { width: 100%; max-width: 620px; margin: auto; text-align: center; }
-  .arith .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; }
-  .arith .bar { height: 8px; border-radius: 99px; background: #e3e5ea; overflow: hidden; margin: 10px 0 0; }
-  .arith .bar i { display: block; height: 100%; background: var(--ink); width: 100%; }
-  .arith .sum { font-size: 64px; font-weight: 700; letter-spacing: .02em; margin: 54px 0 40px; font-variant-numeric: tabular-nums; }
-  .arith .choices4 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .arith .choices4 button { height: 84px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; font-size: 30px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
-  .arith .choices4 button small { font-size: 15px; color: var(--muted); font-weight: 500; margin-right: 10px; }
+  .arith { width: 100%; max-width: min(1400px, 94vw); margin: auto; text-align: center; }
+  .arith .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 20px; }
+  .arith .sum { font-size: clamp(64px, 8vw, 120px); font-weight: 700; letter-spacing: .02em; margin: 6vh 0 5vh; font-variant-numeric: tabular-nums; }
+  .arith .choices4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .arith .choices4 button { height: clamp(96px, 14vh, 140px); border: 1.5px solid var(--line); border-radius: 18px; background: #fff; font-size: clamp(34px, 3.4vw, 48px); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .arith .choices4 button small { font-size: 18px; color: var(--muted); font-weight: 500; margin-right: 12px; }
   .arith .choices4 button:disabled { cursor: default; }
-  .arith .choices4 button.ok { background: #e7f5ec; border-color: #2e8b57; }
-  .arith .choices4 button.no { background: #fdecec; border-color: #d9534f; }
-  .arith .fb { height: 44px; font-size: 22px; font-weight: 700; margin: 22px 0 6px; }
-  .arith .fb.ok { color: #2e8b57; } .arith .fb.no { color: #d9534f; }
-  .arith .acc { display: flex; justify-content: space-between; font-size: 17px; background: #fff; border-radius: 14px; padding: 14px 18px; }
+  .arith .choices4 button.sel { background: #eef0f4; border-color: var(--ink); }
   .net { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #b3261e; background: #fff; padding: 6px 12px; border-radius: 999px; }
   @media (max-width: 900px) { .task { grid-template-columns: 1fr; } .scale .end { width: 64px; } }
 </style>
@@ -86,16 +80,16 @@ const PSS = [
   '자신의 뜻대로 일이 진행된다고 느낀 적은 얼마나 있었나요?', '매사를 잘 컨트롤하고 있다고 느낀 적이 얼마나 있었나요?',
   '당신이 통제할 수 없는 범위에서 발생한 일 때문에 화가 난 적이 얼마나 있었나요?', '어려운 일이 너무 많이 쌓여서 극복할 수 없다고 느낀 적이 얼마나 있었나요?'];
 const TLX = [
-  ['tlx_mental', '정신적 요구', '독해 과제 수행에 얼마나 많은 정신적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
-  ['tlx_physical', '신체적 요구', '독해 과제 수행에 얼마나 많은 신체적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
+  ['tlx_mental', '정신적 요구', '과제 수행에 얼마나 많은 정신적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
+  ['tlx_physical', '신체적 요구', '과제 수행에 얼마나 많은 신체적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
   ['tlx_temporal', '시간적 요구', '과제를 수행하는 동안 시간적 압박을 얼마나 느꼈습니까?', '전혀 없음', '매우 심함'],
-  ['tlx_performance', '수행도', '독해 과제를 얼마나 성공적으로 수행했다고 생각합니까?', '전혀 성공적이지 않음', '매우 성공적임'],
-  ['tlx_effort', '노력', '독해 과제를 수행하기 위해 얼마나 노력해야 했습니까?', '매우 적음', '매우 많음'],
+  ['tlx_performance', '수행도', '과제를 얼마나 성공적으로 수행했다고 생각합니까?', '전혀 성공적이지 않음', '매우 성공적임'],
+  ['tlx_effort', '노력', '과제를 수행하기 위해 얼마나 노력해야 했습니까?', '매우 적음', '매우 많음'],
   ['tlx_frustration', '좌절감', '과제 수행 중 얼마나 불안하거나 짜증스럽고 불편했습니까?', '전혀 없음', '매우 심함']];
 const POST = [
-  ['u1', '독해 과제 중 TILO의 빛이나 움직임 변화를 알아차렸다.'], ['u2', 'TILO를 경험하는 동안 내 호흡을 의식하게 되었다.'],
-  ['u3', '독해 과제 중 TILO의 리듬에 맞춰 호흡하려고 의식적으로 시도했다.'], ['u4', 'TILO의 리듬에 호흡을 맞추는 데 많은 노력이 필요했다.', true],
-  ['u5', '독해 과제 중 TILO 쪽으로 시선이 갔다.'], ['u6', 'TILO의 빛이나 움직임 변화가 독해 과제 수행에 방해가 되었다.']];
+  ['u1', '과제 중 TILO의 빛이나 움직임 변화를 알아차렸다.'], ['u2', 'TILO를 경험하는 동안 내 호흡을 의식하게 되었다.'],
+  ['u3', '과제 중 TILO의 리듬에 맞춰 호흡하려고 의식적으로 시도했다.'], ['u4', 'TILO의 리듬에 호흡을 맞추는 데 많은 노력이 필요했다.', true],
+  ['u5', '과제 중 TILO 쪽으로 시선이 갔다.'], ['u6', 'TILO의 빛이나 움직임 변화가 과제 수행에 방해가 되었다.']];
 const GUIDES = [['light', '빛'], ['motion', '움직임'], ['both', '빛+움직임']];
 
 const radios = (name, values, labels) => `<div class="opts">${values.map((v, i) =>
@@ -109,8 +103,8 @@ const FORMS = {
     <p class="lead" style="margin-top:28px"><b>지난 한 달 동안</b> 각 경험이 얼마나 자주 있었는지 표시해 주세요.<br>0 전혀 아니다 · 1 거의 아니다 · 2 가끔 · 3 꽤 자주 · 4 매우 자주</p>
     ${PSS.map((t, i) => `<div class="card" data-q="pss${i + 1}"><p class="q">${i + 1}. 지난 한 달 동안, ${t}</p><div class="scale"><span class="end">전혀 아니다</span>${radios(`pss${i + 1}`, [0,1,2,3,4])}<span class="end">매우 자주</span></div></div>`).join('')}
     <button class="primary">제출</button><p class="msg"></p></div>`,
-  block: () => `<div class="form"><h1>방금 과제에 대한 설문</h1><p class="lead">방금 수행한 독해 과제를 기준으로 응답해 주세요.</p>
-    <div class="card" data-q="stress"><p class="q">독해 과제를 수행하는 동안 전반적으로 얼마나 스트레스를 느꼈습니까?</p>${scale7('stress', '전혀 느끼지 않음', '매우 심하게 느낌')}</div>
+  block: () => `<div class="form"><h1>방금 과제에 대한 설문</h1><p class="lead">방금 수행한 과제를 기준으로 응답해 주세요.</p>
+    <div class="card" data-q="stress"><p class="q">과제를 수행하는 동안 전반적으로 얼마나 스트레스를 느꼈습니까?</p>${scale7('stress', '전혀 느끼지 않음', '매우 심하게 느낌')}</div>
     ${TLX.map(([k, name, text, lo, hi]) => `<div class="card" data-q="${k}"><p class="q">${name}<small>${text}</small></p>${scale7(k, lo, hi)}</div>`).join('')}
     <button class="primary">제출</button><p class="msg"></p></div>`,
   post: () => `<div class="form"><h1>사후 설문</h1><p class="lead">TILO가 빛이나 움직임으로 호흡 리듬을 보여 주었던 세 가지 조건을 각각 떠올리며 응답해 주세요.<br>1 전혀 그렇지 않다 — 7 매우 그렇다</p>
@@ -151,7 +145,7 @@ function paint() {
   const from = shownStage; shownId = id; shownStage = stage; window.scrollTo(0, 0); app.oninput = app.onchange = null;
   if (stage === 'pre_survey') return form('pre', id);
   if (view.kind === 'tasktest' && stage === 'baseline_done')
-    return void (app.innerHTML = message('잠시 기다려 주세요', '곧 과제가 시작됩니다.<br>세 가지 과제를 차례로 하며, 과제마다 짧은 설문에 답합니다.'));
+    return void (app.innerHTML = message('잠시 기다려 주세요', view.n_blocks > 1 ? '곧 과제가 시작됩니다.<br>과제 ' + view.n_blocks + '개를 차례로 하며, 과제마다 짧은 설문에 답합니다.' : '곧 과제가 시작됩니다.<br>과제를 마치면 짧은 설문에 답합니다.'));
   if (view.kind === 'tasktest' && stage === 'finished')
     return void (app.innerHTML = message('모든 과제가 끝났습니다', '참여해 주셔서 감사합니다.<br>연구자의 안내를 기다려 주세요.'));
   if (stage === 'block_survey') {
@@ -167,7 +161,7 @@ function paint() {
     waiting: message('곧 사용자 평가가 시작됩니다', '연구자가 준비를 마치면 화면이 자동으로 바뀝니다.<br>잠시만 기다려 주세요.'),
     setup: message('응답해 주셔서 감사합니다', '이제 연구자가 센서 착용을 도와드립니다.<br>잠시 기다려 주세요.'),
     baseline: message('편안하게 호흡해 주세요', '몇 분 동안 편안히 앉아 평소처럼 자연스럽게 호흡해 주세요.<br>말하거나 크게 움직이지 않도록 부탁드립니다.', '<div class="cross">+</div>'),
-    baseline_done: message('잠시 기다려 주세요', '곧 독해 과제가 시작됩니다.<br>지문을 읽고 문항에 답하는 과제이며, 과제에 집중해 주시면 됩니다.'),
+    baseline_done: message('잠시 기다려 주세요', '곧 과제가 시작됩니다.<br>계산 문제에 답하는 과제이며, 과제에 집중해 주시면 됩니다.'),
     block_ready: message('잠시 기다려 주세요', '곧 다음 과제가 준비됩니다.'),
     rest: message('잠시 편하게 휴식해 주세요', '연구자가 안내할 때까지 편하게 쉬어 주세요.<br>불편한 점이 있으면 연구자에게 말씀해 주세요.'),
     finished: message('모든 과제가 끝났습니다', '참여해 주셔서 감사합니다.<br>연구자의 안내를 기다려 주세요.'),
@@ -193,7 +187,7 @@ function taskReady(id) {
 
 /* ───── surveys ───── */
 function form(kind, id) {
-  app.innerHTML = view.kind === 'tasktest' ? FORMS[kind]().replace(/독해 과제/g, '과제') : FORMS[kind]();
+  app.innerHTML = FORMS[kind]();
   const key = `tilo.draft.${id}`, draft = store.get(key) || { submission_id: uid(), answers: {} };
   Object.entries(draft.answers).forEach(([name, value]) => {
     const num = $(`input[type=number][name="${name}"]`); if (num) { num.value = value; return; }
@@ -278,47 +272,31 @@ function startTask(id) {
   };
   show();
 }
-/* ───── arithmetic task (경민 arithmetic_adaptive_25sec: 4 options, limit 25 s adapting ×0.9 / ×1.1) ───── */
+/* ───── arithmetic task (경민's problems, 4 options, keys 1–4) ───── */
 function startArith() {
+  /* untimed, no right/wrong feedback: answer at your own pace until the task time is up */
   const t = view.task, items = t.items, done = new Set(t.answered || []);
-  // after a page reload: carry on from the first problem not answered yet, accuracy from this screen only
-  let i = Math.max(0, items.findIndex(it => !done.has(it.id))), limit = t.time_limit_s || 25, streak = 0;
-  let right = 0, total = 0, shownAt = 0, waiting = false, timer = 0;
-  const acc = () => total ? Math.round(100 * right / total) : 0;
+  let i = Math.max(0, items.findIndex(it => !done.has(it.id))), shownAt = 0, waiting = false;
   const render = () => {
     if (i >= items.length) { app.innerHTML = message('준비된 문제를 모두 풀었습니다', '남은 시간 동안 편안히 기다려 주세요.'); return; }
     const it = items[i]; waiting = false; shownAt = performance.now();
-    app.innerHTML = `<div class="arith"><div class="meta"><span>문항 ${i + 1}</span><span>남은 시간 <b id="sec">${limit.toFixed(1)}</b>초</span></div>
-      <div class="bar"><i id="bar"></i></div><div class="sum">${esc(it.q)} = ?</div>
-      <div class="choices4">${it.options.map((o, j) => `<button data-j="${j}"><small>${j + 1}</small>${esc(o)}</button>`).join('')}</div>
-      <div class="fb" id="fb"></div>
-      <div class="acc"><span>현재 정답률 <b>${acc()}%</b></span><span>목표 정답률 ${t.target_accuracy || 85}%</span></div></div>`;
+    app.innerHTML = `<div class="arith"><div class="meta"><span>문항 ${i + 1}</span></div>
+      <div class="sum">${esc(it.q)} = ?</div>
+      <div class="choices4">${it.options.map((o, j) => `<button data-j="${j}"><small>${j + 1}</small>${esc(o)}</button>`).join('')}</div></div>`;
     $$('.choices4 button').forEach(b => b.addEventListener('click', () => pick(Number(b.dataset.j))));
   };
   const pick = j => {
     if (waiting || i >= items.length) return;
     waiting = true;
-    const it = items[i], timeout = j === null, ok = !timeout && j + 1 === it.answer;
-    queueAnswer({ question_id: it.id, choice: timeout ? 0 : j + 1, timeout, limit_s: Math.round(limit * 100) / 100,
-                  rt_ms: Math.round(performance.now() - shownAt), client_iso: new Date().toISOString() });
-    total++; if (ok) right++;
-    const fb = $('#fb'); fb.textContent = timeout ? '시간 초과' : ok ? '정답입니다' : '오답입니다'; fb.className = `fb ${ok ? 'ok' : 'no'}`;
-    $$('.choices4 button').forEach((b, k) => { b.disabled = true; if (k === j) b.classList.add(ok ? 'ok' : 'no'); });
-    $('.acc b').textContent = `${acc()}%`;
-    streak = ok ? Math.max(0, streak) + 1 : Math.min(0, streak) - 1;
-    if (streak === 3) { limit *= 0.9; streak = 0; } else if (streak === -3) { limit *= 1.1; streak = 0; }
-    setTimeout(() => { if (view.stage !== 'task') return; i++; render(); }, 300);
-  };
-  const tick = () => {
-    if (view.stage !== 'task' || !$('.arith')) { clearInterval(timer); document.removeEventListener('keydown', onKey); return; }
-    if (waiting) return;
-    const left = Math.max(0, limit - (performance.now() - shownAt) / 1000);
-    $('#sec').textContent = left.toFixed(1); $('#bar').style.width = `${100 * left / limit}%`;
-    if (left <= 0) pick(null);
+    queueAnswer({ question_id: items[i].id, choice: j + 1, rt_ms: Math.round(performance.now() - shownAt), client_iso: new Date().toISOString() });
+    $$('.choices4 button').forEach((b, k) => { b.disabled = true; if (k === j) b.classList.add('sel'); });
+    setTimeout(() => { if (view.stage !== 'task') return; i++; render(); }, 200);
   };
   const onKey = e => { if (!e.repeat && /^[1-4]$/.test(e.key)) pick(Number(e.key) - 1); };
   document.addEventListener('keydown', onKey);
-  timer = setInterval(tick, 50);
+  const timer = setInterval(() => {
+    if (view.stage !== 'task' || !$('.arith')) { clearInterval(timer); document.removeEventListener('keydown', onKey); }
+  }, 300);
   render();
 }
 poll();

@@ -67,10 +67,10 @@ def list_serial_ports() -> list[dict[str, str]]:
 DEFAULTS: dict[str, Any] = {
     "sheets_url": "",
     "target_ratio_percent": 70.0,   # IRB: target = 70 % of the baseline rate
-    "min_angle": -10.0,             # maximum expansion (negative = expand)
+    "min_angle": -40.0,             # maximum expansion (negative = expand); 2026-12 pilot setting
     "max_angle": 0.0,
-    "light_base": 40.0,             # steady brightness (%) when the light is not guiding
-    "light_min": 10.0,
+    "light_base": 60.0,             # steady brightness (%) when the light is not guiding (Static)
+    "light_min": 40.0,
     "light_max": 100.0,
     "baseline_seconds": 300,
     "task_seconds": 300,
@@ -872,10 +872,10 @@ class Session:
         }
         if d["stage"] == "task":
             task_set = self._set(d["task_sets"][d["block_index"]])
-            if task_set.get("type") == "arith":  # answers go along: the participant sees right/wrong at once
-                view["task"] = {"type": "arith", "items": task_set.get("items", []), "answered": list(self.answers),
-                                "time_limit_s": task_set.get("time_limit_s", 25),
-                                "target_accuracy": task_set.get("target_accuracy", 85)}
+            if task_set.get("type") == "arith":  # untimed, no feedback: the answer key stays on the server
+                view["task"] = {"type": "arith", "answered": list(self.answers),
+                                "items": [{"id": it["id"], "q": it["q"], "options": it["options"]}
+                                          for it in task_set.get("items", [])]}
                 return view
             view["task"] = {
                 "passages": [{"id": p["id"], "title": p.get("title", ""), "text": p["text"],

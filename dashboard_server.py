@@ -627,7 +627,7 @@ class ExperimentController:
         self.output_parent = results_root
         self.cloud = CloudSync(results_root / "_cloud", lambda: self.settings.get("sheets_url"))
         self.session = Session(self, results_root, self.cloud,
-                               tasks_path or Path(__file__).resolve().parent / "tasks" / "reading_sets.json")
+                               tasks_path or Path(__file__).resolve().parent / "tasks" / "arith_sets.json")
         self.signal_lost = False
         self.seconds: list[dict[str, Any]] = []
         self.last_seconds: list[dict[str, Any]] = []

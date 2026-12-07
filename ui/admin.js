@@ -103,7 +103,7 @@ $$('#kindMode button').forEach(b => b.addEventListener('click', () => {
   $('#orderField').hidden = sessKind === 'tasktest'; $('#kindHint').hidden = sessKind !== 'tasktest';
   const sets = S?.session?.test_sets || [];
   $('#kindHint').textContent = sets.length
-    ? `사전·사후 설문 없이 베이스라인 → ${sets.map(s => `${s.title}(${s.questions}문항)`).join(' · ')}를 무작위 순서로 진행합니다. TILO는 Static. 과제마다 설문이 나옵니다. 저장: results\\_tasktest`
+    ? `사전·사후 설문 없이 베이스라인 → ${sets.map(s => `${s.title}(${s.questions}문항)`).join(' · ')}${sets.length > 1 ? '를 무작위 순서로' : '을'} 진행합니다. TILO는 Static. 과제마다 설문이 나옵니다. 저장: results\\_tasktest`
     : 'tasks/task_test_sets.json에 과제가 없습니다.';
   setText('#sessionStart', sessKind === 'tasktest' ? '과제 테스트 시작 · 장치 연결로' : '세션 시작 · 사전 설문 띄우기');
 }));
@@ -451,7 +451,7 @@ function renderSplit(st, sess, stage, cond) {
       + tile('TILO 각도', `${fmt(S.angle_deg, 1)}°`) + tile('조명', `${fmt(S.light.level, 0)}%`)
       + tile('목표 호흡수', fmt(S.target_rr, 2)) + tile('신호', S.signal_lost ? '끊김 있음' : '정상');
     actions = '<button class="btn ghost danger" data-act="block_abort">블록 중단</button>';
-    hint = t.total_questions && t.answered >= t.total_questions ? '준비된 문항을 모두 풀었습니다. 정식 실험 전 지문을 더 넣어 주세요.' : '';
+    hint = t.total_questions && t.answered >= t.total_questions ? '준비된 문항을 모두 풀었습니다. 정식 실험 전 문항을 더 넣어 주세요.' : '';
   } else if (stage === 'block_survey') {
     title = `${n}번째 ${U} 설문`; sub = '참가자가 스트레스·작업부하 설문에 응답하고 있습니다. 제출하면 휴식으로 넘어갑니다.';
     tiles = blockTiles(sess.blocks[sess.block_index]);
