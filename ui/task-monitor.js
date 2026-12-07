@@ -146,6 +146,8 @@ const taskMonitor = (() => {
     const baseline = stage === 'baseline';
     duration = Math.max(1, baseline ? settings.baseline_seconds : settings.task_seconds);
     bump('#tmRR',fmt(checks.respiration_rate ? sensor.respiration_rate : null));
+    const base = session.baseline_rr, live = checks.respiration_rate ? sensor.respiration_rate : null;
+    setText('#tmBase', base != null ? '베이스라인 '+fmt(base) : '');
     bump('#tmHR',fmt(checks.hr ? sensor.hr : null,0));
     bump('#tmEDA',fmt(checks.eda ? sensor.eda : null,3));
     const quality = state.signal_lost ? 'LOST' : checks.sensors_ok ? 'GOOD' : 'WAIT';
@@ -167,8 +169,15 @@ const taskMonitor = (() => {
     const stopped = session.blocks[session.block_index]?.status === 'aborted';
     setText('#tmTaskLabel', baseline ? 'Time' : stage === 'post_survey' ? '사후 설문' : '과제 '+n+' / '+nb);
     const restOver = rest && session.remaining_s === 0;
-    setText('#tmSub', baseline ? '자연 호흡 · 말하지 않기' : rest ? (restOver ? '안정되면 대기 종료' : '휴식 · 기본 1분')
+    // during rest: how far the live rate is from this participant's baseline (within 10 % counts as recovered)
+    const diff = rest && base != null && live != null ? live - base : null;
+    const calm = diff != null && Math.abs(diff) <= base * 0.1;
+    setText('#tmSub', baseline ? '자연 호흡 · 말하지 않기'
+      : rest ? (diff != null ? '베이스라인 대비 '+(diff >= 0 ? '+' : '')+fmt(diff)+' bpm'+(calm ? ' · 회복' : '')
+                             : restOver ? '안정되면 대기 종료' : '휴식 · 기본 1분')
       : armed ? '참가자가 과제 시작을 누르면 시작' : stage === 'post_survey' ? '' : name || '');
+    $('#tmSub').classList.toggle('calm', diff != null && calm);
+    $('#tmSub').classList.toggle('high', diff != null && !calm);
     const remaining = running || rest ? session.remaining_s : null;   // timer off during survey
     setText('#tmTime', remaining != null ? clock(remaining) : armed ? clock(settings.task_seconds) : '—');
     const dial = $('.tm-dial');

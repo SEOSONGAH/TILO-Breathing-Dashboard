@@ -50,6 +50,9 @@ body.task-live .logo{display:block}
 /* ── metric cards ── */
 .tm-metrics>div{transition:background .3s,box-shadow .3s}
 .tm-metrics span em{font-style:normal;font-size:10px;color:#9aa49f;margin-left:5px}
+.tm-metrics span b{float:right;font-weight:600;font-size:12px;color:#2f3a35;background:#e6e9e3;border-radius:8px;padding:1px 7px}
+.tm-metrics span b:empty{display:none}
+#tmSub.calm{color:#17794a;font-weight:600}#tmSub.high{color:#a65d00;font-weight:600}
 .tm-metrics strong{display:inline-block;transform-origin:left bottom}
 .tm-metrics strong.tick{animation:tm-tick .45s ease-out}
 @keyframes tm-tick{0%{opacity:.45;transform:translateY(3px)}100%{opacity:1;transform:none}}

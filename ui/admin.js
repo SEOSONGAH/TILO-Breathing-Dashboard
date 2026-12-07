@@ -270,7 +270,7 @@ function blockNeeds(cond) {
   const miss = [];
   if (!S.checks.sensors_ok) miss.push('센서 신호');
   if (cond?.includes('Motion') && !S.motor.connected) miss.push('모터');
-  if (cond?.includes('Light') && !S.light.connected) miss.push('조명');
+  if (!S.light.connected) miss.push('조명');  // Static too: it holds the steady light level
   return miss;
 }
 /* test participant ID: one button walks the session forward, the view follows the stage */
@@ -458,9 +458,14 @@ function renderSplit(st, sess, stage, cond) {
   } else if (stage === 'rest') {
     const over = sess.remaining_s === 0;
     title = '휴식 중'; sub = `다음 ${U}: ${NAME} · 참가자의 불편감을 구두로 확인해 주세요.`;
-    tiles = blockTiles(sess.blocks[sess.block_index - 1]);
+    const live = S.checks.respiration_rate ? S.sensor.respiration_rate : null, base = sess.baseline_rr;
+    const diff = live != null && base != null ? live - base : null;
+    tiles = tile('현재 호흡수', `${fmt(live)} bpm`) + tile('베이스라인', `${fmt(base)} bpm`)
+      + tile('베이스라인 대비', diff != null ? `${diff >= 0 ? '+' : ''}${fmt(diff)} bpm` : '–')
+      + tile('직전 과제 평균', `${fmt(sess.blocks[sess.block_index - 1]?.physio?.mean_rr_bpm)} bpm`);
     actions = '<button class="btn primary" data-act="rest_end">대기 종료</button>';
-    hint = over ? '기본 휴식 1분이 지났습니다. 참가자가 안정되면 대기 종료를 누르세요.' : '기본 휴식은 1분입니다. 더 쉬어도 되고, 대기 종료를 누르면 START가 켜집니다.';
+    hint = (over ? '기본 휴식 1분이 지났습니다. 참가자가 안정되면 대기 종료를 누르세요.' : '기본 휴식은 1분입니다. 더 쉬어도 되고, 대기 종료를 누르면 START가 켜집니다.')
+      + ' 호흡수가 베이스라인 ±10% 안으로 돌아오면 회복으로 봅니다.';
   } else if (stage === 'task_ready') {
     title = `${n}번째 ${U} · 참가자 시작 대기`; sub = '참가자 화면에 과제 시작 버튼이 떠 있습니다. 참가자가 누르면 기록과 TILO가 함께 시작됩니다.';
     actions = '<button class="btn ghost danger" data-act="block_cancel_ready">취소</button>';

@@ -725,7 +725,8 @@ class ExperimentController:
     def prepare_block(self, condition: str, session_name: str) -> None:
         if condition not in VALID_CONDITIONS:
             raise ValueError("Invalid condition")
-        if condition in {"Light", "Light+Motion"} and not self.light.connected and not self.test_mode:
+        # every condition needs the light: Static holds it at light_base; unconnected, the board runs on its own
+        if not self.light.connected and not self.test_mode:
             raise RuntimeError("조명(Arduino)을 먼저 연결하세요")
         self.config.condition = condition
         self.config.session_name = safe_name(session_name)

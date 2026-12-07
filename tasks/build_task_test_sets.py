@@ -32,11 +32,11 @@ KYUNGMIN = [[28, 47, 16], [63, -28, -14], [37, 26, 19], [82, -37, -16], [46, 29,
 
 
 def arith_item(i: int, a: int, b: int, c: int, prefix: str = "AR") -> dict:
-    """Same rendering and options as 경민's file: value a+b-c, options rotated by i % 4."""
+    """경민's options [v-10, v, v+10, v+4], in a fixed random order per problem (seeded by its id) so the
+    answer position has no pattern (rotating by i % 4 made the key repeat 2, 1, 4, 3) yet is the same for everyone."""
     v = a + b - c
     opts = [v - 10, v, v + 10, v + 4]
-    shift = i % 4
-    opts = opts[shift:] + opts[:shift]
+    random.Random(f"{prefix}{i + 1:03d}").shuffle(opts)
     text = f"{a} {'−' if b < 0 else '+'} {abs(b)} {'+' if c < 0 else '−'} {abs(c)}"
     return {"id": f"{prefix}{i + 1:03d}", "q": text, "options": [str(o) for o in opts], "answer": opts.index(v) + 1}
 
