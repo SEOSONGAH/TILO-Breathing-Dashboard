@@ -410,13 +410,18 @@ class LightController:
 # --------------------------------------------------------------------------- session
 
 class Session:
-    """One participant's run: pre-survey → baseline → 4 × (task → survey → rest) → post-survey."""
+    """One participant's run: pre-survey → baseline → 4 × (task → survey → rest) → post-survey.
+
+    kind "tasktest" (과제 테스트) compares the tasks themselves: no pre/post survey, baseline, then one
+    block per set in tasks/task_test_sets.json (TILO Static, order shuffled) with the block survey after each.
+    """
 
     def __init__(self, controller: Any, results_root: Path, cloud: CloudSync, tasks_path: Path):
         self.c = controller
         self.root = results_root
         self.cloud = cloud
         self.sets = self._load_tasks(tasks_path)
+        self.test_sets = self._load_tasks(tasks_path.with_name("task_test_sets.json"))
         self.d: dict[str, Any] | None = None
         self.answers: dict[str, dict[str, Any]] = {}
 
@@ -441,8 +446,17 @@ class Session:
     def is_test(self) -> bool:
         return bool(self.d and self.d.get("test"))
 
+    @property
+    def kind(self) -> str:
+        return (self.d or {}).get("kind", "main")
+
+    def _set(self, set_id: str) -> dict[str, Any]:
+        return self.sets.get(set_id) or self.test_sets.get(set_id) or {}
+
     def _send(self, sheet: str, rows: list[dict[str, Any]]) -> None:
         """Queue rows for Google Sheets; a rehearsal session goes to its own "test_*" tabs."""
+        if self.kind == "tasktest":
+            sheet, rows = f"tasktest_{sheet}", [{**r, "kind": "tasktest"} for r in rows]
         if self.is_test:
             sheet, rows = f"test_{sheet}", [{**r, "test": True} for r in rows]
         self.cloud.enqueue(sheet, rows)
@@ -468,7 +482,7 @@ class Session:
         return self.d["blocks"][self.d["block_index"]]
 
     # -- lifecycle
-    def start(self, participant: str, order: list[str] | None = None) -> None:
+    def start(self, participant: str, order: list[str] | None = None, kind: str = "main") -> None:
         pid = safe_id(participant)
         if not pid:
             raise ValueError("참가자 ID를 입력하세요 (예: P01)")
@@ -476,10 +490,14 @@ class Session:
             raise RuntimeError(f"{self.d['participant']} 세션이 진행 중입니다. 먼저 종료하세요")
         if self.c.mode != "idle":
             raise RuntimeError("진행 중인 측정/제어를 먼저 끝내세요")
+        if kind not in {"main", "tasktest"}:
+            raise ValueError("알 수 없는 세션 종류입니다")
+        if kind == "tasktest" and not self.test_sets:
+            raise RuntimeError("tasks/task_test_sets.json에 과제가 없습니다")
         test_id = safe_id(self.c.settings.get("test_participant_id"))
         is_test = bool(test_id) and pid.upper() == test_id.upper()
         path = self.root / pid / "session.json"
-        if path.exists() and not is_test:
+        if path.exists() and not is_test and kind == "main":
             old = json.loads(path.read_text(encoding="utf-8"))
             if old.get("ended"):
                 raise RuntimeError(f"{pid}은(는) 이미 종료된 ID입니다. 다른 ID를 쓰세요")
@@ -496,32 +514,45 @@ class Session:
             self._stage(old["stage"])
             self.c.notice = f"{pid} 세션을 이어서 진행합니다"
             return
-        if order:
+        stage0, task_sets = "pre_survey", None
+        if kind == "tasktest":  # one block per test set, shuffled; TILO stays Static
+            task_sets = list(self.test_sets)
+            random.shuffle(task_sets)
+            order, order_source, stage0 = ["Static"] * len(task_sets), "random", "setup"
+        elif order:
             if sorted(order) != sorted(CONDITIONS):
                 raise ValueError("조건 순서는 네 조건을 한 번씩 포함해야 합니다")
             order_source = "manual"
         else:
             order, order_source = random.sample(CONDITIONS, 4), "random"
-        set_ids = list(self.sets) or ["none"]
-        random.shuffle(set_ids)
+        if task_sets is None:
+            set_ids = list(self.sets) or ["none"]
+            random.shuffle(set_ids)
+            task_sets = [set_ids[i % len(set_ids)] for i in range(len(order))]
         self.d = {
-            "participant": pid, "created_at": now_iso(), "ended": "",
-            "order": order, "order_source": order_source,
-            "task_sets": [set_ids[i % len(set_ids)] for i in range(4)],
-            "block_index": 0, "stage": "pre_survey", "stage_started": time.time(),
+            "participant": pid, "created_at": now_iso(), "ended": "", "kind": kind,
+            "order": order, "order_source": order_source, "task_sets": task_sets,
+            "block_index": 0, "stage": stage0, "stage_started": time.time(),
             "blocks": [{"condition": c, "status": "pending"} for c in order],
-            "surveys": {"pre": False, "block": [False] * 4, "post": False},
+            "surveys": {"pre": kind == "tasktest", "block": [False] * len(order), "post": kind == "tasktest"},
             "submissions": [], "baseline_rr": None, "target_rr": None,
             "simulated": bool(self.c.simulated) or is_test,
         }
+        stamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
         if is_test:  # every rehearsal gets a fresh folder; it never resumes or touches real IDs
-            self.d.update(test=True, dir_name=f"_test/{pid}_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}")
+            self.d.update(test=True, dir_name=f"_test/{pid}_{stamp}")
+        if kind == "tasktest":  # task comparison runs never mix with the main study's folders
+            self.d["dir_name"] = f"{'_test/' if is_test else ''}_tasktest/{pid}_{stamp}"
         self.answers = {}
         self.c.set_test_mode(is_test)
         self.c.adopt_session(self.dir, pid, None)
-        self._stage("pre_survey")
-        self.c.notice = (f"테스트 세션 시작 ({pid}) · 임의 데이터로 측정하고 시트의 test_ 탭에 기록합니다" if is_test
-                         else f"{pid} 세션 시작 · 참가자 화면에 사전 설문이 표시됩니다")
+        self._stage(stage0)
+        if kind == "tasktest":
+            names = " → ".join(self._set(s).get("title", s) for s in task_sets)
+            self.c.notice = f"과제 테스트 시작 ({pid}) · {names} · 사전 설문 없이 장치 연결로 넘어갑니다"
+        else:
+            self.c.notice = (f"테스트 세션 시작 ({pid}) · 임의 데이터로 측정하고 시트의 test_ 탭에 기록합니다" if is_test
+                             else f"{pid} 세션 시작 · 참가자 화면에 사전 설문이 표시됩니다")
 
     def end(self, reason: str = "completed") -> None:
         d = self._need()
@@ -532,7 +563,7 @@ class Session:
         d["ended"], d["end_reason"] = now_iso(), reason
         self._stage("done")
         self._send("sessions", [{
-            "participant": d["participant"], "created_at": d["created_at"], "ended_at": d["ended"],
+            "participant": d["participant"], "kind": self.kind, "created_at": d["created_at"], "ended_at": d["ended"],
             "end_reason": reason, "order": " > ".join(d["order"]), "order_source": d["order_source"],
             "task_sets": " > ".join(d["task_sets"]), "baseline_rr": d["baseline_rr"],
             "target_rr": d["target_rr"], "blocks_completed": sum(b["status"] == "completed" for b in d["blocks"]),
@@ -584,8 +615,8 @@ class Session:
         d = self._need()
         if d["stage"] not in {"baseline_done", "block_ready"}:
             raise RuntimeError("지금은 과제를 시작할 수 없는 단계입니다")
-        if d["block_index"] > 3:
-            raise RuntimeError("네 조건을 모두 마쳤습니다")
+        if d["block_index"] >= len(d["order"]):
+            raise RuntimeError("모든 과제를 마쳤습니다")
         idx, condition = d["block_index"], d["order"][d["block_index"]]
         self.c.prepare_block(condition, f"{d['participant']}_b{idx + 1}_{condition.replace('+', '')}")
         self.c.check_test_ready()  # devices / BioSync problems show up on the admin screen, not the participant's
@@ -649,9 +680,12 @@ class Session:
 
     def _questions(self, set_id: str) -> dict[str, dict[str, Any]]:
         out = {}
-        for passage in self.sets.get(set_id, {}).get("passages", []):
+        task_set = self._set(set_id)
+        for passage in task_set.get("passages", []):
             for q in passage.get("questions", []):
                 out[str(q["id"])] = q
+        for item in task_set.get("items", []):  # arithmetic: one problem per item
+            out[str(item["id"])] = item
         return out
 
     def _task_summary(self, set_id: str) -> dict[str, Any]:
@@ -675,6 +709,10 @@ class Session:
                   "elapsed_s": round(time.time() - d["stage_started"], 3)}
         if payload.get("auto_filled"):
             record["auto_filled"] = True
+        if payload.get("timeout"):  # arithmetic item not answered within its limit (choice 0)
+            record["timeout"] = True
+        if payload.get("limit_s") is not None:
+            record["limit_s"] = payload.get("limit_s")
         self.answers[qid] = record
         append_jsonl(Path(self._block()["dir"]) / "task_answers.jsonl", record)
 
@@ -694,7 +732,7 @@ class Session:
             idx = d["block_index"]
             if d["stage"] != "block_survey":
                 raise RuntimeError("지금은 조건 설문 단계가 아닙니다")
-            record.update(block=idx + 1, condition=d["order"][idx])
+            record.update(block=idx + 1, condition=d["order"][idx], task_set=d["task_sets"][idx])
         if kind == "pre":
             try:
                 record["pss_total"] = sum(
@@ -711,8 +749,8 @@ class Session:
             self._stage("setup") if d["stage"] == "pre_survey" else self._save()
         elif kind == "block":
             d["surveys"]["block"][idx] = True
-            if idx >= 3:
-                self._stage("post_survey")
+            if idx >= len(d["order"]) - 1:
+                self._stage("finished" if self.kind == "tasktest" else "post_survey")
             else:
                 d["block_index"] = idx + 1
                 self._stage("rest")
@@ -801,31 +839,44 @@ class Session:
     def admin_view(self) -> dict[str, Any]:
         d = self.d
         if d is None:
-            return {"active": False, "task_sets_available": len(self.sets)}
-        return {
+            return {"active": False, "task_sets_available": len(self.sets), "test_sets": self._test_set_list()}
+        n = len(d["order"])
+        return {"kind": self.kind, "n_blocks": n, "test_sets": self._test_set_list(),
+            "labels": [self._set(s).get("title", s) for s in d["task_sets"]] if self.kind == "tasktest" else None,
             "active": self.active, "participant": d["participant"], "stage": d["stage"], "test": self.is_test,
             "stage_elapsed": time.time() - d["stage_started"], "remaining_s": self._remaining(),
             "order": d["order"], "order_source": d["order_source"], "block_index": d["block_index"],
             "blocks": [{"condition": b["condition"], "status": b["status"], "task": b.get("task"),
                         "physio": b.get("physio")} for b in d["blocks"]],
             "surveys": d["surveys"], "baseline_rr": d["baseline_rr"], "target_rr": d["target_rr"],
-            "task": self._task_summary(d["task_sets"][min(d["block_index"], 3)]) if d["stage"] == "task" else None,
+            "task": self._task_summary(d["task_sets"][min(d["block_index"], n - 1)]) if d["stage"] == "task" else None,
             "dir": str(self.dir), "ended": d.get("ended", ""), "task_sets_available": len(self.sets),
             "rest_after_s": [b.get("rest_after_s") for b in d["blocks"]],
         }
+
+    def _test_set_list(self) -> list[dict[str, Any]]:
+        return [{"id": k, "title": s.get("title", k), "type": s.get("type", "reading"),
+                 "questions": len(self._questions(k))} for k, s in self.test_sets.items()]
 
     def participant_view(self) -> dict[str, Any]:
         d = self.d
         if d is None:
             return {"ok": True, "stage": "waiting"}
+        cur = self._set(d["task_sets"][min(d["block_index"], len(d["order"]) - 1)])
         view: dict[str, Any] = {
-            "ok": True, "stage": d["stage"], "participant": d["participant"],
-            "block": d["block_index"] + 1, "n_blocks": 4, "remaining_s": self._remaining(),
+            "ok": True, "stage": d["stage"], "participant": d["participant"], "kind": self.kind,
+            "task_type": cur.get("type", "reading"), "task_intro": cur.get("intro", ""),
+            "block": d["block_index"] + 1, "n_blocks": len(d["order"]), "remaining_s": self._remaining(),
             "stage_id": f"{d['participant']}:{d['stage']}:{d['block_index']}:{int(d['stage_started'])}",
             "task_minutes": round(self.c.settings.get("task_seconds") / 60, 1),
         }
         if d["stage"] == "task":
-            task_set = self.sets.get(d["task_sets"][d["block_index"]], {})
+            task_set = self._set(d["task_sets"][d["block_index"]])
+            if task_set.get("type") == "arith":  # answers go along: the participant sees right/wrong at once
+                view["task"] = {"type": "arith", "items": task_set.get("items", []), "answered": list(self.answers),
+                                "time_limit_s": task_set.get("time_limit_s", 25),
+                                "target_accuracy": task_set.get("target_accuracy", 85)}
+                return view
             view["task"] = {
                 "passages": [{"id": p["id"], "title": p.get("title", ""), "text": p["text"],
                               "questions": [{"id": q["id"], "q": q["q"], "options": q["options"]}

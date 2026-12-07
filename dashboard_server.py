@@ -1424,7 +1424,8 @@ async def handle_command(controller: ExperimentController, message: str) -> None
         controller.notice = "Google Sheets 연결 확인 완료"
     elif command == "session_start":
         with controller.lock:
-            controller.session.start(str(payload.get("participant", "")), payload.get("order") or None)
+            controller.session.start(str(payload.get("participant", "")), payload.get("order") or None,
+                                     str(payload.get("kind") or "main"))
     elif command == "session_end":
         with controller.lock:
             controller.session.end(str(payload.get("reason", "completed")))

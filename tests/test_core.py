@@ -208,6 +208,65 @@ class CoreTests(unittest.TestCase):
             finally:
                 c.close()
 
+    def test_task_test_session(self):
+        """과제 테스트: no pre/post survey, one Static block per test set, its own folder and Sheets tabs."""
+        import json
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            c = ExperimentController(root / "rec", root / "results", simulation=True, simulate_sensors=True)
+            c.settings.data.update(baseline_seconds=1, task_seconds=60, rest_seconds=0)
+            s = c.session
+            try:
+                sets = list(s.test_sets)
+                self.assertIn("ARITH", sets)
+                self.assertIn("WIKI", sets)
+                with c.lock:
+                    s.start("t01", kind="tasktest")
+                    self.assertEqual(s.d["stage"], "setup")
+                    self.assertEqual(sorted(s.d["task_sets"]), sorted(sets))
+                    self.assertEqual(s.d["order"], ["Static"] * len(sets))
+                time.sleep(1.2)
+                with c.lock:
+                    s.begin_baseline()
+                end = time.time() + 8
+                while s.d["stage"] != "baseline_done" and time.time() < end:
+                    time.sleep(0.05)
+                self.assertEqual(s.d["stage"], "baseline_done")
+                for block, set_id in enumerate(list(s.d["task_sets"])):
+                    with c.lock:
+                        s.begin_block()
+                        s.start_task()
+                        view = s.participant_view()
+                        self.assertEqual(view["n_blocks"], len(sets))
+                        if set_id == "ARITH":
+                            item = view["task"]["items"][0]
+                            s.answer({"question_id": item["id"], "choice": item["answer"], "limit_s": 25})
+                            s.answer({"question_id": view["task"]["items"][1]["id"], "choice": 0, "timeout": True})
+                            self.assertEqual(s.admin_view()["task"]["correct"], 1)
+                        else:
+                            q = view["task"]["passages"][0]["questions"][0]
+                            s.answer({"question_id": q["id"], "choice": 1})
+                        s.end_block("timeout")
+                        s.submit_survey({"kind": "block", "submission_id": f"b{block}", "answers": {"stress": 4}})
+                        if block < len(sets) - 1:
+                            self.assertEqual(s.d["stage"], "rest")
+                            s.end_rest()
+                with c.lock:
+                    self.assertEqual(s.d["stage"], "finished")  # no post survey
+                    s.end()
+                dirs = list((root / "results" / "_tasktest").iterdir())
+                self.assertEqual(len(dirs), 1)
+                surveys = [json.loads(x) for x in (dirs[0] / "surveys.jsonl").read_text(encoding="utf-8").splitlines()]
+                self.assertEqual([r["task_set"] for r in surveys], s.d["task_sets"])
+                outbox = [json.loads(p.read_text(encoding="utf-8")) for p in (root / "results" / "_cloud" / "outbox").glob("*.json")]
+                self.assertTrue(outbox and all(o["sheet"].startswith("tasktest_") for o in outbox))
+                with c.lock:  # the same ID can run again: every task test gets a fresh folder
+                    s.start("t01", kind="tasktest")
+                    s.end("aborted")
+            finally:
+                c.close()
+
     def test_live_biosync_session(self):
         """Fake a recording by the modified BioSync: Zephyr CSVs + e4/live_status.json."""
         import csv

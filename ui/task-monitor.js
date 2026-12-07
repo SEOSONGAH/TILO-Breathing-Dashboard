@@ -163,9 +163,9 @@ const taskMonitor = (() => {
     setText('#tmStage', baseline ? '측정 중' : running ? '과제 진행 중' : survey ? '설문 중'
       : armed ? '참가자 시작 대기' : rest ? '휴식 중' : '대기 중');
     const n = session.block_index + 1;
-    const name = KO[session.order[session.block_index]];
+    const name = nameOf(session, session.block_index), nb = session.order.length;
     const stopped = session.blocks[session.block_index]?.status === 'aborted';
-    setText('#tmTaskLabel', baseline ? 'Time' : stage === 'post_survey' ? '사후 설문' : '과제 '+n+' / 4');
+    setText('#tmTaskLabel', baseline ? 'Time' : stage === 'post_survey' ? '사후 설문' : '과제 '+n+' / '+nb);
     const restOver = rest && session.remaining_s === 0;
     setText('#tmSub', baseline ? '자연 호흡 · 말하지 않기' : rest ? (restOver ? '안정되면 대기 종료' : '휴식 · 기본 1분')
       : armed ? '참가자가 과제 시작을 누르면 시작' : stage === 'post_survey' ? '' : name || '');
@@ -195,9 +195,9 @@ const taskMonitor = (() => {
       const position = waiting ? Math.max(0, session.block_index - 0.5) : session.block_index;
       const progress = position / Math.max(1, session.order.length - 1);
       $('#tmOrder').style.setProperty('--progress', (100 * progress) + '%');
-      once($('#tmOrder'),session.order.join()+session.block_index+stage,session.order.map((c,i) =>
-        '<li title="'+(i+1)+' / 4 · '+KO[c]+'" aria-label="'+(i+1)+' / 4 · '+KO[c]+'" '+
-        (i===session.block_index?(waiting?'class="upcoming"':'aria-current="step"'):i<session.block_index?'class="complete"':'')+'>'+symbols[c]+'</li>').join(''));
+      once($('#tmOrder'),session.order.join()+session.labels+session.block_index+stage,session.order.map((c,i) =>
+        '<li title="'+(i+1)+' / '+nb+' · '+nameOf(session,i)+'" aria-label="'+(i+1)+' / '+nb+' · '+nameOf(session,i)+'" '+
+        (i===session.block_index?(waiting?'class="upcoming"':'aria-current="step"'):i<session.block_index?'class="complete"':'')+'>'+(isTT(session) ? String(nameOf(session,i)).slice(0,2) : symbols[c])+'</li>').join(''));
     }
     const signature = revision+'/'+duration+'/'+hoverX;
     if (lastPaint !== signature) { draw(); lastPaint = signature; }

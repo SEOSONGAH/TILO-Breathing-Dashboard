@@ -60,6 +60,19 @@ Windows 10/11. **새 PC에서는 처음 한 번 `install.bat`** 을 더블클릭
 - 저장: `results/_test/0000_<시각>/`(매번 새 폴더). Google Sheets는 `test_pre_survey`, `test_blocks`, `test_physio_1hz` 처럼 **`test_` 탭에 따로** 올라가고 행마다 `test: true`가 붙습니다. 실제 참가자 탭은 건드리지 않습니다.
 - 실제 ID(P01…)에서는 건너뛰기 버튼이 나오지 않고 서버도 거부합니다.
 
+## 과제 테스트 (과제 난이도 비교)
+
+User Eval 1단계에서 **세션 종류 → 과제 테스트**를 고르고 ID를 넣어 시작합니다. 본실험과 같은 화면·같은 측정으로 진행하되 다음이 다릅니다.
+
+- 사전·사후 설문이 없습니다. 장치 연결 → 베이스라인 → 과제 세 개(무작위 순서, 각 `task_seconds`) → 과제마다 스트레스·NASA-TLX 설문 → 휴식(대기 종료) 순서입니다.
+- TILO는 모든 과제에서 **Static**입니다(모터·조명 없이도 진행 가능). 센서와 BioSync는 본실험처럼 필요합니다.
+- 과제는 `tasks/task_test_sets.json`에서 읽습니다. 직접 고치지 말고 `tasks/build_task_test_sets.py`를 고친 뒤 `.venv\Scripts\python.exe tasks\build_task_test_sets.py`로 다시 만드세요.
+  - **암산 과제**: 경민 님 `arithmetic_adaptive_25sec.html` 규칙 그대로입니다. 두 자리 수 세 개 덧셈·뺄셈, 4지선다(키보드 1~4), 처음 제한시간 25초, 3연속 정답이면 ×0.9, 3연속 오답·시간 초과면 ×1.1, 정답/오답 피드백과 현재 정답률(목표 85%) 표시. 처음 20문항은 원본과 같고, 이어지는 280문항은 같은 형식을 고정 시드로 만든 것이라 모든 참가자가 같은 순서로 풉니다. 시간 초과는 `choice: 0, timeout: true`로 기록됩니다.
+  - **독해 과제 (어려움)**: 한국어 위키백과 알찬 글 「주계열」(CC BY-SA 4.0)을 줄여 고친 과학 지문 한 편과 20문항(추론 문항 위주)입니다.
+  - **메일 과제**: `tasks/email_set.json`(독해 세트와 같은 형식)을 넣고 위 스크립트를 다시 실행하면 세 번째 과제로 들어갑니다.
+- 저장: `results/_tasktest/<ID>_<시각>/`(매번 새 폴더, 본실험 ID와 섞이지 않음). Google Sheets는 `tasktest_blocks`, `tasktest_task_answers`, `tasktest_block_survey`처럼 **`tasktest_` 탭**으로 올라갑니다. 설문 행에는 `task_set`(ARITH / WIKI / EMAIL)이 붙습니다.
+- 테스트 ID `0000`으로 시작하면 임의 센서 값과 건너뛰기 버튼으로 리허설할 수 있습니다(저장은 `results/_test/_tasktest/`).
+
 ## Pilot (후보 설정 비교)
 
 Tilo Control → **Pilot**. 참가자 ID로 시작 → 장치 연결 → 베이스라인 측정(또는 직접 입력) → 후보 설정(움직임 각도, 빛 밝기 범위)을 하나씩 ▶ 재생 → 끝나면 눈에 띔·편안함·방해감(1–7)과 메모를 입력합니다.

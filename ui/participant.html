@@ -49,6 +49,20 @@
   .mcq label { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; margin-top: 8px; cursor: pointer; font-size: 16px; line-height: 1.5; }
   .mcq input { margin-top: 4px; accent-color: var(--ink); }
   .mcq label:has(input:checked) { border-color: var(--ink); background: #f1f3f7; }
+  .arith { width: 100%; max-width: 620px; margin: auto; text-align: center; }
+  .arith .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; }
+  .arith .bar { height: 8px; border-radius: 99px; background: #e3e5ea; overflow: hidden; margin: 10px 0 0; }
+  .arith .bar i { display: block; height: 100%; background: var(--ink); width: 100%; }
+  .arith .sum { font-size: 64px; font-weight: 700; letter-spacing: .02em; margin: 54px 0 40px; font-variant-numeric: tabular-nums; }
+  .arith .choices4 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .arith .choices4 button { height: 84px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; font-size: 30px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .arith .choices4 button small { font-size: 15px; color: var(--muted); font-weight: 500; margin-right: 10px; }
+  .arith .choices4 button:disabled { cursor: default; }
+  .arith .choices4 button.ok { background: #e7f5ec; border-color: #2e8b57; }
+  .arith .choices4 button.no { background: #fdecec; border-color: #d9534f; }
+  .arith .fb { height: 44px; font-size: 22px; font-weight: 700; margin: 22px 0 6px; }
+  .arith .fb.ok { color: #2e8b57; } .arith .fb.no { color: #d9534f; }
+  .arith .acc { display: flex; justify-content: space-between; font-size: 17px; background: #fff; border-radius: 14px; padding: 14px 18px; }
   .net { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #b3261e; background: #fff; padding: 6px 12px; border-radius: 999px; }
   @media (max-width: 900px) { .task { grid-template-columns: 1fr; } .scale .end { width: 64px; } }
 </style>
@@ -136,6 +150,10 @@ function paint() {
   if (shownId === id) return;                       // keep the participant's inputs untouched
   const from = shownStage; shownId = id; shownStage = stage; window.scrollTo(0, 0); app.oninput = app.onchange = null;
   if (stage === 'pre_survey') return form('pre', id);
+  if (view.kind === 'tasktest' && stage === 'baseline_done')
+    return void (app.innerHTML = message('잠시 기다려 주세요', '곧 과제가 시작됩니다.<br>세 가지 과제를 차례로 하며, 과제마다 짧은 설문에 답합니다.'));
+  if (view.kind === 'tasktest' && stage === 'finished')
+    return void (app.innerHTML = message('모든 과제가 끝났습니다', '참여해 주셔서 감사합니다.<br>연구자의 안내를 기다려 주세요.'));
   if (stage === 'block_survey') {
     if (from !== 'task') return form('block', id);
     app.innerHTML = message('과제 시간이 끝났습니다', '수고하셨습니다. 잠시 후 방금 과제에 대한 설문이 나옵니다.');
@@ -160,8 +178,9 @@ function paint() {
 
 /* ───── task start (the participant decides when to begin) ───── */
 function taskReady(id) {
+  const what = view.task_intro || '지문을 읽고 문항에 답합니다.';
   app.innerHTML = `<div class="center"><h1>${view.block}번째 과제</h1>
-    <p>준비되면 아래 버튼을 눌러 시작해 주세요.<br>${view.task_minutes}분 동안 지문을 읽고 문항에 답합니다. 시간이 되면 자동으로 끝납니다.</p>
+    <p>${esc(what)}<br>준비되면 아래 버튼을 눌러 시작해 주세요. ${view.task_minutes}분이 지나면 자동으로 끝납니다.</p>
     <button class="primary start-task">과제 시작</button><p class="msg"></p></div>`;
   const btn = $('.start-task'), msg = $('.msg');
   btn.addEventListener('click', async () => {
@@ -174,7 +193,7 @@ function taskReady(id) {
 
 /* ───── surveys ───── */
 function form(kind, id) {
-  app.innerHTML = FORMS[kind]();
+  app.innerHTML = view.kind === 'tasktest' ? FORMS[kind]().replace(/독해 과제/g, '과제') : FORMS[kind]();
   const key = `tilo.draft.${id}`, draft = store.get(key) || { submission_id: uid(), answers: {} };
   Object.entries(draft.answers).forEach(([name, value]) => {
     const num = $(`input[type=number][name="${name}"]`); if (num) { num.value = value; return; }
@@ -225,7 +244,11 @@ async function flushAnswers() {
     }
   } finally { flushing = false; }
 }
+function queueAnswer(a) {
+  const queue = store.get(PENDING) || []; queue.push(a); store.set(PENDING, queue); flushAnswers();
+}
 function startTask(id) {
+  if (view.task?.type === 'arith') return startArith();
   const passages = view.task?.passages || [], answered = new Set(view.task?.answered || []);
   let index = passages.findIndex(p => p.questions.some(q => !answered.has(q.id)));
   const show = () => {
@@ -254,6 +277,49 @@ function startTask(id) {
     btn.addEventListener('click', () => { index++; show(); });
   };
   show();
+}
+/* ───── arithmetic task (경민 arithmetic_adaptive_25sec: 4 options, limit 25 s adapting ×0.9 / ×1.1) ───── */
+function startArith() {
+  const t = view.task, items = t.items, done = new Set(t.answered || []);
+  // after a page reload: carry on from the first problem not answered yet, accuracy from this screen only
+  let i = Math.max(0, items.findIndex(it => !done.has(it.id))), limit = t.time_limit_s || 25, streak = 0;
+  let right = 0, total = 0, shownAt = 0, waiting = false, timer = 0;
+  const acc = () => total ? Math.round(100 * right / total) : 0;
+  const render = () => {
+    if (i >= items.length) { app.innerHTML = message('준비된 문제를 모두 풀었습니다', '남은 시간 동안 편안히 기다려 주세요.'); return; }
+    const it = items[i]; waiting = false; shownAt = performance.now();
+    app.innerHTML = `<div class="arith"><div class="meta"><span>문항 ${i + 1}</span><span>남은 시간 <b id="sec">${limit.toFixed(1)}</b>초</span></div>
+      <div class="bar"><i id="bar"></i></div><div class="sum">${esc(it.q)} = ?</div>
+      <div class="choices4">${it.options.map((o, j) => `<button data-j="${j}"><small>${j + 1}</small>${esc(o)}</button>`).join('')}</div>
+      <div class="fb" id="fb"></div>
+      <div class="acc"><span>현재 정답률 <b>${acc()}%</b></span><span>목표 정답률 ${t.target_accuracy || 85}%</span></div></div>`;
+    $$('.choices4 button').forEach(b => b.addEventListener('click', () => pick(Number(b.dataset.j))));
+  };
+  const pick = j => {
+    if (waiting || i >= items.length) return;
+    waiting = true;
+    const it = items[i], timeout = j === null, ok = !timeout && j + 1 === it.answer;
+    queueAnswer({ question_id: it.id, choice: timeout ? 0 : j + 1, timeout, limit_s: Math.round(limit * 100) / 100,
+                  rt_ms: Math.round(performance.now() - shownAt), client_iso: new Date().toISOString() });
+    total++; if (ok) right++;
+    const fb = $('#fb'); fb.textContent = timeout ? '시간 초과' : ok ? '정답입니다' : '오답입니다'; fb.className = `fb ${ok ? 'ok' : 'no'}`;
+    $$('.choices4 button').forEach((b, k) => { b.disabled = true; if (k === j) b.classList.add(ok ? 'ok' : 'no'); });
+    $('.acc b').textContent = `${acc()}%`;
+    streak = ok ? Math.max(0, streak) + 1 : Math.min(0, streak) - 1;
+    if (streak === 3) { limit *= 0.9; streak = 0; } else if (streak === -3) { limit *= 1.1; streak = 0; }
+    setTimeout(() => { if (view.stage !== 'task') return; i++; render(); }, 300);
+  };
+  const tick = () => {
+    if (view.stage !== 'task' || !$('.arith')) { clearInterval(timer); document.removeEventListener('keydown', onKey); return; }
+    if (waiting) return;
+    const left = Math.max(0, limit - (performance.now() - shownAt) / 1000);
+    $('#sec').textContent = left.toFixed(1); $('#bar').style.width = `${100 * left / limit}%`;
+    if (left <= 0) pick(null);
+  };
+  const onKey = e => { if (!e.repeat && /^[1-4]$/.test(e.key)) pick(Number(e.key) - 1); };
+  document.addEventListener('keydown', onKey);
+  timer = setInterval(tick, 50);
+  render();
 }
 poll();
 </script>

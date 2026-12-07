@@ -10,7 +10,12 @@ const P_URL = `${location.origin}/p`;
 
 let S = null, ws = null, connected = false;
 let view = 'home', step = 0, ctrlPage = 'menu', ctrlKind = 'motion';
-let orderMode = 'random', manualOrder = [], ctrlRatio = 70, routed = false;
+let orderMode = 'random', manualOrder = [], ctrlRatio = 70, routed = false, sessKind = 'main';
+/* block names: conditions in the main study, task names in a task test (과제 테스트) */
+const isTT = sess => sess?.kind === 'tasktest';
+const nameOf = (sess, i) => (isTT(sess) ? sess.labels?.[i] : KO[sess?.order?.[i]]) ?? '';
+const shortOf = (sess, i) => (isTT(sess) ? sess.labels?.[i] : SHORT[sess?.order?.[i]]) ?? '';
+const unitOf = sess => isTT(sess) ? '과제' : '조건';
 const history = [];
 const onceKeys = new Map();
 
@@ -92,8 +97,19 @@ function paintOrderPick() {
   }));
 }
 $('#orderReset').addEventListener('click', () => { manualOrder = []; paintOrderPick(); });
+$$('#kindMode button').forEach(b => b.addEventListener('click', () => {
+  sessKind = b.dataset.v;
+  $$('#kindMode button').forEach(x => x.classList.toggle('on', x === b));
+  $('#orderField').hidden = sessKind === 'tasktest'; $('#kindHint').hidden = sessKind !== 'tasktest';
+  const sets = S?.session?.test_sets || [];
+  $('#kindHint').textContent = sets.length
+    ? `사전·사후 설문 없이 베이스라인 → ${sets.map(s => `${s.title}(${s.questions}문항)`).join(' · ')}를 무작위 순서로 진행합니다. TILO는 Static. 과제마다 설문이 나옵니다. 저장: results\\_tasktest`
+    : 'tasks/task_test_sets.json에 과제가 없습니다.';
+  setText('#sessionStart', sessKind === 'tasktest' ? '과제 테스트 시작 · 장치 연결로' : '세션 시작 · 사전 설문 띄우기');
+}));
 $('#sessionStart').addEventListener('click', () => {
   const participant = $('#pid').value.trim().toUpperCase();
+  if (participant && sessKind === 'tasktest') return send('session_start', { participant, kind: 'tasktest' });
   if (!participant) return toast('참가자 ID를 입력하세요 (예: P01)', true);
   if (orderMode === 'manual' && manualOrder.length !== 4) return toast('네 조건의 순서를 모두 지정하세요', true);
   send('session_start', { participant, order: orderMode === 'manual' ? manualOrder : null });
@@ -328,11 +344,12 @@ function renderEval(st, sess, stage, ck) {
   $('#sessionNew').hidden = live; $('#sessionLive').hidden = !live;
   if (live) {
     $('#livePid').textContent = sess.participant; $('#pUrl').textContent = P_URL;
-    once($('#liveOrder'), sess.order.join(), sess.order.map((c, i) => `<span class="chip">${i + 1}. ${SHORT[c]}</span>`).join('') +
-      `<span class="hint" style="margin:0 0 0 6px">${sess.order_source === 'random' ? '무작위 배정' : '직접 지정'}</span>`);
+    once($('#liveOrder'), sess.order.join() + sess.labels, sess.order.map((c, i) => `<span class="chip">${i + 1}. ${shortOf(sess, i)}</span>`).join('') +
+      `<span class="hint" style="margin:0 0 0 6px">${isTT(sess) ? '과제 테스트 · 무작위 순서' : sess.order_source === 'random' ? '무작위 배정' : '직접 지정'}</span>`);
     const pre = $('#preStatus');
-    pre.textContent = sess.surveys.pre ? '제출 완료' : stage === 'pre_survey' ? '참가자 응답 중' : '미제출';
+    pre.textContent = isTT(sess) ? '생략 (과제 테스트)' : sess.surveys.pre ? '제출 완료' : stage === 'pre_survey' ? '참가자 응답 중' : '미제출';
     pre.className = `status ${sess.surveys.pre ? 'ok' : stage === 'pre_survey' ? 'warn' : 'bad'}`;
+    $('#rePre').hidden = isTT(sess);
   }
   const c = S.cloud;
   $('#cloudDot').className = `dot ${!c.configured ? '' : c.last_error ? 'warn' : 'ok'}`;
@@ -369,14 +386,14 @@ function renderEval(st, sess, stage, ck) {
   const need = cond ? blockNeeds(cond) : [];
   $('#blockStartFirst').disabled = !(sess.active && stage === 'baseline_done' && !need.length && S.mode === 'idle');
   $('#s4Hint').textContent = !sess.active ? '진행 중인 세션이 없습니다.' : sess.baseline_rr == null ? '베이스라인 측정을 먼저 마치세요.'
-    : need.length ? `첫 조건(${SHORT[cond]})에 필요: ${need.join(' · ')}` : `첫 조건은 ${KO[cond]}입니다. Start를 누르면 참가자 화면에 과제가 시작됩니다.`;
+    : need.length ? `첫 ${unitOf(sess)}(${shortOf(sess, sess.block_index)})에 필요: ${need.join(' · ')}` : `첫 ${unitOf(sess)}은 ${nameOf(sess, sess.block_index)}입니다. Start를 누르면 참가자 화면에 과제 시작 버튼이 나옵니다.`;
   renderFinish(sess, stage);
   $$('[data-track]').forEach(el => {
     el.hidden = !sess.order || (step === 2);
     if (!sess.order) return;
     const curOn = ['task', 'task_ready', 'block_survey', 'rest', 'block_ready', 'baseline_done'].includes(stage);
-    once(el, sess.order.join() + sess.block_index + stage + sess.blocks.map(b => b.status).join(), sess.order.map((cnd, i) =>
-      `<div class="node ${sess.blocks[i].status === 'completed' ? 'done' : ''} ${curOn && i === sess.block_index ? 'cur' : ''}">${SHORT[cnd]}<i></i></div>`).join(''));
+    once(el, sess.order.join() + sess.labels + sess.block_index + stage + sess.blocks.map(b => b.status).join(), sess.order.map((cnd, i) =>
+      `<div class="node ${sess.blocks[i].status === 'completed' ? 'done' : ''} ${curOn && i === sess.block_index ? 'cur' : ''}">${shortOf(sess, i)}<i></i></div>`).join(''));
   });
   if (split) renderSplit(st, sess, stage, cond);
 }
@@ -390,7 +407,7 @@ function renderFinish(sess, stage) {
   setText('#s4Title', finished ? '모든 절차 완료' : ended ? '세션 저장 완료' : '본실험 진행');
   if (!show) return;
   const c = S.cloud, dir = String(sess.dir || '');
-  setText('#finishSub', finished ? '네 조건과 사후 설문이 모두 저장되었습니다. 인터뷰를 마친 뒤 세션을 종료하세요.'
+  setText('#finishSub', finished ? (isTT(sess) ? '모든 과제와 과제별 설문이 저장되었습니다. 세션을 종료하세요.' : '네 조건과 사후 설문이 모두 저장되었습니다. 인터뷰를 마친 뒤 세션을 종료하세요.')
     : `${sess.participant || ''} 참가자의 기록이 모두 저장되었습니다.`);
   setText('#finishDir', dir.split(/[\\/]/).slice(-2).join('\\') || '–');
   $('#finishDir').title = dir;
@@ -422,41 +439,41 @@ function renderSplit(st, sess, stage, cond) {
   ring($('#ringLive'), rem != null ? rem / total : 1, rem != null ? clock(rem) : clock(st.task_seconds));
 
   let title = '', sub = '', tiles = '', actions = '', hint = '';
-  const n = (sess.block_index ?? 0) + 1;
+  const n = (sess.block_index ?? 0) + 1, U = unitOf(sess), NAME = nameOf(sess, sess.block_index);
   if (S.mode === 'baseline') {
     title = '베이스라인 측정 중'; sub = '참가자가 말하거나 움직이지 않고 자연스럽게 호흡하도록 해 주세요. 시간이 되면 자동으로 끝납니다.';
     tiles = tile('호흡수', `${fmt(S.sensor.respiration_rate)}`) + tile('심박수', fmt(S.sensor.hr, 0)) + tile('EDA', fmt(S.sensor.eda, 3)) + tile('신호', S.signal_lost ? '끊김 있음' : '정상');
     actions = '<button class="btn ghost danger" data-act="baseline_cancel">측정 취소</button>';
   } else if (stage === 'task') {
     const t = sess.task || {};
-    title = `${n}번째 조건 · ${KO[cond]}`; sub = '참가자가 독해 과제를 하고 있습니다. 시간이 되면 자동으로 끝나고 설문이 표시됩니다.';
+    title = `${n}번째 ${U} · ${NAME}`; sub = '참가자가 과제를 하고 있습니다. 시간이 되면 자동으로 끝나고 설문이 표시됩니다.';
     tiles = tile('응답 문항', `${t.answered ?? 0} / ${t.total_questions ?? 0}`) + tile('정답', t.correct ?? 0)
       + tile('TILO 각도', `${fmt(S.angle_deg, 1)}°`) + tile('조명', `${fmt(S.light.level, 0)}%`)
       + tile('목표 호흡수', fmt(S.target_rr, 2)) + tile('신호', S.signal_lost ? '끊김 있음' : '정상');
     actions = '<button class="btn ghost danger" data-act="block_abort">블록 중단</button>';
     hint = t.total_questions && t.answered >= t.total_questions ? '준비된 문항을 모두 풀었습니다. 정식 실험 전 지문을 더 넣어 주세요.' : '';
   } else if (stage === 'block_survey') {
-    title = `${n}번째 조건 설문`; sub = '참가자가 스트레스·작업부하 설문에 응답하고 있습니다. 제출하면 휴식으로 넘어갑니다.';
+    title = `${n}번째 ${U} 설문`; sub = '참가자가 스트레스·작업부하 설문에 응답하고 있습니다. 제출하면 휴식으로 넘어갑니다.';
     tiles = blockTiles(sess.blocks[sess.block_index]);
   } else if (stage === 'rest') {
     const over = sess.remaining_s === 0;
-    title = '휴식 중'; sub = `다음 조건: ${KO[cond]} · 참가자의 불편감을 구두로 확인해 주세요.`;
+    title = '휴식 중'; sub = `다음 ${U}: ${NAME} · 참가자의 불편감을 구두로 확인해 주세요.`;
     tiles = blockTiles(sess.blocks[sess.block_index - 1]);
     actions = '<button class="btn primary" data-act="rest_end">대기 종료</button>';
     hint = over ? '기본 휴식 1분이 지났습니다. 참가자가 안정되면 대기 종료를 누르세요.' : '기본 휴식은 1분입니다. 더 쉬어도 되고, 대기 종료를 누르면 START가 켜집니다.';
   } else if (stage === 'task_ready') {
-    title = `${n}번째 조건 · 참가자 시작 대기`; sub = '참가자 화면에 과제 시작 버튼이 떠 있습니다. 참가자가 누르면 기록과 TILO가 함께 시작됩니다.';
+    title = `${n}번째 ${U} · 참가자 시작 대기`; sub = '참가자 화면에 과제 시작 버튼이 떠 있습니다. 참가자가 누르면 기록과 TILO가 함께 시작됩니다.';
     actions = '<button class="btn ghost danger" data-act="block_cancel_ready">취소</button>';
   } else if (stage === 'block_ready') {
     const need = blockNeeds(cond);
-    title = `${n}번째 조건 준비`; sub = `다음 조건: ${KO[cond]} · START를 누르면 참가자 화면에 과제 시작 버튼이 나옵니다.`;
+    title = `${n}번째 ${U} 준비`; sub = `다음 ${U}: ${NAME} · START를 누르면 참가자 화면에 과제 시작 버튼이 나옵니다.`;
     tiles = blockTiles(sess.blocks[sess.block_index - 1]);
     actions = `<button class="btn primary" data-act="block_start" ${need.length ? 'disabled' : ''}>${n}번째 과제 START</button>`;
     hint = need.length ? `시작하려면 필요: ${need.join(' · ')}` : '';
   } else if (stage === 'post_survey') {
-    title = '사후 설문'; sub = '참가자가 사후 설문에 응답하고 있습니다.'; tiles = blockTiles(sess.blocks[3]);
+    title = '사후 설문'; sub = '참가자가 사후 설문에 응답하고 있습니다.'; tiles = blockTiles(sess.blocks[sess.blocks.length - 1]);
   } else if (stage === 'finished') {
-    title = '모든 절차 완료'; sub = '사후 설문까지 저장되었습니다. 인터뷰 후 세션을 종료하세요.';
+    title = '모든 절차 완료'; sub = isTT(sess) ? '모든 과제와 설문이 저장되었습니다. 세션을 종료하세요.' : '사후 설문까지 저장되었습니다. 인터뷰 후 세션을 종료하세요.';
     actions = '<button class="btn primary" data-act="session_end">세션 종료 · 저장 마무리</button>';
     hint = 'BioSync 창에서 ■ Stop을 눌러 센서 원본 저장을 끝내는 것을 잊지 마세요.';
   } else {

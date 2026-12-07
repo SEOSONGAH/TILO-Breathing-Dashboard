@@ -79,7 +79,11 @@
         <div id="sessionNew">
           <label class="field"><span>참가자 ID</span>
             <input id="pid" placeholder="P01" autocomplete="off" maxlength="12"></label>
-          <div class="field"><span>조건 순서</span>
+          <div class="field"><span>세션 종류</span>
+            <div class="seg" id="kindMode"><button class="on" data-v="main">본실험</button><button data-v="tasktest">과제 테스트</button></div>
+            <p class="hint" id="kindHint" hidden></p>
+          </div>
+          <div class="field" id="orderField"><span>조건 순서</span>
             <div class="seg" id="orderMode"><button class="on" data-v="random">무작위 배정</button><button data-v="manual">직접 지정</button></div>
             <div class="order-pick" id="orderPick" hidden>
               <div class="chips" id="orderPool"></div>
