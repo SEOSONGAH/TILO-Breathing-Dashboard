@@ -145,8 +145,8 @@ class CoreTests(unittest.TestCase):
                 with c.lock:
                     s.start("p01", order)
                     s.submit_survey({"kind": "pre", "submission_id": "a", "answers": {
-                        "age": 25, "gender": "female", **{f"pss{i}": 2 for i in range(1, 11)}}})
-                    s.submit_survey({"kind": "pre", "submission_id": "a", "answers": {"age": 99}})  # retry ignored
+                        f"pss{i}": v for i, v in enumerate([3, 2, 3, 4, 3, 3, 2, 2, 3, 1], 1)}})
+                    s.submit_survey({"kind": "pre", "submission_id": "a", "answers": {"pss1": 0}})  # retry ignored
                 self.assertEqual(s.d["stage"], "setup")
                 time.sleep(1.2)  # let the simulated sensors produce every signal
                 with c.lock:
@@ -191,12 +191,12 @@ class CoreTests(unittest.TestCase):
                             self.assertGreaterEqual(s.d["blocks"][block]["rest_after_s"], 1.0)
                 with c.lock:
                     self.assertEqual(s.d["stage"], "post_survey")
-                    s.submit_survey({"kind": "post", "submission_id": "z", "answers": {"e1": 5}})
+                    s.submit_survey({"kind": "post", "submission_id": "z", "answers": {"u2": 5}})
                     s.end()
                 pdir = root / "results" / "p01"
                 surveys = [json.loads(x) for x in (pdir / "surveys.jsonl").read_text(encoding="utf-8").splitlines()]
                 self.assertEqual([r["kind"] for r in surveys], ["pre", "block", "block", "block", "block", "post"])
-                self.assertEqual(surveys[0]["pss_total"], 20)
+                self.assertEqual(surveys[0]["pss_total"], 18)  # items 4-8 reversed
                 self.assertEqual([r.get("condition") for r in surveys[1:5]], order)
                 self.assertEqual(len(list(pdir.rglob("test_log.csv"))), 5)
                 self.assertEqual(len(list(pdir.rglob("task_answers.jsonl"))), 4)

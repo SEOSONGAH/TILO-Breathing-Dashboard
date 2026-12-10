@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 CONDITIONS = ["Static", "Light", "Motion", "Light+Motion"]
-PSS_REVERSED = {4, 5, 7, 8}  # positively worded PSS-10 items
+PSS_REVERSED = {4, 5, 6, 7, 8}  # positively worded items of the Korean PSS-10 (its item order differs from the English one)
 
 
 def now_iso() -> str:
@@ -802,15 +802,15 @@ class Session:
     @staticmethod
     def _random_survey(kind: str, rnd: random.Random) -> dict[str, Any]:
         if kind == "pre":
-            return {"age": rnd.randint(20, 35), "gender": rnd.choice(["female", "male"]),
-                    **{f"pss{i}": rnd.randint(0, 4) for i in range(1, 11)}}
+            return {f"pss{i}": rnd.randint(0, 4) for i in range(1, 11)}
         if kind == "block":
             keys = ["stress", "tlx_mental", "tlx_physical", "tlx_temporal", "tlx_performance", "tlx_effort",
                     "tlx_frustration"]
             return {k: rnd.randint(1, 7) for k in keys}
         ranks = rnd.sample([1, 2, 3], 3)
-        return {**{f"u{i}_{g}": rnd.randint(1, 7) for i in range(1, 7) for g in ("light", "motion", "both")},
-                "e1": rnd.randint(1, 7), "rank_light": ranks[0], "rank_motion": ranks[1], "rank_both": ranks[2]}
+        return {**{f"u{i}": rnd.randint(1, 7) for i in (2, 3, 5, 6)},
+                "noticed_most": rnd.choice(["light", "motion", "both", "none"]),
+                "rank_light": ranks[0], "rank_motion": ranks[1], "rank_both": ranks[2]}
 
     # -- timers (called from the controller loop, lock held)
     def tick(self, now: float) -> None:

@@ -25,8 +25,10 @@
   .card.missing { box-shadow: 0 0 0 2px #e5484d; }
   .q { font-size: 17px; line-height: 1.55; font-weight: 500; margin: 0 0 16px; }
   .q small { display: block; color: var(--muted); font-weight: 400; font-size: 14px; margin-top: 4px; }
-  .scale { display: flex; align-items: center; gap: 10px; }
-  .scale .end { font-size: 13px; color: var(--muted); width: 92px; flex: none; }
+  .q .no { color: #1d3fd0; font-size: 14px; font-weight: 600; margin-right: 8px; }
+  .scale { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }   /* buttons on top, end labels underneath */
+  .scale .opts { grid-column: 1 / -1; grid-row: 1; }
+  .scale .end { grid-row: 2; font-size: 13px; color: var(--muted); }
   .scale .end:last-child { text-align: right; }
   .opts { display: flex; gap: 8px; flex: 1; justify-content: space-between; }
   .opt { position: relative; flex: 1; }
@@ -35,8 +37,16 @@
   .opt input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
   .opt input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
   .choices .opts { justify-content: flex-start; } .choices .opt { flex: none; } .choices .opt span { padding: 0 20px; }
-  .sub-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; margin-top: 10px; }
-  .sub-row > b { font-size: 14px; font-weight: 600; }
+  .part { font-size: 21px; letter-spacing: -.01em; margin: 40px 0 6px; } h1 + .part { margin-top: 26px; }
+  .form .part + .lead { color: #444; font-size: 16px; line-height: 1.6; margin: 0 0 20px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .three figure { margin: 0; text-align: center; }
+  .three video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: #e6e8ec; }
+  .three figcaption { font-size: 16px; font-weight: 600; margin-top: 12px; }
+  .pick .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .pick .opt:last-child { grid-column: 1 / -1; }
+  .rank { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 46px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-weight: 600; cursor: pointer; }
+  .rank em { font-style: normal; } .rank em:empty { display: none; }
+  .rank.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   input[type=number] { height: 46px; width: 120px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; font-size: 17px; }
   .primary { display: block; width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 8px; }
   .primary:disabled { opacity: .4; cursor: not-allowed; }
@@ -58,7 +68,7 @@
   .arith .choices4 button:disabled { cursor: default; }
   .arith .choices4 button.sel { background: #eef0f4; border-color: var(--ink); }
   .net { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #b3261e; background: #fff; padding: 6px 12px; border-radius: 999px; }
-  @media (max-width: 900px) { .task { grid-template-columns: 1fr; } .scale .end { width: 64px; } }
+  @media (max-width: 900px) { .task { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -76,43 +86,46 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 const PSS = [
   '예상치 못한 일이 생겨서 기분 나빠진 적이 얼마나 있었나요?', '중요한 일들을 통제할 수 없다고 느낀 적은 얼마나 있었나요?',
   '초조하거나 스트레스가 쌓인다고 느낀 적은 얼마나 있었나요?', '짜증나고 성가신 일들을 성공적으로 처리한 적이 얼마나 있었나요?',
-  '생활 속에서 일어난 중요한 변화들을 효과적으로 대처한 적이 얼마나 있었나요?', '개인적인 문제를 처리하는 능력에 대해 자신감을 느낀 적이 얼마나 있었나요?',
+  '생활 속에서 일어난 중요한 변화들을 효과적으로 대처한 적이 얼마나 있었나요?', '개인적인 문제를 처리하는 능력에 대해 자신감을 느낀 적은 얼마나 있었나요?',
   '자신의 뜻대로 일이 진행된다고 느낀 적은 얼마나 있었나요?', '매사를 잘 컨트롤하고 있다고 느낀 적이 얼마나 있었나요?',
   '당신이 통제할 수 없는 범위에서 발생한 일 때문에 화가 난 적이 얼마나 있었나요?', '어려운 일이 너무 많이 쌓여서 극복할 수 없다고 느낀 적이 얼마나 있었나요?'];
-const TLX = [
-  ['tlx_mental', '정신적 요구', '과제 수행에 얼마나 많은 정신적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
-  ['tlx_physical', '신체적 요구', '과제 수행에 얼마나 많은 신체적 활동이 필요했습니까?', '매우 적음', '매우 많음'],
-  ['tlx_temporal', '시간적 요구', '과제를 수행하는 동안 시간적 압박을 얼마나 느꼈습니까?', '전혀 없음', '매우 심함'],
-  ['tlx_performance', '수행도', '과제를 얼마나 성공적으로 수행했다고 생각합니까?', '전혀 성공적이지 않음', '매우 성공적임'],
-  ['tlx_effort', '노력', '과제를 수행하기 위해 얼마나 노력해야 했습니까?', '매우 적음', '매우 많음'],
-  ['tlx_frustration', '좌절감', '과제 수행 중 얼마나 불안하거나 짜증스럽고 불편했습니까?', '전혀 없음', '매우 심함']];
-const POST = [
-  ['u1', '과제 중 TILO의 빛이나 움직임 변화를 알아차렸다.'], ['u2', 'TILO를 경험하는 동안 내 호흡을 의식하게 되었다.'],
-  ['u3', '과제 중 TILO의 리듬에 맞춰 호흡하려고 의식적으로 시도했다.'], ['u4', 'TILO의 리듬에 호흡을 맞추는 데 많은 노력이 필요했다.', true],
+const AGREE = ['매우 그렇지 않다', '매우 그렇다'];
+const TLX = [   // NASA-TLX, six dimensions as 7-point agreement items; tlx_performance is reverse-scored at analysis
+  ['tlx_mental', '과제를 수행하는 데 많은 정신적 활동이 필요했다.'],
+  ['tlx_physical', '과제를 수행하는 데 많은 신체적 활동이 필요했다.'],
+  ['tlx_temporal', '과제를 수행하는 동안 시간적 압박을 많이 느꼈다.'],
+  ['tlx_performance', '과제를 성공적으로 수행했다.'],
+  ['tlx_effort', '과제를 수행하기 위해 많은 노력이 필요했다.'],
+  ['tlx_frustration', '과제를 수행하는 동안 불안하거나 짜증스럽고 불편했다.']];
+const POST = [   // overall experience, not split by condition
+  ['u2', 'TILO를 경험하는 동안 내 호흡을 의식하게 되었다.'], ['u3', '과제 중 TILO의 리듬에 맞춰 호흡하려고 의식적으로 시도했다.'],
   ['u5', '과제 중 TILO 쪽으로 시선이 갔다.'], ['u6', 'TILO의 빛이나 움직임 변화가 과제 수행에 방해가 되었다.']];
 const GUIDES = [['light', '빛'], ['motion', '움직임'], ['both', '빛+움직임']];
 
 const radios = (name, values, labels) => `<div class="opts">${values.map((v, i) =>
   `<label class="opt"><input type="radio" name="${name}" value="${v}"><span>${labels ? labels[i] : v}</span></label>`).join('')}</div>`;
-const scale7 = (name, lo, hi, na) => `<div class="scale"><span class="end">${lo}</span>${radios(name, na ? [1,2,3,4,5,6,7,'NA'] : [1,2,3,4,5,6,7], na ? ['1','2','3','4','5','6','7','해당 없음'] : null)}<span class="end">${hi}</span></div>`;
+const scale7 = (name, lo, hi) => `<div class="scale"><span class="end">${lo}</span>${radios(name, [1,2,3,4,5,6,7])}<span class="end">${hi}</span></div>`;
+
+const no = n => `<b class="no">Q${n}</b>`;
 
 const FORMS = {
   pre: () => `<div class="form"><h1>사전 설문</h1><p class="lead">실험을 시작하기 전에 몇 가지를 여쭙겠습니다. 정답은 없으니 편하게 응답해 주세요.</p>
-    <div class="card" data-q="age"><p class="q">연령 <small>만 나이로 적어 주세요.</small></p><input type="number" name="age" min="19" max="39" inputmode="numeric"> 세</div>
-    <div class="card" data-q="gender"><p class="q">성별</p><div class="choices">${radios('gender', ['female', 'male'], ['여성', '남성'])}</div></div>
-    <p class="lead" style="margin-top:28px"><b>지난 한 달 동안</b> 각 경험이 얼마나 자주 있었는지 표시해 주세요.<br>0 전혀 아니다 · 1 거의 아니다 · 2 가끔 · 3 꽤 자주 · 4 매우 자주</p>
-    ${PSS.map((t, i) => `<div class="card" data-q="pss${i + 1}"><p class="q">${i + 1}. 지난 한 달 동안, ${t}</p><div class="scale"><span class="end">전혀 아니다</span>${radios(`pss${i + 1}`, [0,1,2,3,4])}<span class="end">매우 자주</span></div></div>`).join('')}
+    <p class="lead"><b>지난 한 달 동안</b> 각 경험이 얼마나 자주 있었는지 표시해 주세요.<br>0 전혀 아니다 · 1 거의 아니다 · 2 가끔 · 3 꽤 자주 · 4 매우 자주</p>
+    ${PSS.map((t, i) => `<div class="card" data-q="pss${i + 1}"><p class="q">${no(i + 1)}지난 한 달 동안, ${t}</p><div class="scale"><span class="end">전혀 아니다</span>${radios(`pss${i + 1}`, [0,1,2,3,4])}<span class="end">매우 자주</span></div></div>`).join('')}
     <button class="primary">제출</button><p class="msg"></p></div>`,
   block: () => `<div class="form"><h1>방금 과제에 대한 설문</h1><p class="lead">방금 수행한 과제를 기준으로 응답해 주세요.</p>
-    <div class="card" data-q="stress"><p class="q">과제를 수행하는 동안 전반적으로 얼마나 스트레스를 느꼈습니까?</p>${scale7('stress', '전혀 느끼지 않음', '매우 심하게 느낌')}</div>
-    ${TLX.map(([k, name, text, lo, hi]) => `<div class="card" data-q="${k}"><p class="q">${name}<small>${text}</small></p>${scale7(k, lo, hi)}</div>`).join('')}
+    <div class="card" data-q="stress"><p class="q">${no(1)}과제를 수행하는 동안 전반적으로 얼마나 스트레스를 느꼈습니까?</p>${scale7('stress', '전혀 느끼지 않음', '매우 심하게 느낌')}</div>
+    ${TLX.map(([k, text], i) => `<div class="card" data-q="${k}"><p class="q">${no(i + 2)}${text}</p>${scale7(k, ...AGREE)}</div>`).join('')}
     <button class="primary">제출</button><p class="msg"></p></div>`,
-  post: () => `<div class="form"><h1>사후 설문</h1><p class="lead">TILO가 빛이나 움직임으로 호흡 리듬을 보여 주었던 세 가지 조건을 각각 떠올리며 응답해 주세요.<br>1 전혀 그렇지 않다 — 7 매우 그렇다</p>
-    ${POST.map(([k, text, na]) => `<div class="card" data-q="${GUIDES.map(g => `${k}_${g[0]}`).join(' ')}"><p class="q">${text}</p>
-      ${GUIDES.map(([g, label]) => `<div class="sub-row"><b>${label}</b>${scale7(`${k}_${g}`, '', '', na).replace(/<span class="end"><\/span>/g, '')}</div>`).join('')}</div>`).join('')}
-    <div class="card" data-q="e1"><p class="q">TILO 호흡 가이드를 경험하는 동안 전반적으로 편안함을 느꼈다.</p>${scale7('e1', '전혀 그렇지 않다', '매우 그렇다')}</div>
-    <div class="card" data-q="rank_light rank_motion rank_both"><p class="q">세 가지 조건의 선호 순위를 정해 주세요. <small>1~3위, 중복 없이</small></p>
-      ${GUIDES.map(([g, label]) => `<div class="sub-row"><b>${label}</b><div class="choices">${radios(`rank_${g}`, [1, 2, 3], ['1위', '2위', '3위'])}</div></div>`).join('')}</div>
+  post: () => `<div class="form"><h1>사후 설문</h1>
+    <h2 class="part">전반적인 경험</h2><p class="lead">TILO와 함께 과제를 수행한 전체 경험을 떠올리며 응답해 주세요.</p>
+    ${POST.map(([k, text], i) => `<div class="card" data-q="${k}"><p class="q">${no(i + 1)}${text}</p>${scale7(k, ...AGREE)}</div>`).join('')}
+    <h2 class="part">TILO의 호흡 리듬 표현 방식</h2><p class="lead">TILO는 아래 세 가지 방식으로 호흡 리듬을 표현했습니다. 영상을 보며 실험에서 경험한 내용을 떠올려 주세요.</p>
+    <div class="card"><div class="three">${GUIDES.map(([g, label], i) => `<figure><video src="assets/conditions/${g}.webm" autoplay loop muted playsinline disablepictureinpicture></video><figcaption>${i + 1}. ${label}</figcaption></figure>`).join('')}</div></div>
+    <div class="card" data-q="noticed_most"><p class="q">${no(POST.length + 1)}과제 중 TILO의 빛이나 움직임이 변화하고 있다는 것이 가장 잘 느껴진 방식을 선택해 주세요.</p>
+      <div class="pick">${radios('noticed_most', [...GUIDES.map(g => g[0]), 'none'], [...GUIDES.map((g, i) => `${i + 1}. ${g[1]}`), '세 방식 모두 변화를 느끼지 못했다'])}</div></div>
+    <div class="card" data-q="${GUIDES.map(g => `rank_${g[0]}`).join(' ')}"><p class="q">${no(POST.length + 2)}세 가지 호흡 리듬 표현 방식 중 선호하는 방식을 순서대로 선택해 주세요. <small>가장 선호하는 방식부터 차례로 눌러 주세요. 다시 누르면 취소됩니다.</small></p>
+      <div class="three">${GUIDES.map(([g, label], i) => `<div><input type="number" name="rank_${g}" hidden><button type="button" class="rank" data-g="${g}"><span>${i + 1}. ${label}</span><em></em></button></div>`).join('')}</div></div>
     <button class="primary">제출</button><p class="msg"></p></div>`,
 };
 
@@ -195,11 +208,12 @@ function form(kind, id) {
   });
   const collect = () => {
     const answers = {};
-    $$('input[type=radio]:checked').forEach(r => { answers[r.name] = r.value === 'NA' ? 'NA' : isNaN(r.value) ? r.value : Number(r.value); });
+    $$('input[type=radio]:checked').forEach(r => { answers[r.name] = isNaN(r.value) ? r.value : Number(r.value); });
     $$('input[type=number]').forEach(n => { if (n.value !== '') answers[n.name] = Number(n.value); });
     return answers;
   };
   app.oninput = () => { draft.answers = collect(); store.set(key, draft); };
+  if (kind === 'post') rankButtons();
   const btn = $('.primary'), msg = $('.msg');
   btn.addEventListener('click', async () => {
     const answers = collect(); let first = null;
@@ -208,7 +222,6 @@ function form(kind, id) {
       card.classList.toggle('missing', miss); if (miss && !first) first = card;
     });
     if (first) { msg.textContent = '아직 응답하지 않은 문항이 있습니다.'; first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (kind === 'pre' && !(answers.age >= 19 && answers.age <= 39)) { msg.textContent = '연령을 다시 확인해 주세요.'; return; }
     if (kind === 'post' && new Set(GUIDES.map(g => answers[`rank_${g[0]}`])).size !== 3) { msg.textContent = '선호 순위는 1~3위를 중복 없이 골라 주세요.'; return; }
     btn.disabled = true; msg.style.color = '#6b7280';
     for (let attempt = 1; ; attempt++) {            // never drop a response: keep trying, keep the draft
@@ -222,6 +235,20 @@ function form(kind, id) {
       }
     }
   });
+}
+
+/* preference order: the first press is 1위, the next 2위, then 3위; pressing again takes it back */
+function rankButtons() {
+  const box = g => $(`input[name="rank_${g}"]`), all = GUIDES.map(g => g[0]);
+  const show = () => $$('.rank').forEach(b => {
+    const v = box(b.dataset.g).value; b.classList.toggle('on', !!v); $('em', b).textContent = v ? `${v}위` : ''; b.setAttribute('aria-pressed', !!v); });
+  $$('.rank').forEach(b => b.addEventListener('click', () => {
+    const me = box(b.dataset.g), old = Number(me.value);
+    if (old) { me.value = ''; all.forEach(g => { const v = Number(box(g).value); if (v > old) box(g).value = v - 1; }); }
+    else me.value = all.filter(g => box(g).value).length + 1;
+    show(); me.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  show();
 }
 
 /* ───── reading task ───── */
