@@ -1,0 +1,20 @@
+{
+  "sheets_url": "",
+  "target_ratio_percent": 70.0,
+  "min_angle": -40.0,
+  "max_angle": 0.0,
+  "light_base": 40.0,
+  "light_min": 40.0,
+  "light_max": 100.0,
+  "baseline_seconds": 300,
+  "task_seconds": 300,
+  "rest_seconds": 60,
+  "motor_port": "",
+  "motor_id": "1",
+  "light_port": "",
+  "biosync_root": "",
+  "biosync_exe": "",
+  "require_eda": false,
+  "control_baseline_rr": 13.0,
+  "test_participant_id": "0000"
+}
